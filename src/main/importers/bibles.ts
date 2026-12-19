@@ -180,6 +180,7 @@ export function cleanUsfmText(s: string): string {
     .replace(/\|[a-z-]+="[^"]*"(\s+[a-z-]+="[^"]*")*/g, '')
     .replace(/\\\+?[a-z]+\d*\*/g, '')
     .replace(/\\\+?[a-z]+\d*\s?/g, '')
+    .replace(/¶\s*/g, '')
     .replace(/[ \t]+/g, ' ')
 }
 

@@ -6,6 +6,7 @@
 //   BIBLE_ZIP_DIR=/path npx tsx scripts/...    use zips already downloaded
 
 import fs from 'node:fs'
+import { DatabaseSync } from 'node:sqlite'
 import path from 'node:path'
 import { parseBibleFiles } from '../src/main/importers/bibles'
 import { bibleStats, writeBibleFile } from '../src/main/bible-file'
@@ -39,6 +40,18 @@ async function getZip(name: string): Promise<Uint8Array> {
   return new Uint8Array(fs.readFileSync(file))
 }
 
+/** Print a few well-known verses and fail if any verse still holds USFM markup. */
+function check(file: string): void {
+  const db = new DatabaseSync(file, { readOnly: true })
+  const get = db.prepare('SELECT text FROM verses WHERE book = ? AND chapter = ? AND verse = ?')
+  for (const [book, c, v] of [['GEN', 1, 1], ['PSA', 23, 1], ['JHN', 3, 16], ['REV', 22, 21]] as const) {
+    console.log(`  ${book} ${c}:${v}  ${(get.get(book, c, v) as { text: string } | undefined)?.text}`)
+  }
+  const bad = db.prepare(`SELECT book, chapter, verse, text FROM verses WHERE text LIKE '%\\%' OR text LIKE '%|%' OR text LIKE '%strong=%' LIMIT 5`).all()
+  db.close()
+  if (bad.length) throw new Error('Verses still contain markup: ' + JSON.stringify(bad))
+}
+
 async function main() {
   fs.mkdirSync(outDir, { recursive: true })
   for (const b of BIBLES) {
@@ -47,7 +60,9 @@ async function main() {
     const stats = bibleStats(data)
     console.log(`${b.meta.name}: ${stats.books} books, ${stats.verses} verses`)
     if (stats.books !== 66 || stats.verses < 31000) throw new Error(`${b.meta.name} looks incomplete`)
-    writeBibleFile(path.join(outDir, `${b.id}.zbible`), data)
+    const file = path.join(outDir, `${b.id}.zbible`)
+    writeBibleFile(file, data)
+    check(file)
   }
 }
 

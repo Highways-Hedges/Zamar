@@ -1,0 +1,233 @@
+import { useEffect, useState } from 'react'
+import type { DisplayStatus, Theme } from '../../shared/types'
+import { DEFAULT_THEME } from '../../shared/types'
+import { SlideView } from '../common/SlideView'
+
+interface Props {
+  theme: Theme
+  display: DisplayStatus | null
+  onTheme(t: Theme): void
+  onClose(): void
+}
+
+const FONTS: [string, string][] = [
+  ['Inter (built in)', DEFAULT_THEME.fontFamily],
+  ['Arial', 'Arial, Helvetica, sans-serif'],
+  ['Segoe UI / Helvetica', '"Segoe UI", "Helvetica Neue", Helvetica, sans-serif'],
+  ['Verdana', 'Verdana, Geneva, sans-serif'],
+  ['Georgia', 'Georgia, "Times New Roman", serif'],
+  ['Times New Roman', '"Times New Roman", Times, serif'],
+  ['Noto Sans', '"Noto Sans", "Inter Variable", sans-serif']
+]
+const COLORS: [string, string][] = [
+  ['White', '#FFFFFF'],
+  ['Warm white', '#FFF4D6'],
+  ['Yellow', '#FFE066'],
+  ['Light blue', '#BFE0FF'],
+  ['Black', '#000000']
+]
+const BACKGROUNDS: [string, string][] = [
+  ['Navy', '#0B1A2E'],
+  ['Black', '#000000'],
+  ['Deep green', '#0F2A22'],
+  ['Plum', '#2A1330'],
+  ['White', '#FFFFFF']
+]
+
+export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
+  const [library, setLibrary] = useState('')
+  const [version, setVersion] = useState('')
+  useEffect(() => {
+    void window.zamar.app.libraryPath().then(setLibrary)
+    void window.zamar.app.version().then(setVersion)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  async function set(patch: Partial<Theme>) {
+    onTheme(await window.zamar.settings.setTheme({ ...theme, ...patch }))
+  }
+
+  const stage = display?.stage ?? { width: 1920, height: 1080 }
+  const bg = theme.backgroundImage ? window.zamar.settings.mediaUrl(theme.backgroundImage) : null
+  const chosen = display?.chosenId ?? display?.activeId ?? null
+
+  return (
+    <div className="overlay" role="dialog" aria-modal="true" aria-label="Projector and look">
+      <div className="modal">
+        <div className="modalhead">
+          <button className="linkbtn" onClick={onClose}>
+            ← Back
+          </button>
+          <h1>Projector and look</h1>
+          <button className="btn primary" onClick={onClose}>
+            Done
+          </button>
+        </div>
+        <div className="split">
+          <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <h2 style={{ margin: 0, fontSize: 15 }}>Which screen is the projector?</h2>
+            <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+              {display?.displays.map((d, i) => {
+                const isProjector = display.projectorOn ? d.id === display.activeId : d.id === chosen
+                return (
+                  <button key={d.id} className={`screen ${isProjector ? 'on' : ''}`} onClick={() => void window.zamar.displays.choose(d.id)}>
+                    <div style={{ fontWeight: 700, fontSize: 16 }}>Screen {i + 1}</div>
+                    <div className="hint">
+                      {d.label} · {d.width} × {d.height}
+                    </div>
+                    <div style={{ fontSize: 12, marginTop: 6, color: isProjector ? '#F2A33A' : '#A9B0BD', fontWeight: isProjector ? 700 : 400 }}>
+                      {isProjector ? 'Projector' : d.primary ? 'Operator (you)' : 'Not used'}
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+            <div className="hint" style={{ lineHeight: 1.5 }}>
+              {display && display.displays.length < 2
+                ? 'Only one screen is connected. Plug in the projector and Zamar will put the slides on it.'
+                : 'Zamar remembers this screen. If the cable is unplugged or the projector sleeps, Zamar puts the slides back on it as soon as it returns.'}
+            </div>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <input type="checkbox" checked={display?.projectorOn ?? false} onChange={(e) => void window.zamar.displays.setProjector(e.target.checked)} />
+              Show the projector window
+            </label>
+
+            <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>Text</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
+              <label className="field">
+                Font
+                <select className="select" value={theme.fontFamily} onChange={(e) => void set({ fontFamily: e.target.value })}>
+                  {FONTS.map(([n, v]) => (
+                    <option key={n} value={v}>
+                      {n}
+                    </option>
+                  ))}
+                  {!FONTS.some(([, v]) => v === theme.fontFamily) ? <option value={theme.fontFamily}>{theme.fontFamily}</option> : null}
+                </select>
+              </label>
+              <label className="field">
+                Largest size: {theme.maxFontSize}
+                <input
+                  type="range"
+                  min={40}
+                  max={140}
+                  value={theme.maxFontSize}
+                  onChange={(e) => void set({ maxFontSize: Number(e.target.value) })}
+                  style={{ accentColor: '#F2A33A' }}
+                />
+              </label>
+            </div>
+            <div className="hint">Text shrinks on its own when a slide has more words, so nothing is ever cut off.</div>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+              <span className="hint" style={{ width: 90 }}>
+                Text colour
+              </span>
+              {COLORS.map(([n, c]) => (
+                <button key={c} aria-label={n} title={n} className={`swatch ${theme.color === c ? 'on' : ''}`} style={{ background: c }} onClick={() => void set({ color: c })} />
+              ))}
+              <input type="color" aria-label="Other text colour" value={theme.color} onChange={(e) => void set({ color: e.target.value.toUpperCase() })} />
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 12 }}>
+                <input type="checkbox" checked={theme.shadow} onChange={(e) => void set({ shadow: e.target.checked })} /> Shadow behind text
+              </label>
+            </div>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+              <span className="hint" style={{ width: 90 }}>
+                Background
+              </span>
+              {BACKGROUNDS.map(([n, c]) => (
+                <button
+                  key={c}
+                  aria-label={n}
+                  title={n}
+                  className={`swatch ${theme.background === c && !theme.backgroundImage ? 'on' : ''}`}
+                  style={{ background: c }}
+                  onClick={() => void set({ background: c, backgroundImage: null })}
+                />
+              ))}
+              <input type="color" aria-label="Other background colour" value={theme.background} onChange={(e) => void set({ background: e.target.value.toUpperCase(), backgroundImage: null })} />
+              <button className="btn" onClick={async () => onTheme(await window.zamar.settings.pickBackground())}>
+                Choose picture…
+              </button>
+              {theme.backgroundImage ? (
+                <button className="btn" onClick={async () => onTheme(await window.zamar.settings.clearBackground())}>
+                  Remove picture
+                </button>
+              ) : null}
+            </div>
+            <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+              <span className="hint" style={{ width: 90 }}>
+                Songs
+              </span>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <input type="radio" name="align" checked={theme.align === 'center'} onChange={() => void set({ align: 'center' })} /> Centred
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <input type="radio" name="align" checked={theme.align === 'left'} onChange={() => void set({ align: 'left' })} /> Left
+              </label>
+            </div>
+            <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>Bible verses</h2>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <input type="checkbox" checked={theme.showVerseNumbers} onChange={(e) => void set({ showVerseNumbers: e.target.checked })} /> Show verse numbers
+            </label>
+            <label className="field">
+              Most words per slide (longer passages go across several slides): about {Math.round(theme.bibleMaxChars / 6)} words
+              <input
+                type="range"
+                min={120}
+                max={600}
+                step={20}
+                value={theme.bibleMaxChars}
+                onChange={(e) => void set({ bibleMaxChars: Number(e.target.value) })}
+                style={{ accentColor: '#F2A33A' }}
+              />
+            </label>
+            <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>Library</h2>
+            <div className="hint">
+              Songs, Bibles, pictures and daily backups are kept in <span style={{ color: '#E7E9EE' }}>{library}</span>
+            </div>
+            <div>
+              <button className="btn" onClick={() => void window.zamar.app.openLibrary()}>
+                Open library folder
+              </button>
+            </div>
+            <div className="hint">Zamar {version}</div>
+          </section>
+          <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <h2 style={{ margin: 0, fontSize: 15 }}>Preview</h2>
+            <div style={{ borderRadius: 8, overflow: 'hidden', lineHeight: 0, border: '1px solid #333A48' }}>
+              <SlideView
+                slide={{ kind: 'song', text: 'Amazing grace! How sweet the sound\nThat saved a wretch like me!', footer: 'Amazing Grace · John Newton · Public domain' }}
+                theme={theme}
+                backgroundUrl={bg}
+                stage={stage}
+                fit
+              />
+            </div>
+            <div style={{ borderRadius: 8, overflow: 'hidden', lineHeight: 0, border: '1px solid #333A48' }}>
+              <SlideView
+                slide={{
+                  kind: 'bible',
+                  reference: 'John 3:16–17',
+                  footer: 'KJV · Public domain',
+                  chunks: [
+                    { chapter: 3, verse: 16, text: 'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.' },
+                    { chapter: 3, verse: 17, text: 'For God sent not his Son into the world to condemn the world; but that the world through him might be saved.' }
+                  ]
+                }}
+                theme={theme}
+                backgroundUrl={bg}
+                stage={stage}
+                fit
+              />
+            </div>
+            <div className="hint">The preview, the operator screen and the projector all use the same drawing, so what you see here is what the room sees.</div>
+          </section>
+        </div>
+      </div>
+    </div>
+  )
+}

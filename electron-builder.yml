@@ -1,0 +1,49 @@
+appId: org.zamar.app
+productName: Zamar
+copyright: Copyright © Zamar contributors. Licensed under GPL-3.0-or-later.
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**/*
+  - package.json
+  - '!**/*.map'
+extraResources:
+  - from: resources/bibles
+    to: bibles
+    filter:
+      - '*.zbible'
+asar: true
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+win:
+  icon: build/icon.png
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+    - target: zip
+      arch: [x64]
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Zamar
+  artifactName: Zamar-Setup-${version}.${ext}
+mac:
+  icon: build/icon.png
+  category: public.app-category.productivity
+  target:
+    - target: dmg
+      arch: [universal]
+  # Ad-hoc signature until an Apple Developer certificate is set up, so Apple Silicon Macs will run it.
+  identity: '-'
+  hardenedRuntime: false
+  gatekeeperAssess: false
+dmg:
+  artifactName: Zamar-${version}.${ext}
+linux:
+  icon: build/icon.png
+  target: [AppImage]
+  category: Office
+publish: null

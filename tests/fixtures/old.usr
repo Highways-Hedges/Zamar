@@ -1,0 +1,9 @@
+[File]
+Type=SongSelect Import File
+Version=3.0
+[S A7654321]
+Title=Old Format Song
+Author=Ann Author | Bob Bard
+Copyright=2001 Example Songs
+Fields=Verse 1/tChorus
+Words=First line/nSecond line/tChorus line/n

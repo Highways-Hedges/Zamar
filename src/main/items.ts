@@ -1,0 +1,48 @@
+// Turn a song or a Bible passage into the slides the projector shows.
+
+import type { DatabaseSync } from 'node:sqlite'
+import type { ItemRef, PresentItem, Slide, Theme } from '../shared/types'
+import { buildSongSlides } from '../shared/song'
+import { fitVerses } from '../shared/bible'
+import { getSong } from './songs'
+import type { BibleStore } from './bibles'
+
+export function buildItem(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, theme: Theme): PresentItem | null {
+  if (ref.kind === 'song') {
+    const song = getSong(db, ref.songId)
+    if (!song) return null
+    const raw = buildSongSlides(song.lyrics, song.arrangement, song.linesPerSlide)
+    const credit = [song.author, song.copyright].filter(Boolean).join(' · ')
+    const slides: Slide[] = raw.map((s, i) => ({
+      label: s.parts > 1 ? `${s.code} ${s.part}/${s.parts}` : s.code,
+      content: {
+        kind: 'song',
+        text: s.text,
+        // Song credit on the first and last slides, as licences usually ask.
+        footer: i === 0 || i === raw.length - 1 ? [song.title, credit].filter(Boolean).join(' · ') : undefined
+      }
+    }))
+    return {
+      ref,
+      title: song.title,
+      subtitle: [song.author, song.copyright].filter(Boolean).join(' · '),
+      slides
+    }
+  }
+  const info = bibles.get(ref.bibleId)
+  if (!info) return null
+  const verses = bibles.verses(ref.bibleId, ref.ref)
+  if (!verses.length) return null
+  const bookName = bibles.bookName(ref.bibleId, ref.ref.book)
+  const parts = fitVerses(verses, theme.bibleMaxChars, bookName)
+  const footer = [info.abbreviation || info.name, info.copyright].filter(Boolean).join(' · ')
+  return {
+    ref,
+    title: `${bibles.label(ref.bibleId, ref.ref)} (${info.abbreviation})`,
+    subtitle: info.name,
+    slides: parts.map((p) => ({
+      label: p.reference.replace(`${bookName} `, ''),
+      content: { kind: 'bible', chunks: p.chunks, reference: p.reference, footer }
+    }))
+  }
+}

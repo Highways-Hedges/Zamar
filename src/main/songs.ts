@@ -1,0 +1,161 @@
+import type { DatabaseSync } from 'node:sqlite'
+import type { Song, SongInput, SongSummary, SongVersion } from '../shared/types'
+import { firstLine } from '../shared/song'
+
+interface SongRow {
+  id: number
+  title: string
+  author: string
+  copyright: string
+  ccli: string
+  tags: string
+  lyrics: string
+  arrangement: string
+  lines_per_slide: number
+  updated_at: string
+}
+
+function toSong(r: SongRow): Song {
+  return {
+    id: r.id,
+    title: r.title,
+    author: r.author,
+    copyright: r.copyright,
+    ccli: r.ccli,
+    tags: r.tags,
+    lyrics: r.lyrics,
+    arrangement: r.arrangement,
+    linesPerSlide: r.lines_per_slide,
+    updatedAt: r.updated_at
+  }
+}
+
+export function fold(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+}
+
+function ftsQuery(q: string): string | null {
+  const tokens = fold(q)
+    .replace(/["'’]/g, ' ')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+  if (!tokens.length) return null
+  return tokens.map((t) => `"${t}"*`).join(' ')
+}
+
+export function searchSongs(db: DatabaseSync, q: string, limit = 300): SongSummary[] {
+  const query = ftsQuery(q)
+  let rows: SongRow[]
+  if (!query) {
+    rows = db.prepare('SELECT * FROM songs ORDER BY title COLLATE NOCASE LIMIT ?').all(limit) as unknown as SongRow[]
+  } else {
+    rows = db
+      .prepare(
+        `SELECT s.* FROM songs_fts f JOIN songs s ON s.id = f.rowid
+         WHERE songs_fts MATCH ? ORDER BY bm25(songs_fts, 10.0, 2.0, 1.0) LIMIT ?`
+      )
+      .all(query, limit) as unknown as SongRow[]
+  }
+  const tokens = query ? fold(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean) : []
+  return rows.map((r) => {
+    const summary: SongSummary = { id: r.id, title: r.title, author: r.author, firstLine: firstLine(r.lyrics) }
+    if (tokens.length && !tokens.every((t) => fold(r.title).includes(t))) {
+      const line = r.lyrics.split('\n').find((l) => !l.startsWith('[') && tokens.some((t) => fold(l).includes(t)))
+      if (line) summary.match = line.trim()
+    }
+    return summary
+  })
+}
+
+export function getSong(db: DatabaseSync, id: number): Song | null {
+  const r = db.prepare('SELECT * FROM songs WHERE id = ?').get(id) as unknown as SongRow | undefined
+  return r ? toSong(r) : null
+}
+
+function snapshot(db: DatabaseSync, id: number): void {
+  db.prepare(
+    `INSERT INTO song_versions(song_id, title, author, copyright, ccli, tags, lyrics, arrangement, lines_per_slide)
+     SELECT id, title, author, copyright, ccli, tags, lyrics, arrangement, lines_per_slide FROM songs WHERE id = ?`
+  ).run(id)
+  // Keep the 50 most recent versions per song.
+  db.prepare(
+    `DELETE FROM song_versions WHERE song_id = ? AND id NOT IN
+       (SELECT id FROM song_versions WHERE song_id = ? ORDER BY id DESC LIMIT 50)`
+  ).run(id, id)
+}
+
+export function saveSong(db: DatabaseSync, s: SongInput, importBatchId: number | null = null): Song {
+  const title = s.title.trim() || firstLine(s.lyrics) || 'Untitled song'
+  const lps = Number.isFinite(s.linesPerSlide) ? Math.max(0, Math.min(12, Math.round(s.linesPerSlide))) : 2
+  if (s.id) {
+    const existing = getSong(db, s.id)
+    if (existing) {
+      const changed =
+        existing.title !== title ||
+        existing.lyrics !== s.lyrics ||
+        existing.author !== s.author ||
+        existing.copyright !== s.copyright ||
+        existing.ccli !== s.ccli ||
+        existing.tags !== s.tags ||
+        existing.arrangement !== s.arrangement ||
+        existing.linesPerSlide !== lps
+      if (!changed) return existing
+      // One history entry per editing burst: skip if the last snapshot is under a minute old.
+      const last = db
+        .prepare(`SELECT (julianday('now') - julianday(saved_at)) * 86400 AS age FROM song_versions WHERE song_id = ? ORDER BY id DESC LIMIT 1`)
+        .get(s.id) as { age: number } | undefined
+      if (!last || last.age > 60) snapshot(db, s.id)
+      db.prepare(
+        `UPDATE songs SET title=?, author=?, copyright=?, ccli=?, tags=?, lyrics=?, arrangement=?, lines_per_slide=?,
+         updated_at=datetime('now') WHERE id=?`
+      ).run(title, s.author, s.copyright, s.ccli, s.tags, s.lyrics, s.arrangement, lps, s.id)
+      return getSong(db, s.id)!
+    }
+  }
+  const res = db
+    .prepare(
+      `INSERT INTO songs(title, author, copyright, ccli, tags, lyrics, arrangement, lines_per_slide, import_batch_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(title, s.author, s.copyright, s.ccli, s.tags, s.lyrics, s.arrangement, lps, importBatchId)
+  return getSong(db, Number(res.lastInsertRowid))!
+}
+
+export function deleteSong(db: DatabaseSync, id: number): void {
+  db.prepare('DELETE FROM songs WHERE id = ?').run(id)
+}
+
+export function songHistory(db: DatabaseSync, id: number): SongVersion[] {
+  return (
+    db
+      .prepare('SELECT id, song_id, saved_at, title, lyrics FROM song_versions WHERE song_id = ? ORDER BY id DESC')
+      .all(id) as { id: number; song_id: number; saved_at: string; title: string; lyrics: string }[]
+  ).map((r) => ({ id: r.id, songId: r.song_id, savedAt: r.saved_at, title: r.title, lyrics: r.lyrics }))
+}
+
+export function restoreVersion(db: DatabaseSync, versionId: number): Song {
+  const v = db.prepare('SELECT * FROM song_versions WHERE id = ?').get(versionId) as
+    | (Omit<SongRow, 'id' | 'updated_at'> & { song_id: number })
+    | undefined
+  if (!v) throw new Error('That version no longer exists.')
+  snapshot(db, v.song_id)
+  db.prepare(
+    `UPDATE songs SET title=?, author=?, copyright=?, ccli=?, tags=?, lyrics=?, arrangement=?, lines_per_slide=?,
+     updated_at=datetime('now') WHERE id=?`
+  ).run(v.title, v.author, v.copyright, v.ccli, v.tags, v.lyrics, v.arrangement, v.lines_per_slide, v.song_id)
+  return getSong(db, v.song_id)!
+}
+
+/** Key used to spot a song that is already in the library. */
+export function duplicateKey(title: string, lyrics: string): string {
+  const clean = (s: string) => fold(s).replace(/[^\p{L}\p{N}]+/gu, '')
+  return clean(title) + '|' + clean(firstLine(lyrics)).slice(0, 40)
+}
+
+export function existingDuplicateKeys(db: DatabaseSync): Set<string> {
+  const rows = db.prepare('SELECT title, lyrics FROM songs').all() as { title: string; lyrics: string }[]
+  return new Set(rows.map((r) => duplicateKey(r.title, r.lyrics)))
+}

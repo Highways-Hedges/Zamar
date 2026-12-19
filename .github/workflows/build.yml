@@ -1,0 +1,140 @@
+name: Build
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Check and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  bibles:
+    name: Prepare bundled Bibles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: .cache/bibles
+          key: bible-zips-v1
+      - run: npm run bibles
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundled-bibles
+          path: resources/bibles/*.zbible
+          retention-days: 7
+
+  package:
+    name: Installer (${{ matrix.name }})
+    needs: [test, bibles]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            target: --win
+            files: |
+              dist/*.exe
+              dist/*.zip
+          - name: macOS
+            os: macos-latest
+            target: --mac
+            files: dist/*.dmg
+    runs-on: ${{ matrix.os }}
+    env:
+      # No signing certificates yet: build unsigned (Windows) and ad-hoc signed (Mac).
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: bundled-bibles
+          path: resources/bibles
+      - run: npm run build
+      - run: npx electron-builder ${{ matrix.target }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zamar-${{ matrix.name }}
+          path: ${{ matrix.files }}
+          retention-days: 14
+
+  test-build:
+    name: Publish test build
+    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    needs: package
+    runs-on: ubuntu-latest
+    concurrency:
+      group: test-build-release
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: zamar-*
+          path: files
+          merge-multiple: true
+      - name: Replace the "Latest test build" release
+        run: |
+          ls -la files
+          gh release delete test-build --cleanup-tag --yes || true
+          cat > notes.md <<NOTES
+          Latest test build of Zamar, made automatically from branch \`${GITHUB_REF_NAME}\` (commit ${GITHUB_SHA::7}).
+
+          **Windows:** download \`Zamar-Setup-….exe\`. Windows may say "Windows protected your PC": click **More info**, then **Run anyway**.
+
+          **Mac:** download \`Zamar-….dmg\`, open it and drag Zamar to Applications. The first time, macOS will refuse to open it: go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+
+          These warnings appear because test builds are not yet signed with a paid certificate.
+          NOTES
+          gh release create test-build files/* --prerelease --title "Latest test build" --notes-file notes.md --target "$GITHUB_SHA"
+
+  release:
+    name: Draft release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: zamar-*
+          path: files
+          merge-multiple: true
+      - run: |
+          cd files && sha256sum * > SHA256SUMS.txt && cd ..
+          gh release create "$GITHUB_REF_NAME" files/* --draft --title "Zamar $GITHUB_REF_NAME" --generate-notes

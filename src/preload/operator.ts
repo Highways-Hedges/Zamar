@@ -1,0 +1,74 @@
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import type { ZamarApi } from '../shared/types'
+
+const call = (ch: string, ...args: unknown[]) => ipcRenderer.invoke(ch, ...args)
+function listen<T>(ch: string, cb: (v: T) => void): () => void {
+  const fn = (_e: IpcRendererEvent, v: T) => cb(v)
+  ipcRenderer.on(ch, fn)
+  return () => ipcRenderer.removeListener(ch, fn)
+}
+
+const api: ZamarApi = {
+  songs: {
+    search: (q) => call('songs:search', q),
+    get: (id) => call('songs:get', id),
+    save: (s) => call('songs:save', s),
+    remove: (id) => call('songs:remove', id),
+    history: (id) => call('songs:history', id),
+    restore: (v) => call('songs:restore', v)
+  },
+  bibles: {
+    list: () => call('bibles:list'),
+    query: (id, q) => call('bibles:query', id, q),
+    remove: (id) => call('bibles:remove', id)
+  },
+  items: { build: (ref) => call('items:build', ref) },
+  services: {
+    list: () => call('services:list'),
+    create: (n) => call('services:create', n),
+    rename: (id, n) => call('services:rename', id, n),
+    remove: (id) => call('services:remove', id),
+    items: (id) => call('services:items', id),
+    add: (id, ref, title) => call('services:add', id, ref, title),
+    move: (itemId, d) => call('services:move', itemId, d),
+    removeItem: (itemId) => call('services:removeItem', itemId)
+  },
+  live: {
+    get: () => call('live:get'),
+    show: (item, index, sid) => call('live:show', item, index, sid),
+    go: (i) => call('live:go', i),
+    step: (d) => call('live:step', d),
+    setBlack: (on) => call('live:black', on),
+    setClear: (on) => call('live:clear', on),
+    onChange: (cb) => listen('live:state', cb)
+  },
+  displays: {
+    status: () => call('displays:status'),
+    choose: (id) => call('displays:choose', id),
+    setProjector: (on) => call('displays:projector', on),
+    onChange: (cb) => listen('displays:status', cb)
+  },
+  settings: {
+    theme: () => call('settings:theme'),
+    setTheme: (t) => call('settings:setTheme', t),
+    pickBackground: () => call('settings:pickBackground'),
+    clearBackground: () => call('settings:clearBackground'),
+    onTheme: (cb) => listen('settings:theme', cb),
+    mediaUrl: (file) => `zamar-media://media/${encodeURIComponent(file)}`
+  },
+  importer: {
+    pick: (k) => call('import:pick', k),
+    pasteText: (t) => call('import:paste', t),
+    commit: (id, keys) => call('import:commit', id, keys),
+    batches: () => call('import:batches'),
+    undo: (id) => call('import:undo', id)
+  },
+  app: {
+    version: () => call('app:version'),
+    libraryPath: () => call('app:libraryPath'),
+    openLibrary: () => call('app:openLibrary'),
+    recovered: () => call('app:recovered')
+  }
+}
+
+contextBridge.exposeInMainWorld('zamar', api)

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<XMLBIBLE biblename="Biblia de Prueba">
+<INFORMATION><title>Biblia de Prueba</title><identifier>BDP</identifier><language>spa</language><rights>Dominio público</rights></INFORMATION>
+<BIBLEBOOK bnumber="43" bname="Juan">
+<CHAPTER cnumber="3">
+<VERS vnumber="16">Porque de tal manera amó Dios al mundo<NOTE>nota</NOTE>, que ha dado a su Hijo.</VERS>
+<VERS vnumber="17">Porque no envió Dios.</VERS>
+</CHAPTER>
+</BIBLEBOOK>
+</XMLBIBLE>

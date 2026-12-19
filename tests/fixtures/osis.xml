@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osis xmlns="http://www.bibletechnologies.net/2003/OSIS/namespace">
+<osisText osisIDWork="TST" xml:lang="en">
+<header><work osisWork="TST"><title>Test Bible</title><rights>Public domain</rights></work></header>
+<div type="book" osisID="John">
+<chapter osisID="John.3">
+<title>Jesus and Nicodemus</title>
+<p><verse osisID="John.3.16" sID="John.3.16"/>For God so <w lemma="x">loved</w> the world,<note>a footnote</note> that he gave his only Son.<verse eID="John.3.16"/>
+<verse osisID="John.3.17">For God sent not his Son.</verse></p>
+</chapter>
+</div>
+<div type="book" osisID="Gen"><chapter osisID="Gen.1"><verse osisID="Gen.1.1">In the beginning.</verse></chapter></div>
+</osisText>
+</osis>

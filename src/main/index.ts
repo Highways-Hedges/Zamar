@@ -22,7 +22,9 @@ import {
   type ProjectorFrame,
   type SongInput,
   type Theme,
-  type ImportKind,
+  type ImportPickKind,
+  type ImportOptions,
+  type ImportPreview,
   type DisplayStatus
 } from '../shared/types'
 import { AUDIO_EXTENSIONS, IMAGE_EXTENSIONS, mediaUrl as sharedMediaUrl, mimeOf, parseRange, VIDEO_EXTENSIONS } from '../shared/media'
@@ -36,8 +38,11 @@ import { buildItem } from './items'
 import { LiveController } from './live'
 import { ProjectorManager } from './projector'
 import { Extras } from './extras'
-import { Importer, readFiles } from './import'
+import { Importer, PRESENTATION_EXTENSIONS, readFiles } from './import'
 import { SONG_EXTENSIONS } from './importers/songs'
+import { APP_EXTENSIONS } from './importers/apps'
+import { closeConverter, pictureTools, setConvertPageLoader, slidePictures, toPptx } from './slide-pictures'
+import { deletePresentation, renamePresentation, searchPresentations } from './presentations'
 import * as services from './services'
 import { word, type UiMode, type WordKey } from '../shared/words'
 
@@ -57,7 +62,7 @@ let webFinder: WebFinder
 let recovered = false
 let runningMarker = ''
 
-function loadPage(win: BrowserWindow | WebContentsView, page: 'operator' | 'projector' | 'browser' | 'stage' | 'stream', query: Record<string, string> = {}): void {
+function loadPage(win: BrowserWindow | WebContentsView, page: 'operator' | 'projector' | 'browser' | 'convert' | 'stage' | 'stream', query: Record<string, string> = {}): void {
   const dev = process.env.ELECTRON_RENDERER_URL
   const wc = win.webContents
   const qs = new URLSearchParams(query).toString()
@@ -264,6 +269,13 @@ function registerIpc(): void {
   h('bibles:remove', (_e, id: string) => bibles.remove(id))
   // items
   h('items:build', (_e, ref: ItemRef) => buildItem(lib.db, bibles, ref, theme()))
+  // slide shows
+  h('presentations:search', (_e, q: string) => searchPresentations(lib.db, q))
+  h('presentations:rename', (_e, id: number, title: string) => {
+    renamePresentation(lib.db, id, title)
+    refreshLive()
+  })
+  h('presentations:remove', (_e, id: number) => deletePresentation(lib.db, id))
   // services
   h('services:list', () => services.listServices(lib.db))
   h('services:create', (_e, name: string) => services.createService(lib.db, name))
@@ -473,21 +485,38 @@ function registerIpc(): void {
   ipcMain.on('browser:reload', (e) => fromToolbar(e) && webFinder.reload())
   ipcMain.on('browser:use', (e) => fromToolbar(e) && void webFinder.useLargest())
   // import
-  h('import:pick', async (_e, kind: ImportKind) => {
+  h('import:pick', async (_e, kind: ImportPickKind) => {
+    const filters: Record<ImportPickKind, Electron.FileFilter[]> = {
+      bible: [{ name: 'Bible files', extensions: ['xml', 'osis', 'usfm', 'sfm', 'zip', 'txt'] }],
+      songs: [{ name: t('import.songFiles'), extensions: [...SONG_EXTENSIONS, 'docx'] }],
+      apps: [{ name: t('import.apps'), extensions: APP_EXTENSIONS }],
+      presentation: [{ name: t('import.slidesFile'), extensions: PRESENTATION_EXTENSIONS }]
+    }
     const res = await dialog.showOpenDialog(operator!, {
-      title: kind === 'bible' ? 'Choose a Bible file' : 'Choose song files',
-      properties: ['openFile', 'multiSelections'],
-      filters:
-        kind === 'bible'
-          ? [{ name: 'Bible files', extensions: ['xml', 'osis', 'usfm', 'sfm', 'zip', 'txt'] }]
-          : [{ name: 'Song files', extensions: SONG_EXTENSIONS }]
+      title: kind === 'bible' ? t('import.bibleFile') : kind === 'presentation' ? t('import.slidesFile') : kind === 'apps' ? t('import.apps') : t('import.songFiles'),
+      properties: kind === 'presentation' ? ['openFile'] : ['openFile', 'multiSelections'],
+      filters: filters[kind]
     })
     if (res.canceled || !res.filePaths.length) return null
+    if (kind === 'presentation') return importer.previewPresentation(res.filePaths[0])
     const files = readFiles(res.filePaths)
-    return kind === 'bible' ? importer.previewBible(files) : importer.previewSongs(files)
+    return kind === 'bible' ? importer.previewBible(files) : kind === 'apps' ? importer.previewApps(files) : importer.previewSongs(files)
+  })
+  h('import:openPaths', async (_e, paths: string[]): Promise<ImportPreview | null> => {
+    const list = paths.filter((p) => typeof p === 'string' && p && fs.existsSync(p) && fs.statSync(p).isFile())
+    if (!list.length) return null
+    const ext = (p: string) => path.extname(p).slice(1).toLowerCase()
+    const slides = list.find((p) => PRESENTATION_EXTENSIONS.includes(ext(p)))
+    if (slides) return importer.previewPresentation(slides)
+    if (list.some((p) => APP_EXTENSIONS.includes(ext(p)))) return importer.previewApps(readFiles(list))
+    return importer.previewSongs(readFiles(list))
   })
   h('import:paste', (_e, text: string) => importer.previewPaste(text))
-  h('import:commit', (_e, id: string, keys: number[]) => importer.commit(id, keys))
+  h('import:commit', (e, id: string, keys: number[], options?: ImportOptions) =>
+    importer.commit(id, keys, options ?? {}, (done, total) => {
+      if (!e.sender.isDestroyed()) e.sender.send('import:progress', { previewId: id, done, total })
+    })
+  )
   h('import:batches', () => importer.batches())
   h('import:undo', (_e, id: number) => importer.undo(id))
   // app
@@ -553,7 +582,12 @@ async function start(): Promise<void> {
   live = new LiveController(lib.liveStatePath, (slide) => extras?.steps(slide) ?? 0)
   recovered = unclean && live.restore()
   if (!recovered) live.persist()
-  importer = new Importer(lib.db, bibles)
+  setConvertPageLoader((win) => loadPage(win, 'convert'))
+  importer = new Importer(lib.db, bibles, lib.mediaDir, {
+    tools: pictureTools,
+    toPptx: (file, tools) => toPptx(file, tools),
+    pictures: (file, tool, deck, onProgress) => slidePictures(file, tool, deck, onProgress)
+  })
 
   dailyBackup(lib)
   setInterval(() => dailyBackup(lib), 60 * 60 * 1000)
@@ -646,6 +680,7 @@ app.on('before-quit', () => {
   try {
     projector?.destroy()
     void extras?.destroy()
+    closeConverter()
     webFinder?.close()
     live?.persist()
     if (runningMarker) fs.rmSync(runningMarker, { force: true })

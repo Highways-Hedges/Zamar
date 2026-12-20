@@ -31,6 +31,7 @@ export default defineConfig({
         input: {
           operator: resolve(__dirname, 'src/renderer/operator/index.html'),
           projector: resolve(__dirname, 'src/renderer/projector/index.html'),
+          convert: resolve(__dirname, 'src/renderer/convert/index.html'),
           browser: resolve(__dirname, 'src/renderer/browser/index.html'),
           stage: resolve(__dirname, 'src/renderer/stage/index.html'),
           stream: resolve(__dirname, 'src/renderer/stream/index.html')

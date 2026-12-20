@@ -75,7 +75,7 @@ export interface MediaItemRef {
   mediaId: number
 }
 
-export type ItemRef = SongItemRef | BibleItemRef | MediaItemRef
+export type ItemRef = SongItemRef | BibleItemRef | MediaItemRef | PresentationItemRef
 
 export type MediaKind = 'image' | 'video' | 'audio'
 
@@ -158,6 +158,45 @@ export interface CropRect {
   height: number
 }
 
+export interface PresentationItemRef {
+  kind: 'presentation'
+  presentationId: number
+}
+
+/** A slide show brought in from PowerPoint, Keynote or PDF: words in Zamar's style, or pictures of the slides. */
+export type PresentationMode = 'words' | 'pictures'
+
+export interface PresentationSlide {
+  label: string
+  /** Words mode: the slide's words. */
+  text?: string
+  /** Pictures mode: a file name inside the library's media folder. */
+  file?: string
+}
+
+export interface Presentation {
+  id: number
+  title: string
+  source: string
+  mode: PresentationMode
+  slides: PresentationSlide[]
+  notes: string[]
+  createdAt: string
+}
+
+export interface PresentationSummary {
+  id: number
+  title: string
+  mode: PresentationMode
+  slideCount: number
+  /** The first picture, for a small preview. */
+  thumb: string | null
+  firstLine: string
+}
+
+/** How Zamar makes pictures of slides. */
+export type PictureTool = 'powerpoint' | 'keynote' | 'libreoffice' | 'zamar' | 'pdf'
+
 export interface PresentItem {
   ref: ItemRef
   title: string
@@ -216,7 +255,7 @@ export interface LogoSettings {
   opacity: number
   onSongs: boolean
   onBible: boolean
-  /** Full-screen pictures. */
+  /** Full-screen pictures, such as PowerPoint slides. */
   onPictures: boolean
   /** Videos often carry their own branding, so this starts off. */
   onVideos: boolean
@@ -415,7 +454,36 @@ export interface BibleSearchResult {
 
 export type BibleQueryResult = BibleLookupResult | BibleSearchResult | { kind: 'none'; message: string }
 
-export type ImportKind = 'songs' | 'bible'
+export type ImportKind = 'songs' | 'bible' | 'presentation'
+
+/** What the person chose in the file picker: also songs from other worship programs. */
+export type ImportPickKind = ImportKind | 'apps'
+
+export interface ImportOptions {
+  /** Presentations: bring in the words in Zamar's style. */
+  words?: boolean
+  /** Presentations: bring in each slide as a picture. */
+  pictures?: boolean
+  tool?: PictureTool
+}
+
+export interface ImportProgress {
+  previewId: string
+  done: number
+  total: number
+}
+
+export interface ImportPreviewPresentation {
+  title: string
+  slides: number
+  hidden: number
+  /** What "use the words" will make: a song with parts, a slide show of words, or nothing (no words found or not readable). */
+  words: { kind: 'song' | 'slides' | 'none'; title: string; parts: string; sample: string[] }
+  /** Ways to make pictures on this computer, best first. Empty when none. */
+  tools: PictureTool[]
+  /** The choice made for this file (or the last file) before. */
+  remembered: { words: boolean; pictures: boolean }
+}
 
 export interface ImportPreviewSong {
   key: number
@@ -433,6 +501,7 @@ export interface ImportPreview {
   files: string[]
   songs: ImportPreviewSong[]
   bible?: { name: string; abbreviation: string; language: string; copyright: string; books: number; verses: number; duplicateOf?: string }
+  presentation?: ImportPreviewPresentation
   errors: string[]
 }
 
@@ -443,6 +512,9 @@ export interface ImportBatch {
   count: number
   createdAt: string
   undone: boolean
+  /** Presentations: how the pictures were made, and anything the person should know. */
+  tool?: PictureTool
+  notes?: string[]
 }
 
 export interface ZamarApi {
@@ -461,6 +533,11 @@ export interface ZamarApi {
   }
   items: {
     build(ref: ItemRef): Promise<PresentItem | null>
+  }
+  presentations: {
+    search(q: string): Promise<PresentationSummary[]>
+    rename(id: number, title: string): Promise<void>
+    remove(id: number): Promise<void>
   }
   services: {
     list(): Promise<Service[]>
@@ -554,9 +631,14 @@ export interface ZamarApi {
     openLink(url: string): Promise<void>
   }
   importer: {
-    pick(kind: ImportKind): Promise<ImportPreview | null>
+    pick(kind: ImportPickKind): Promise<ImportPreview | null>
+    /** Files dropped on the window. */
+    openPaths(paths: string[]): Promise<ImportPreview | null>
+    /** The path of a dropped file. */
+    pathForFile(file: File): string
     pasteText(text: string): Promise<ImportPreview>
-    commit(previewId: string, keys: number[]): Promise<ImportBatch>
+    commit(previewId: string, keys: number[], options?: ImportOptions): Promise<ImportBatch>
+    onProgress(cb: (p: ImportProgress) => void): () => void
     batches(): Promise<ImportBatch[]>
     undo(batchId: number): Promise<void>
   }

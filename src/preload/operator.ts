@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
 import type { ZamarApi } from '../shared/types'
 import { mediaUrl } from '../shared/media'
 
@@ -24,6 +24,11 @@ const api: ZamarApi = {
     remove: (id) => call('bibles:remove', id)
   },
   items: { build: (ref) => call('items:build', ref) },
+  presentations: {
+    search: (q) => call('presentations:search', q),
+    rename: (id, title) => call('presentations:rename', id, title),
+    remove: (id) => call('presentations:remove', id)
+  },
   services: {
     list: () => call('services:list'),
     create: (n) => call('services:create', n),
@@ -107,8 +112,11 @@ const api: ZamarApi = {
   },
   importer: {
     pick: (k) => call('import:pick', k),
+    openPaths: (paths) => call('import:openPaths', paths),
+    pathForFile: (file) => webUtils.getPathForFile(file),
     pasteText: (t) => call('import:paste', t),
-    commit: (id, keys) => call('import:commit', id, keys),
+    commit: (id, keys, options) => call('import:commit', id, keys, options),
+    onProgress: (cb) => listen('import:progress', cb),
     batches: () => call('import:batches'),
     undo: (id) => call('import:undo', id)
   },

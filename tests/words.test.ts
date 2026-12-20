@@ -9,7 +9,7 @@ const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(',')
 // Words a first-time volunteer should never have to learn.
 const JARGON = /\b(import\w*|theme|arrangement|projector|operator|output|lyrics|opacity|metadata|live|preview|stage display|clear text|library|render\w*|sync\w*|format|osis|zefania|usfm|openlyrics|chordpro)\b/i
 // Pro-only screens and fields: their words are never shown in Simple mode.
-const PRO_ONLY = /^(import\.(other|otherHint|colSections|colCopyright)|editor\.(author|ccli|copyright|tags|tagsExample|lines|whole|history|historyHide|historyTitle|historyNone|restore|orderTitle|orderHint|reset|optional)|settings\.(otherColor|shadow|songs|centred|left|bibleVerses|verseNumbers|perSlide|library|libraryHint|openLibrary)|foot\.(black|clear|logo|find|bible))$/
+const PRO_ONLY = /^(import\.(apps|appsHint|appsHelp|colSections|colCopyright)|editor\.(author|ccli|copyright|tags|tagsExample|lines|whole|history|historyHide|historyTitle|historyNone|restore|orderTitle|orderHint|reset|optional)|settings\.(otherColor|shadow|songs|centred|left|bibleVerses|verseNumbers|perSlide|library|libraryHint|openLibrary)|foot\.(black|clear|logo|find|bible))$/
 
 describe('simple and pro words', () => {
   it('has both versions of every word', () => {

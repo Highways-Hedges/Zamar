@@ -129,6 +129,29 @@ export function createSafety(deps: SafetyDeps): Safety {
     })
   }
 
+  /** While locked with something on the big screen, closing Zamar needs a yes. */
+  const mayClose = (win: BrowserWindow | null): boolean => {
+    if (quitConfirmed || !lock.locked) return true
+    const s = deps.live.state
+    let showing = false
+    try {
+      showing = !!s.item && !s.black && deps.projectorOn()
+    } catch {
+      // Zamar is already shutting down: nothing to ask.
+    }
+    if (!showing) return true
+    const options = {
+      type: 'warning' as const,
+      buttons: [deps.t('quit.stay'), deps.t('quit.close')],
+      defaultId: 0,
+      cancelId: 0,
+      message: deps.t('quit.title'),
+      detail: deps.t('quit.detail')
+    }
+    quitConfirmed = (win ? dialog.showMessageBoxSync(win, options) : dialog.showMessageBoxSync(options)) === 1
+    return quitConfirmed
+  }
+
   const h = ipcMain.handle.bind(ipcMain)
   // ---- Sunday lock
   h('safety:lock:get', () => lock.state())
@@ -264,20 +287,13 @@ export function createSafety(deps: SafetyDeps): Safety {
     overlay,
     handle,
     guardClose(win) {
+      // The window's own close button.
       win.on('close', (e) => {
-        const s = deps.live.state
-        const showing = !!s.item && !s.black && deps.projectorOn()
-        if (quitConfirmed || !lock.locked || !showing) return
-        const choice = dialog.showMessageBoxSync(win, {
-          type: 'warning',
-          buttons: [deps.t('quit.stay'), deps.t('quit.close')],
-          defaultId: 0,
-          cancelId: 0,
-          message: deps.t('quit.title'),
-          detail: deps.t('quit.detail')
-        })
-        if (choice === 0) e.preventDefault()
-        else quitConfirmed = true
+        if (!mayClose(win)) e.preventDefault()
+      })
+      // Quit from the menu or the keyboard. Runs before the app's own shutdown steps.
+      app.prependListener('before-quit', (e) => {
+        if (!mayClose(win.isDestroyed() ? null : win)) e.preventDefault()
       })
     },
     openFromOutside,

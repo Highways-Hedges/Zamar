@@ -23,8 +23,9 @@ export function LivePanel({ live, theme, stage }: Props) {
     <section>
       <h2 className="h2 live">{t('livepanel.title')}</h2>
       <div className="liveframe" style={{ position: 'relative' }}>
-        <StageOverlay overlay={overlay} stage={stage} hidden={live.black} />
         <SlideView slide={slide?.content ?? null} theme={theme} backgroundUrl={bg} black={live.black} clear={live.clear} logo={logoFrame} logoScreen={live.logo} stage={stage} fit media="mirror" paused={live.paused} restart={live.restart} />
+        {/* Countdown and message, as the room sees them. */}
+        <StageOverlay overlay={overlay} stage={stage} hidden={live.black} />
       </div>
       {playing ? (
         <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>

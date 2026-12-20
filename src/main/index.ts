@@ -649,7 +649,9 @@ app.whenReady().then(start)
 
 app.on('window-all-closed', () => app.quit())
 
-app.on('before-quit', () => {
+app.on('before-quit', (e) => {
+  // The Sunday lock asked "close Zamar now?" and the answer was no.
+  if (e.defaultPrevented) return
   try {
     projector?.destroy()
     safety?.stop()

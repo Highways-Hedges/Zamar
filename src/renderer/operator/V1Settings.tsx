@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { LanguageInfo, Look } from '../../shared/languages'
+import type { LanguageInfo, Look, OnlineLanguage } from '../../shared/languages'
 import { RemoteSettingsSection } from './RemoteSettings'
 import { useUi } from './ui'
 
@@ -39,6 +39,9 @@ function LanguageSection() {
   const [list, setList] = useState<LanguageInfo[]>([])
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null)
   const current = api.current?.code ?? ''
+  // undefined: not asked yet; null: looking.
+  const [online, setOnline] = useState<OnlineLanguage[] | null | undefined>(undefined)
+  const [getting, setGetting] = useState('')
   useEffect(() => {
     void api.list().then(setList)
   }, [api])
@@ -53,7 +56,33 @@ function LanguageSection() {
     })
   }
 
-  if (!pro && !list.length) return null
+  async function look() {
+    setNote(null)
+    setOnline(null)
+    try {
+      setOnline(await api.online())
+    } catch {
+      setOnline(undefined)
+      setNote({ text: t('lang.offline'), bad: true })
+    }
+  }
+
+  async function download(l: OnlineLanguage) {
+    setGetting(l.code)
+    try {
+      const res = await api.download(l.code)
+      if (!res.ok) setNote({ text: t('lang.bad'), bad: true })
+      else {
+        setList(await api.list())
+        setNote({ text: t('lang.pick', { name: res.info.name }) })
+      }
+    } catch {
+      setNote({ text: t('lang.offline'), bad: true })
+    } finally {
+      setGetting('')
+    }
+  }
+
   return (
     <>
       <label className="field" style={{ maxWidth: 360 }}>
@@ -68,6 +97,30 @@ function LanguageSection() {
         </select>
       </label>
       <div className="hint">{list.length ? t('lang.hint') : t('lang.none')}</div>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+        <button className="btn" disabled={online === null} onClick={() => void look()}>
+          {online === null ? t('lang.looking') : t('lang.more')}
+        </button>
+        <span className="hint" style={{ flex: '1 1 200px' }}>
+          {t('lang.moreHint')}
+        </span>
+      </div>
+      {online && !online.length ? <div className="note">{t('lang.noneOnline')}</div> : null}
+      {online?.length ? (
+        <div className="list" role="list">
+          {online.map((l) => {
+            const have = list.some((x) => x.code.toLowerCase() === l.code.toLowerCase())
+            return (
+              <div key={l.code} role="listitem" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span style={{ flex: 1 }}>{l.total ? t('lang.progress', { name: l.name, done: l.done, total: l.total }) : l.name}</span>
+                <button className="btn" disabled={!!getting} onClick={() => void download(l)}>
+                  {getting === l.code ? t('lang.getting') : have ? t('lang.have') + ' ↻' : t('lang.get')}
+                </button>
+              </div>
+            )
+          })}
+        </div>
+      ) : null}
       {pro ? (
         <>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

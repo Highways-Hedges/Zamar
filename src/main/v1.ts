@@ -1,14 +1,14 @@
 // Version 1.0 additions to the main process, wired up in one place so index.ts
 // only needs a few lines: the phone remote, the window's look and languages.
 
-import { dialog, ipcMain, type BrowserWindow } from 'electron'
+import { dialog, ipcMain, net, type BrowserWindow } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { LogoSettings, Theme } from '../shared/types'
 import type { RemoteSettings } from '../shared/remote'
 import { setTranslation, type Translate } from '../shared/words'
 import { blankLanguageFile, type LanguageAdded, type LanguageCurrent, type Look } from '../shared/languages'
-import { LanguageStore } from './languages'
+import { LanguageStore, onlineLanguages } from './languages'
 import type { BibleStore } from './bibles'
 import { getSetting, setSetting, type Library } from './library'
 import type { LiveController } from './live'
@@ -98,6 +98,18 @@ export function setupV1(p: V1Parts): V1 {
       const check = languages.add(fs.readFileSync(res.filePaths[0], 'utf8'))
       return { ok: true, info: check.info, problems: check.problems.length }
     } catch {
+      return { ok: false }
+    }
+  })
+  // Only this part of languages uses the internet, and only when the person asks.
+  const netFetch = (url: string) => net.fetch(url, { cache: 'no-store' })
+  ipcMain.handle('language:online', () => onlineLanguages(netFetch))
+  ipcMain.handle('language:download', async (_e, code: string): Promise<LanguageAdded> => {
+    try {
+      const check = await languages.download(netFetch, code)
+      return { ok: true, info: check.info, problems: check.problems.length }
+    } catch (e) {
+      if (e instanceof Error && e.message === 'offline') throw e
       return { ok: false }
     }
   })

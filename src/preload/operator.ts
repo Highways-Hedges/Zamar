@@ -119,6 +119,8 @@ const api: ZamarApi = {
     choose: (code) => call('language:choose', code),
     add: () => call('language:add'),
     saveBlank: () => call('language:saveBlank'),
+    online: () => call('language:online'),
+    download: (code) => call('language:download', code),
     remove: (code) => call('language:remove', code)
   },
   app: {

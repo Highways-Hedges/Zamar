@@ -115,9 +115,21 @@ export const V1_WORDS = {
     simple: 'Zamar starts this window again in the new language. The big screen stays as it is.'
   },
   'lang.none': {
-    pro: 'No other language is installed yet. A volunteer can translate Zamar with the two buttons below.',
-    simple: 'Only English is here for now.'
+    pro: 'No other language is installed yet. Download one, or translate Zamar with the buttons below.',
+    simple: 'Only English is here for now. Press “Get more languages” to look for others.'
   },
+  'lang.more': { pro: 'Get more languages…', simple: 'Get more languages' },
+  'lang.moreHint': { pro: 'Downloads from the Zamar project. Needs the internet once; afterwards the language works offline.', simple: 'Needs the internet once. After that it works without.' },
+  'lang.looking': same('Looking for languages…'),
+  'lang.offline': { pro: 'Could not reach the language collection. Check the internet connection.', simple: 'Could not get the languages. Check the internet.' },
+  'lang.noneOnline': {
+    pro: 'No other languages have been shared yet. A volunteer can translate Zamar with the buttons below and send the file to the Zamar project.',
+    simple: 'No other languages are ready yet. Zamar is in English for now.'
+  },
+  'lang.get': { pro: 'Download', simple: 'Add' },
+  'lang.have': { pro: 'Installed', simple: 'Added' },
+  'lang.getting': { pro: 'Downloading…', simple: 'Adding…' },
+  'lang.pick': { pro: 'Added {name}. Choose it under Language above.', simple: 'Added {name}. Now choose it under Language above.' },
   'lang.saveBlank': same('Save a blank language file…'),
   'lang.saveBlankHint': {
     pro: 'Saves every word of Zamar in a file. Translate the text after "pro" and "simple", keep anything in {curly brackets}, then add the file back.',

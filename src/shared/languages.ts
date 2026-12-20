@@ -105,6 +105,42 @@ export interface LanguageCurrent {
   words: Record<string, Partial<Word>>
 }
 
+/** A language offered for download from Zamar's own collection. */
+export interface OnlineLanguage {
+  code: string
+  name: string
+  /** Texts translated, out of total, as the collection's list says. */
+  done: number
+  total: number
+}
+
+/** Where finished translations are shared: the languages folder of the Zamar project. */
+export const LANGUAGES_URL = 'https://raw.githubusercontent.com/Highways-Hedges/Zamar/main/languages/'
+
+const CODE = /^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$/
+
+/** Read the collection's list (languages/index.json). Entries that are not well formed are left out. */
+export function readLanguageList(text: string): OnlineLanguage[] {
+  let raw: unknown
+  try {
+    raw = JSON.parse(text)
+  } catch {
+    return []
+  }
+  const list = (raw as { languages?: unknown })?.languages
+  if (!Array.isArray(list)) return []
+  const out: OnlineLanguage[] = []
+  for (const l of list as Record<string, unknown>[]) {
+    if (!l || typeof l.code !== 'string' || !CODE.test(l.code) || typeof l.name !== 'string' || !l.name.trim()) continue
+    out.push({ code: l.code, name: l.name.trim().slice(0, 60), done: Number(l.done) || 0, total: Number(l.total) || 0 })
+  }
+  return out.slice(0, 300)
+}
+
+export function validLanguageCode(code: unknown): code is string {
+  return typeof code === 'string' && CODE.test(code)
+}
+
 export type LanguageAdded = { ok: true; info: LanguageInfo; problems: number } | { ok: false }
 
 export interface LanguageApi {
@@ -116,6 +152,10 @@ export interface LanguageApi {
   /** Pick a translated file. null when the person cancelled. */
   add(): Promise<LanguageAdded | null>
   saveBlank(): Promise<boolean>
+  /** Languages that can be downloaded. Throws 'offline' with no internet. */
+  online(): Promise<OnlineLanguage[]>
+  /** Download one and add it. */
+  download(code: string): Promise<LanguageAdded>
   remove(code: string): Promise<void>
 }
 

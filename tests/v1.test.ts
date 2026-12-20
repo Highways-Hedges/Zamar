@@ -4,7 +4,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { HELP_TOPICS, searchHelp } from '../src/shared/help'
 import { blankLanguageFile, checkLanguageFile, isRightToLeft } from '../src/shared/languages'
-import { LanguageStore } from '../src/main/languages'
+import { LanguageStore, onlineLanguages } from '../src/main/languages'
+import { readLanguageList } from '../src/shared/languages'
 import { setTranslation, word, WORDS, type Translate, type UiMode } from '../src/shared/words'
 
 const t = (mode: UiMode): Translate => (k, v) => word(mode, k, v)
@@ -90,6 +91,39 @@ describe('languages', () => {
     expect(store.load('../es')?.name).toBe('Español')
     store.remove('es')
     expect(store.list()).toEqual([])
+  })
+
+  it('downloads a language from the collection and checks it like any other file', async () => {
+    const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'zamar-lang-')), 'languages')
+    const store = new LanguageStore(dir)
+    const asked: string[] = []
+    const files: Record<string, string> = {
+      'index.json': JSON.stringify({ zamarLanguages: 1, languages: [{ code: 'es', name: 'Español', done: 3, total: 900 }, { code: '../x', name: 'Bad' }, { name: 'No code' }] }),
+      'es.json': JSON.stringify(spanish()),
+      'fr.json': JSON.stringify(spanish()),
+      'de.json': '<html>not found</html>'
+    }
+    const fetcher = async (url: string) => {
+      asked.push(url)
+      const name = url.split('/').pop()!
+      if (name === 'xx.json') throw new Error('network down')
+      return name in files ? new Response(files[name]) : new Response('', { status: 404 })
+    }
+    expect(await onlineLanguages(fetcher, 'https://example.test/l/')).toEqual([{ code: 'es', name: 'Español', done: 3, total: 900 }])
+    const check = await store.download(fetcher, 'ES', 'https://example.test/l/')
+    expect(check.info.name).toBe('Español')
+    expect(asked.at(-1)).toBe('https://example.test/l/es.json')
+    expect(store.list().map((l) => l.code)).toEqual(['es'])
+    // A file whose inside says another language, a page that is not a language, a missing one, no internet.
+    await expect(store.download(fetcher, 'fr', 'https://example.test/l/')).rejects.toThrow('not-language')
+    await expect(store.download(fetcher, 'de', 'https://example.test/l/')).rejects.toThrow('not-language')
+    await expect(store.download(fetcher, 'it', 'https://example.test/l/')).rejects.toThrow('not-found')
+    await expect(store.download(fetcher, 'xx', 'https://example.test/l/')).rejects.toThrow('offline')
+    await expect(store.download(fetcher, '../../etc', 'https://example.test/l/')).rejects.toThrow('not-language')
+    expect(store.list().map((l) => l.code)).toEqual(['es'])
+    expect(readLanguageList('nonsense')).toEqual([])
+    // The list shipped in the repository is one Zamar can read.
+    expect(readLanguageList(fs.readFileSync(path.join(__dirname, '../languages/index.json'), 'utf8'))).toEqual([])
   })
 
   it('knows which languages read right to left', () => {

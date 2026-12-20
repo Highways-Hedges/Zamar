@@ -3,7 +3,28 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { checkLanguageFile, type LanguageCheck, type LanguageInfo, type LanguagePack } from '../shared/languages'
+import { checkLanguageFile, LANGUAGES_URL, readLanguageList, validLanguageCode, type LanguageCheck, type LanguageInfo, type LanguagePack, type OnlineLanguage } from '../shared/languages'
+
+type Fetch = (url: string) => Promise<Response>
+const MAX_FILE = 5_000_000
+
+async function getText(fetch: Fetch, url: string): Promise<string> {
+  let res: Response
+  try {
+    res = await fetch(url)
+  } catch {
+    throw new Error('offline')
+  }
+  if (!res.ok) throw new Error(res.status === 404 ? 'not-found' : 'offline')
+  const text = await res.text()
+  if (text.length > MAX_FILE) throw new Error('not-language')
+  return text
+}
+
+/** The languages Zamar's collection offers for download. */
+export async function onlineLanguages(fetch: Fetch, base = LANGUAGES_URL): Promise<OnlineLanguage[]> {
+  return readLanguageList(await getText(fetch, `${base}index.json`))
+}
 
 export class LanguageStore {
   constructor(private dir: string) {}
@@ -45,6 +66,15 @@ export class LanguageStore {
     fs.mkdirSync(this.dir, { recursive: true })
     fs.writeFileSync(this.file(check.pack.code), JSON.stringify({ zamarLanguage: 1, ...check.pack }, null, 2))
     return check
+  }
+
+  /** Download a language from the collection and add it. The file is checked exactly like one picked by hand. */
+  async download(fetch: Fetch, code: string, base = LANGUAGES_URL): Promise<LanguageCheck> {
+    if (!validLanguageCode(code)) throw new Error('not-language')
+    const text = await getText(fetch, `${base}${code.toLowerCase()}.json`)
+    // Nothing is saved unless the file is the language that was asked for.
+    if (checkLanguageFile(text).pack.code.toLowerCase() !== code.toLowerCase()) throw new Error('not-language')
+    return this.add(text)
   }
 
   remove(code: string): void {

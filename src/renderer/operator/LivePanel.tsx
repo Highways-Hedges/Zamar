@@ -1,6 +1,9 @@
 import type { LiveState, Theme } from '../../shared/types'
 import { SlideView } from '../common/SlideView'
 import { useUi } from './ui'
+import { StageOverlay } from '../common/StageOverlay'
+import { LiveExtras } from './safety/LiveExtras'
+import { useOverlay } from './safety/store'
 import { useContrast, useSlow, useTransitions } from './useExtras'
 import { buildSteps } from '../../shared/transitions/units'
 import { fallbackTransitions } from '../../shared/transitions'
@@ -13,6 +16,7 @@ interface Props {
 
 export function LivePanel({ live, theme, stage }: Props) {
   const { t, logoFrame } = useUi()
+  const overlay = useOverlay()
   const slide = live.item?.slides[live.index]
   const next = live.item?.slides[live.index + 1]
   const bg = theme.backgroundImage ? window.zamar.settings.mediaUrl(theme.backgroundImage) : null
@@ -27,8 +31,10 @@ export function LivePanel({ live, theme, stage }: Props) {
   return (
     <section>
       <h2 className="h2 live">{t('livepanel.title')}</h2>
-      <div className="liveframe">
+      <div className="liveframe" style={{ position: 'relative' }}>
         <SlideView slide={slide?.content ?? null} theme={theme} backgroundUrl={bg} black={live.black} clear={live.clear} logo={logoFrame} logoScreen={live.logo} stage={stage} fit media="mirror" paused={live.paused} restart={live.restart} transitions={transitions} build={live.build} guardDim={contrast.guardDim} />
+        {/* Countdown and message, as the room sees them. */}
+        <StageOverlay overlay={overlay} stage={stage} hidden={live.black} />
       </div>
       {playing ? (
         <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
@@ -53,6 +59,7 @@ export function LivePanel({ live, theme, stage }: Props) {
           </button>
         </div>
       ) : null}
+      <LiveExtras live={live} />
       <div className="hint" style={{ marginTop: 8 }}>
         {next ? t('livepanel.next', { label: next.label, text: nextText ?? '' }) : live.item ? t('livepanel.last') : t('livepanel.nothing')}
       </div>

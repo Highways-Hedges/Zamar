@@ -1,6 +1,7 @@
 import { useLayoutEffect, useReducer, useRef, type CSSProperties, type ReactNode } from 'react'
 import { ease, transitionDef, type TransitionSpec } from '../../shared/transitions'
 import { applyStyle, clearStyle, forSeeThrough } from './animate'
+import { startSmartMove } from './smartMove'
 
 interface Props {
   /** Changes when the content is a different thing (not when it is merely updated). */
@@ -73,9 +74,15 @@ export function TransitionLayer({ k, spec, animate, stage, seeThrough, outOnly, 
     let raf = 0
     incoming.style.willChange = 'transform, opacity'
     outgoing.style.willChange = 'transform, opacity'
+    // Smart move: lines on both slides glide across; with none in common it is the transition's own fade.
+    const smart = def.smart && !outOnly ? startSmartMove(outgoing, incoming) : null
 
     const draw = (now: number) => {
       const t = Math.min(1, (now - started) / duration)
+      if (smart) {
+        smart.draw(ease(spec.ease, t))
+        return t
+      }
       const raw = def.frame(ease(spec.ease, t), ctx)
       // With a word effect the new words bring themselves in, so the old ones only need to get out of the way.
       const f = outOnly ? { ...raw, out: { ...raw.out, opacity: (raw.out.opacity ?? 1) * Math.max(0, 1 - t * 2) } } : seeThrough ? forSeeThrough(raw, t) : raw
@@ -93,6 +100,7 @@ export function TransitionLayer({ k, spec, animate, stage, seeThrough, outOnly, 
       return t
     }
     const finish = () => {
+      smart?.end()
       clearStyle(incoming)
       parent.style.perspective = ''
       parent.style.transformStyle = ''
@@ -113,7 +121,10 @@ export function TransitionLayer({ k, spec, animate, stage, seeThrough, outOnly, 
     }
     draw(started)
     raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      smart?.end()
+    }
   }, [gen])
 
   const old = prev.current

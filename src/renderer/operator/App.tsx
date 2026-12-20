@@ -16,6 +16,8 @@ import { SettingsDialog } from './SettingsDialog'
 import { MediaPanel } from './MediaPanel'
 import { PictureFinder } from './PictureFinder'
 import { CropDialog } from './CropDialog'
+import { SafetyPanel } from './safety/SafetyPanel'
+import { refuseIfLocked, useLock } from './safety/store'
 
 const api = window.zamar
 
@@ -46,6 +48,7 @@ export function App() {
   const [mode, setMode] = useState<UiMode | null | undefined>(undefined)
   const ui = useMemo(() => makeUi(mode ?? 'simple', logo), [mode, logo])
   const { t, pro } = ui
+  const lock = useLock()
   const songSearch = useRef<HTMLInputElement>(null)
   const bibleInput = useRef<HTMLInputElement>(null)
 
@@ -169,7 +172,8 @@ export function App() {
         setTimeout(() => bibleInput.current?.focus(), 0)
         return
       }
-      if (editor || dialog || mode === null || mod || e.altKey) return
+      // Also ignored while any other pop-up (e.g. a Sunday safety one) is open.
+      if (editor || dialog || mode === null || mod || e.altKey || document.querySelector('[aria-modal="true"]')) return
       const el = e.target as HTMLElement
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) {
         if (e.key === 'Escape') el.blur()
@@ -376,7 +380,7 @@ export function App() {
               <button role="tab" aria-selected={tab === 'slides'} className={`tab ${tab === 'slides' ? 'active' : ''}`} onClick={() => setTab('slides')}>
                 {t('tab.slides')}
               </button>
-              <button className="tab" onClick={() => setDialog('import')}>
+              <button className="tab" onClick={() => refuseIfLocked(lock) || setDialog('import')}>
                 {t('tab.import')}
               </button>
             </div>
@@ -386,14 +390,14 @@ export function App() {
                 version={libraryVersion}
                 selectedSongId={selected?.item.ref.kind === 'song' ? selected.item.ref.songId : null}
                 onPick={(id) => void select({ kind: 'song', songId: id })}
-                onNew={() => setEditor({ songId: null })}
+                onNew={() => refuseIfLocked(lock) || setEditor({ songId: null })}
               />
             ) : tab === 'slides' ? (
               <SlidesPanel
                 version={libraryVersion}
                 selectedId={selected?.item.ref.kind === 'presentation' ? selected.item.ref.presentationId : null}
                 onPick={(id) => void select({ kind: 'presentation', presentationId: id })}
-                onImport={() => setDialog('import')}
+                onImport={() => refuseIfLocked(lock) || setDialog('import')}
               />
             ) : tab === 'bible' ? (
               <BiblePanel inputRef={bibleInput} version={libraryVersion} onPick={(ref) => void select(ref)} />
@@ -418,7 +422,7 @@ export function App() {
               stage={display?.stage ?? { width: 1920, height: 1080 }}
               live={live}
               onGoLive={goLive}
-              onEdit={(songId) => setEditor({ songId })}
+              onEdit={(songId) => refuseIfLocked(lock) || setEditor({ songId })}
               onChanged={() => setLibraryVersion((v) => v + 1)}
               onDeleted={() => {
                 setSelected(null)
@@ -460,6 +464,17 @@ export function App() {
               onRemove={async (id) => setItems(await api.services.removeItem(id))}
             />
             <LivePanel live={live} theme={theme} stage={display?.stage ?? { width: 1920, height: 1080 }} />
+            <SafetyPanel
+              serviceId={serviceId}
+              onSettings={() => setDialog('settings')}
+              onPickItem={(id) => {
+                const it = items.find((x) => x.id === id)
+                if (it) void select(it.ref, it.id)
+              }}
+              onRemoveItem={async (id) => setItems(await api.services.removeItem(id))}
+              onServiceOpened={(id) => void loadServices(id)}
+              onLibraryChanged={() => setLibraryVersion((v) => v + 1)}
+            />
           </aside>
         </div>
 

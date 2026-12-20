@@ -210,7 +210,8 @@ export class Extras {
       index: s.item ? s.index + 1 : 0,
       total: s.item?.slides.length ?? 0,
       hidden: s.black ? 'black' : s.logo ? 'logo' : s.clear ? 'clear' : '',
-      media: c && (c.kind === 'image' || c.kind === 'video') ? (s.item?.title ?? '') : c?.kind === 'audio' ? c.title : ''
+      media: c && (c.kind === 'image' || c.kind === 'video') ? (s.item?.title ?? '') : c?.kind === 'audio' ? c.title : '',
+      overlay: this.d.baseFrame().overlay
     }
   }
 
@@ -317,8 +318,8 @@ export class Extras {
     await this.server.stop()
   }
 
-  registerIpc(isProjector: (id: number) => boolean): void {
-    const h = ipcMain.handle.bind(ipcMain)
+  /** `h` registers an action; index.ts passes one that respects the Sunday lock. */
+  registerIpc(isProjector: (id: number) => boolean, h: (channel: string, fn: (e: Electron.IpcMainInvokeEvent, ...args: never[]) => unknown) => void = ipcMain.handle.bind(ipcMain) as never): void {
     h('transitions:get', () => this.transitions())
     h('transitions:set', (_e, t: TransitionSettings) => {
       const next = cleanTransitions(t)

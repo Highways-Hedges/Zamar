@@ -428,15 +428,20 @@ function SlideBody({
     const lines = slide.text.split('\n')
     body =
       by === 'all'
-        ? slide.text
+        ? lines.map((line, li) => (
+            // data-line lets Smart move find the lines that stay on screen.
+            <div key={li} data-line={line || undefined}>
+              {line || '\u200b'}
+            </div>
+          ))
         : lines.map((line, li) =>
             by === 'line' ? (
               // A zero-width space keeps an empty line's height.
-              <div key={li} data-u={li}>
+              <div key={li} data-u={li} data-line={line || undefined}>
                 {line || '\u200b'}
               </div>
             ) : (
-              <div key={li}>{line ? pieces(line, () => counter++) : '\u200b'}</div>
+              <div key={li} data-line={line || undefined}>{line ? pieces(line, () => counter++) : '\u200b'}</div>
             )
           )
   } else {
@@ -488,6 +493,18 @@ function SlideBody({
         >
           {body}
           {lower && slide.kind === 'bible' ? <div style={{ fontSize: '0.6em', fontWeight: 500, opacity: 0.9, marginTop: '0.3em' }}>{slide.reference}</div> : null}
+          {/* Two Bibles together: the second one under the first, a little quieter. */}
+          {slide.kind === 'bible' && slide.parallel ? (
+            <div style={{ marginTop: '0.7em', paddingTop: '0.6em', borderTop: `${Math.max(1, 2 * unit)}px solid currentColor`, opacity: 0.88, fontWeight: 500 }}>
+              {slide.parallel.chunks.map((c, i) => (
+                <span key={i}>
+                  {theme.showVerseNumbers ? <span style={{ fontSize: '0.75em', opacity: 0.85 }}>{superscript(c.verse)} </span> : null}
+                  {c.text}
+                  {i < slide.parallel!.chunks.length - 1 ? ' ' : ''}
+                </span>
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
       {lower ? null : slide.kind === 'bible' ? (
@@ -509,7 +526,7 @@ function SlideBody({
           <span style={{ fontSize: 24 * unit, fontWeight: 500, opacity: 0.85, textAlign: 'right' }}>{slide.footer}</span>
         </div>
       ) : footer ? (
-        <div style={{ position: 'absolute', left: padX, right: padX, bottom: padTop * 0.45 + footerLift, textAlign: 'center', fontSize: 24 * unit, fontWeight: 500, opacity: 0.85 }}>
+        <div data-line={footer} style={{ position: 'absolute', left: padX, right: padX, bottom: padTop * 0.45 + footerLift, textAlign: 'center', fontSize: 24 * unit, fontWeight: 500, opacity: 0.85 }}>
           {footer}
         </div>
       ) : null}

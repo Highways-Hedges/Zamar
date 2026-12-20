@@ -45,6 +45,7 @@ import { closeConverter, pictureTools, setConvertPageLoader, slidePictures, toPp
 import { deletePresentation, renamePresentation, searchPresentations } from './presentations'
 import * as services from './services'
 import { word, type UiMode, type WordKey } from '../shared/words'
+import { createSafety, type Safety } from './safety'
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'zamar-media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
 
@@ -59,6 +60,9 @@ let extras: Extras
 let importer: Importer
 let operator: BrowserWindow | null = null
 let webFinder: WebFinder
+let safety: Safety
+/** A service file opened before Zamar was ready (macOS sends this very early). */
+let openEarly: string | null = null
 let recovered = false
 let runningMarker = ''
 
@@ -170,7 +174,8 @@ function baseFrame(): ProjectorFrame {
     logo: logoUrl ? { url: logoUrl, settings: lg } : null,
     logoScreen: s.logo && !!logoUrl,
     paused: !!s.paused,
-    restart: s.restart ?? 0
+    restart: s.restart ?? 0,
+    overlay: safety.overlay.state
   }
 }
 
@@ -247,7 +252,8 @@ function buildMenu(): void {
 }
 
 function registerIpc(): void {
-  const h = ipcMain.handle.bind(ipcMain)
+  // Through the Sunday lock: actions that change things are refused while it is on.
+  const h = safety.handle
   // songs
   h('songs:search', (_e, q: string) => searchSongs(lib.db, q))
   h('songs:get', (_e, id: number) => getSong(lib.db, id))
@@ -526,7 +532,7 @@ function registerIpc(): void {
   h('app:recovered', () => recovered)
   // projector page
   ipcMain.on('projector:ready', (e) => projector.isProjectorContents(e.sender.id) && projector.markReady())
-  extras.registerIpc((id) => projector.isProjectorContents(id))
+  extras.registerIpc((id) => projector.isProjectorContents(id), h)
 }
 
 /** A picture's settings changed: rebuild it if it is on screen. */
@@ -652,6 +658,31 @@ async function start(): Promise<void> {
     }
   })
 
+  safety = createSafety({
+    lib,
+    bibles,
+    live,
+    window: () => (operator && !operator.isDestroyed() ? operator : null),
+    projectorOn: () => projector.status().projectorOn,
+    theme,
+    setTheme: (next) => {
+      setSetting(lib, 'theme', next)
+      themeChanged()
+    },
+    logo,
+    setLogo: (next) => {
+      setSetting(lib, 'logo', next)
+      logoChanged()
+    },
+    refreshLive,
+    redraw: () => {
+      projector.send()
+      extras.send()
+    },
+    broadcast,
+    t
+  })
+
   live.onChange((s: LiveState) => {
     projector.send()
     extras.send()
@@ -661,11 +692,21 @@ async function start(): Promise<void> {
   registerIpc()
   buildMenu()
   createOperator()
+  if (operator) safety.guardClose(operator)
   projector.reconcile()
   void extras.start()
+  if (openEarly) safety.openFromOutside(openEarly)
+  else safety.openFromArgs(process.argv)
 }
 
-app.on('second-instance', () => {
+app.on('open-file', (e, file) => {
+  e.preventDefault()
+  if (safety) safety.openFromOutside(file)
+  else openEarly = file
+})
+
+app.on('second-instance', (_e, argv) => {
+  safety?.openFromArgs(argv)
   if (operator) {
     if (operator.isMinimized()) operator.restore()
     operator.focus()
@@ -676,9 +717,12 @@ app.whenReady().then(start)
 
 app.on('window-all-closed', () => app.quit())
 
-app.on('before-quit', () => {
+app.on('before-quit', (e) => {
+  // The Sunday lock asked "close Zamar now?" and the answer was no.
+  if (e.defaultPrevented) return
   try {
     projector?.destroy()
+    safety?.stop()
     void extras?.destroy()
     closeConverter()
     webFinder?.close()

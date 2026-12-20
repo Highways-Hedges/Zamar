@@ -120,6 +120,42 @@ const api: ZamarApi = {
     batches: () => call('import:batches'),
     undo: (id) => call('import:undo', id)
   },
+  safety: {
+    lock: {
+      get: () => call('safety:lock:get'),
+      lock: (pin) => call('safety:lock:lock', pin),
+      unlock: (pin) => call('safety:lock:unlock', pin),
+      setAutoSunday: (on) => call('safety:lock:auto', on),
+      clearPin: (pin) => call('safety:lock:clearPin', pin),
+      onChange: (cb) => listen('safety:lock', cb)
+    },
+    check: (serviceId) => call('safety:check', serviceId),
+    overlay: {
+      get: () => call('safety:overlay:get'),
+      setCountdown: (c) => call('safety:overlay:countdown', c),
+      setBanner: (b) => call('safety:overlay:banner', b),
+      setTimer: (t) => call('safety:overlay:timer', t),
+      onChange: (cb) => listen('safety:overlay', cb)
+    },
+    fixWords: (text) => call('safety:fixWords', text),
+    serviceFile: {
+      save: (serviceId) => call('safety:file:save', serviceId),
+      open: () => call('safety:file:open'),
+      useLook: (token) => call('safety:file:useLook', token),
+      onOpened: (cb) => listen('safety:opened', cb),
+      pending: () => call('safety:file:pending')
+    },
+    lost: {
+      list: () => call('safety:lost:list'),
+      searchFolder: () => call('safety:lost:search'),
+      replace: (lost) => call('safety:lost:replace', lost)
+    },
+    /** A song's words were corrected from the big-screen panel, or lost files came back. */
+    onLibraryChanged: (cb) => {
+      const offs = [listen('safety:wordsFixed', () => cb()), listen('safety:relinked', () => cb())]
+      return () => offs.forEach((o) => o())
+    }
+  },
   app: {
     version: () => call('app:version'),
     libraryPath: () => call('app:libraryPath'),

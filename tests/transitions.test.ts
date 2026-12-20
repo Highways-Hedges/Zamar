@@ -191,3 +191,29 @@ describe('lines that wait for a press of Next', () => {
     expect(live.state.index).toBe(1)
   })
 })
+
+describe('transitions wave 2', () => {
+  it('adds the rest of the transitions and word effects', async () => {
+    const { WAVE2 } = await import('../src/shared/transitions/wave2')
+    const { EFFECTS2 } = await import('../src/shared/transitions/effects2')
+    expect(WAVE2).toHaveLength(26)
+    expect(EFFECTS2).toHaveLength(34)
+    expect(TRANSITIONS).toHaveLength(49)
+    expect(WAVE2.filter((t) => t.group === 'dynamic')).toHaveLength(7)
+    expect(WAVE2.filter((t) => t.smart).map((t) => t.id)).toEqual(['smartMove'])
+    expect(EFFECTS2.every((e) => e.kind)).toBe(true)
+    expect(EFFECTS2.filter((e) => e.kind === 'entrance')).toHaveLength(13)
+    expect(EFFECTS2.filter((e) => e.kind === 'emphasis')).toHaveLength(14)
+    expect(EFFECTS2.filter((e) => e.kind === 'path')).toHaveLength(7)
+  })
+
+  it('draws every moment of every wave 2 transition without bad numbers', async () => {
+    const { WAVE2 } = await import('../src/shared/transitions/wave2')
+    for (const t of WAVE2)
+      for (const dir of t.directions ?? [undefined])
+        for (let p = 0; p <= 1.0001; p += 0.05) {
+          const f = t.frame(Math.min(1, p), { dir, width: 1920, height: 1080 } as never)
+          expect(JSON.stringify(f), `${t.id} at ${p}`).not.toMatch(/NaN|Infinity|undefined/)
+        }
+  })
+})

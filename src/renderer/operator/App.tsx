@@ -15,6 +15,7 @@ import { SettingsDialog } from './SettingsDialog'
 import { MediaPanel } from './MediaPanel'
 import { PictureFinder } from './PictureFinder'
 import { CropDialog } from './CropDialog'
+import { HelpDialog } from './HelpDialog'
 
 const api = window.zamar
 
@@ -33,7 +34,7 @@ export function App() {
   const [serviceId, setServiceId] = useState<number | null>(null)
   const [items, setItems] = useState<ServiceItem[]>([])
   const [editor, setEditor] = useState<EditorTarget | null>(null)
-  const [dialog, setDialog] = useState<'import' | 'settings' | 'finder' | 'crop' | null>(null)
+  const [dialog, setDialog] = useState<'import' | 'settings' | 'finder' | 'crop' | 'help' | null>(null)
   const [media, setMedia] = useState<MediaInfo | null>(null)
   const [mediaNote, setMediaNote] = useState('')
   const [libraryVersion, setLibraryVersion] = useState(0)
@@ -87,6 +88,9 @@ export function App() {
     localStorage.setItem('zamar.service', String(serviceId))
     void api.services.items(serviceId).then(setItems)
   }, [serviceId])
+
+  // The phone remote shows the same list, and hears about every change to it.
+  useEffect(() => api.remote.setService(serviceId), [serviceId, items, services])
 
   // The last item asked for; a slower, older request never replaces a newer pick.
   const wanted = useRef<{ ref: ItemRef; serviceItemId: number | null; seq: number } | null>(null)
@@ -154,6 +158,11 @@ export function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey
+      if (e.key === 'F1') {
+        e.preventDefault()
+        if (!editor && !dialog && mode !== null) setDialog('help')
+        return
+      }
       if (mod && e.key.toLowerCase() === 'f' && !editor && !dialog) {
         e.preventDefault()
         setTab('songs')
@@ -296,6 +305,9 @@ export function App() {
                 : t('screen.off')}
             <button className="linkbtn" onClick={() => setDialog('settings')}>
               {t('header.settings')}
+            </button>
+            <button className="helpbtn" title={t('help.key')} onClick={() => setDialog('help')}>
+              {t('help.button')}
             </button>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
@@ -469,6 +481,7 @@ export function App() {
           />
         ) : null}
         {dialog === 'settings' ? <SettingsDialog theme={theme} display={display} onTheme={setTheme} onClose={() => setDialog(null)} /> : null}
+        {dialog === 'help' ? <HelpDialog onClose={() => setDialog(null)} /> : null}
         {mode === null ? (
           <div className="overlay centered" role="dialog" aria-modal="true" aria-label={t('welcome.title')}>
             <div className="welcome">

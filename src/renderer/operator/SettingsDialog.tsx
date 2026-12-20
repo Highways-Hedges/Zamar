@@ -4,6 +4,7 @@ import { DEFAULT_THEME, EMPTY_KEYS } from '../../shared/types'
 import { KEY_PAGES } from './PictureFinder'
 import { SlideView } from '../common/SlideView'
 import { LogoSettingsSection } from './LogoSettings'
+import { V1Settings } from './V1Settings'
 import { useUi } from './ui'
 
 interface Props {
@@ -300,6 +301,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
               />
             </div>
             <div className="hint">{t('settings.previewHint')}</div>
+            <V1Settings />
           </section>
         </div>
       </div>

@@ -2,20 +2,33 @@
 // live-state.json so Zamar can reopen on the same slide after a crash.
 
 import fs from 'node:fs'
-import type { LiveState, PresentItem } from '../shared/types'
+import type { LiveState, PresentItem, SlideContent } from '../shared/types'
 
 export class LiveController {
   state: LiveState = { item: null, index: 0, black: false, clear: false, logo: false, serviceItemId: null }
   private listeners = new Set<(s: LiveState) => void>()
 
-  constructor(private file: string) {}
+  /**
+   * steps(slide) = how many lines of that slide wait for a press of Next (0 = none wait).
+   * Set by whoever knows the church's chosen word effect.
+   */
+  constructor(
+    private file: string,
+    private steps: (slide: SlideContent | undefined) => number = () => 0
+  ) {}
+
+  /** The build count for arriving on a slide: its first line, or every line when coming back to it. */
+  private buildFor(item: PresentItem, index: number, whole = false): number | undefined {
+    const n = this.steps(item.slides[index]?.content)
+    return n ? (whole ? n : 1) : undefined
+  }
 
   /** Load the last saved state. Returns true when there was something on screen. */
   restore(): boolean {
     try {
       const saved = JSON.parse(fs.readFileSync(this.file, 'utf8')) as LiveState
       if (saved && typeof saved.index === 'number') {
-        this.state = { item: saved.item ?? null, index: saved.index, black: !!saved.black, clear: !!saved.clear, logo: !!saved.logo, serviceItemId: saved.serviceItemId ?? null, paused: !!saved.paused, restart: 0 }
+        this.state = { item: saved.item ?? null, index: saved.index, black: !!saved.black, clear: !!saved.clear, logo: !!saved.logo, serviceItemId: saved.serviceItemId ?? null, paused: !!saved.paused, restart: 0, build: typeof saved.build === 'number' ? saved.build : undefined }
         return !!saved.item
       }
     } catch {
@@ -47,20 +60,45 @@ export class LiveController {
 
   show(item: PresentItem, index: number, serviceItemId: number | null): void {
     const i = Math.max(0, Math.min(index, item.slides.length - 1))
-    this.commit({ ...this.state, item, index: i, black: false, clear: false, logo: false, serviceItemId, paused: false, restart: (this.state.restart ?? 0) + 1 })
+    this.commit({ ...this.state, item, index: i, black: false, clear: false, logo: false, serviceItemId, paused: false, restart: (this.state.restart ?? 0) + 1, build: this.buildFor(item, i) })
   }
 
-  go(index: number): void {
+  go(index: number, whole = false): void {
     const item = this.state.item
     if (!item) return
     const i = Math.max(0, Math.min(index, item.slides.length - 1))
     const moved = i !== this.state.index
-    this.commit({ ...this.state, index: i, black: false, logo: false, paused: moved ? false : this.state.paused, restart: (this.state.restart ?? 0) + (moved ? 1 : 0) })
+    this.commit({
+      ...this.state,
+      index: i,
+      black: false,
+      logo: false,
+      paused: moved ? false : this.state.paused,
+      restart: (this.state.restart ?? 0) + (moved ? 1 : 0),
+      build: moved ? this.buildFor(item, i, whole) : this.state.build
+    })
   }
 
+  /** Next or Previous. When lines wait for a press, this shows or hides one line before it changes slide. */
   step(delta: number): void {
-    if (!this.state.item) return
-    this.go(this.state.index + delta)
+    const { item, index, build } = this.state
+    if (!item) return
+    const lines = this.steps(item.slides[index]?.content)
+    if (lines && build !== undefined && !this.state.black && !this.state.logo && !this.state.clear) {
+      if (delta > 0 && build < lines) return this.commit({ ...this.state, build: build + 1 })
+      if (delta < 0 && build > 1) return this.commit({ ...this.state, build: build - 1 })
+    }
+    // Going back lands on the whole of the slide before, not its first line.
+    this.go(index + delta, delta < 0)
+  }
+
+  /** The word effect changed: lines no longer wait (or now do). */
+  resetBuild(): void {
+    const { item, index } = this.state
+    if (!item) return
+    const n = this.steps(item.slides[index]?.content)
+    const build = n ? Math.min(this.state.build ?? n, n) : undefined
+    if (build !== this.state.build) this.commit({ ...this.state, build })
   }
 
   setBlack(on: boolean): void {
@@ -90,6 +128,7 @@ export class LiveController {
   refreshItem(item: PresentItem | null): void {
     if (!item) return
     const index = Math.min(this.state.index, Math.max(0, item.slides.length - 1))
-    this.commit({ ...this.state, item, index })
+    const n = this.steps(item.slides[index]?.content)
+    this.commit({ ...this.state, item, index, build: n ? Math.min(this.state.build ?? n, n) : undefined })
   }
 }

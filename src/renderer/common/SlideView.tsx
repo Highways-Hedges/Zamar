@@ -1,8 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { LogoFrame, SlideContent, Theme } from '../../shared/types'
 import { logoBox, logoShows, type LogoBox } from '../../shared/logo'
 import { superscript } from '../../shared/bible'
 import { mediaUrl } from '../../shared/media'
+import { NO_TRANSITIONS, type TransitionSettings, type WordEffectSpec } from '../../shared/transitions'
+import { TransitionLayer } from './TransitionLayer'
+import { useWordEffect } from './useWordEffect'
 
 /**
  * How videos and sound behave in this copy of the slide:
@@ -32,6 +35,23 @@ interface Props {
   paused?: boolean
   /** Changes each time a video or sound should start again from the beginning. */
   restart?: number
+  /** How slides change. Left out = they swap at once (thumbnails). */
+  transitions?: TransitionSettings
+  /** Lines shown so far when lines wait for a press of Next. Left out = all of them. */
+  build?: number
+  /** Extra darkening of the background that keeps the words readable (0 to 80). */
+  guardDim?: number
+  /**
+   * 'full' is the big screen. 'lower' is the livestream caption: words only, in the
+   * bottom third, over whatever the camera shows.
+   */
+  layout?: 'full' | 'lower'
+  /** No background at all: only words (and the logo) are drawn, the rest is see-through or one flat colour. */
+  bare?: string | null
+  /** A dark band behind the words, for captions over a busy picture. */
+  band?: boolean
+  /** Told when a transition could not keep up on this computer. */
+  onStutter?: () => void
 }
 
 /**
@@ -59,15 +79,44 @@ export function SlideView(props: Props) {
   return <FixedSlide {...props} />
 }
 
-function FixedSlide({ slide, theme, backgroundUrl, black, clear, logo, logoScreen, stage, displayWidth, media = 'still', paused = false, restart = 0 }: Props) {
+const FILL: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
+
+/**
+ * A slide is three layers, so each can change in its own way:
+ * the background (or a full-screen picture or video), the words, and the logo.
+ */
+function FixedSlide({
+  slide,
+  theme,
+  backgroundUrl,
+  black,
+  clear,
+  logo,
+  logoScreen,
+  stage,
+  displayWidth,
+  media = 'still',
+  paused = false,
+  restart = 0,
+  transitions,
+  build,
+  guardDim = 0,
+  layout = 'full',
+  bare = null,
+  band = false,
+  onStutter
+}: Props) {
   const scale = displayWidth ? displayWidth / stage.width : 1
   const unit = stage.height / 1080
+  const tr = transitions ?? NO_TRANSITIONS
+  const animate = !!transitions
+  const isBare = bare !== null
   const outer: CSSProperties = {
     width: stage.width * scale,
     height: stage.height * scale,
     overflow: 'hidden',
     position: 'relative',
-    background: '#000'
+    background: isBare ? bare : '#000'
   }
   const inner: CSSProperties = {
     width: stage.width,
@@ -76,87 +125,147 @@ function FixedSlide({ slide, theme, backgroundUrl, black, clear, logo, logoScree
     transformOrigin: 'top left',
     position: 'absolute',
     inset: 0,
-    background: theme.background,
-    backgroundImage: backgroundUrl && !theme.backgroundVideo ? `url("${backgroundUrl}")` : undefined,
-    backgroundSize: 'cover',
-    backgroundPosition: 'center',
     fontFamily: theme.fontFamily,
     color: theme.color,
-    textShadow: theme.shadow ? `0 ${3 * unit}px ${12 * unit}px rgba(0,0,0,0.85), 0 0 ${2 * unit}px rgba(0,0,0,0.6)` : 'none'
+    textShadow: theme.shadow || isBare ? `0 ${3 * unit}px ${12 * unit}px rgba(0,0,0,0.85), 0 0 ${2 * unit}px rgba(0,0,0,0.6)` : 'none'
   }
-  const showing = slide && !clear ? slide : null
-  const box = logo && logoShows(logo.settings, showing ? showing.kind : 'empty') ? logoBox(logo.settings, stage) : null
-  const scaled: CSSProperties = { width: stage.width, height: stage.height, transform: inner.transform, transformOrigin: 'top left', position: 'absolute', inset: 0 }
-  const fill: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
-  const fullScreen = showing && (showing.kind === 'image' || showing.kind === 'video') ? showing : null
-  const bgDim = Math.max(0, Math.min(80, theme.backgroundDim ?? 0))
+  const blank = !!black
+  const logoOnly = !blank && !!logoScreen && !!logo
+  const showing = slide && !clear && !blank && !logoOnly ? slide : null
+  const box = logo && !blank && !logoOnly && logoShows(logo.settings, showing ? showing.kind : 'empty') ? logoBox(logo.settings, stage) : null
+  const fullScreen = !isBare && showing && (showing.kind === 'image' || showing.kind === 'video') ? showing : null
+  const dim = Math.max(0, Math.min(80, Math.max(theme.backgroundDim ?? 0, guardDim)))
   const hasBackgroundPicture = !!theme.backgroundVideo || !!backgroundUrl
+  // Keeps words (and a bottom logo) clear of the bottom of the screen, where heads get in the way.
+  const safe = layout === 'full' ? (stage.height * Math.max(0, Math.min(25, theme.safeBottom ?? 0))) / 100 : 0
+
+  // ---- background layer
+  let backKey: string
+  let back: ReactNode
+  if (isBare) {
+    backKey = 'bare'
+    back = null
+  } else if (blank) {
+    backKey = 'black'
+    back = <div style={{ ...FILL, background: '#000' }} />
+  } else if (logoOnly) {
+    backKey = 'logo'
+    back = (
+      <div style={{ ...FILL, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#000' }}>
+        <img src={logo!.url} alt="" draggable={false} style={{ maxHeight: '45%', maxWidth: '60%', minHeight: '25%', objectFit: 'contain' }} />
+      </div>
+    )
+  } else if (fullScreen) {
+    backKey = `media|${fullScreen.kind}|${fullScreen.file}`
+    back = (
+      <div style={{ ...FILL, background: '#000' }}>
+        {fullScreen.kind === 'image' ? (
+          <img src={mediaUrl(fullScreen.file)} alt="" draggable={false} style={{ ...FILL, objectFit: 'contain' }} />
+        ) : (
+          <MediaPlayer
+            kind="video"
+            src={mediaUrl(fullScreen.file)}
+            loop={fullScreen.loop}
+            muted={media !== 'play' || !fullScreen.sound}
+            mode={media}
+            paused={paused}
+            restart={restart}
+            style={{ ...FILL, objectFit: 'contain' }}
+          />
+        )}
+        {fullScreen.dim ? <div style={{ ...FILL, background: `rgba(0,0,0,${Math.min(80, fullScreen.dim) / 100})` }} /> : null}
+        {fullScreen.credit ? (
+          <div
+            style={{
+              position: 'absolute',
+              left: stage.width * 0.02,
+              bottom: stage.height * 0.015,
+              maxWidth: '60%',
+              fontSize: 20 * unit,
+              color: '#fff',
+              opacity: 0.8,
+              textShadow: `0 ${unit}px ${4 * unit}px rgba(0,0,0,0.9)`
+            }}
+          >
+            {fullScreen.credit}
+          </div>
+        ) : null}
+      </div>
+    )
+  } else {
+    backKey = `theme|${theme.background}|${backgroundUrl ?? ''}|${theme.backgroundVideo ?? ''}`
+    back = (
+      <div
+        style={{
+          ...FILL,
+          background: theme.background,
+          backgroundImage: backgroundUrl && !theme.backgroundVideo ? `url("${backgroundUrl}")` : undefined,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center'
+        }}
+      >
+        {theme.backgroundVideo ? (
+          <MediaPlayer kind="video" src={mediaUrl(theme.backgroundVideo)} loop muted mode={media} paused={false} restart={0} style={{ ...FILL, objectFit: 'cover' }} />
+        ) : null}
+        {dim && hasBackgroundPicture ? <div style={{ ...FILL, background: `rgba(0,0,0,${dim / 100})`, transition: animate ? 'background 400ms' : undefined }} /> : null}
+      </div>
+    )
+  }
+
+  // ---- words layer
+  const words = showing && (showing.kind === 'song' || showing.kind === 'bible') ? showing : null
+  const effectOn = animate && !!words && tr.effect.id !== 'none'
+  let wordsKey = ''
+  let front: ReactNode = null
+  if (words) {
+    wordsKey = JSON.stringify(words)
+    front = (
+      <SlideBody
+        slide={words}
+        theme={theme}
+        unit={unit}
+        stage={stage}
+        reserveTop={box?.reserveTop ?? 0}
+        reserveBottom={(box?.reserveBottom ?? 0) + safe}
+        lift={safe}
+        logoCentred={box?.horizontal === 'center'}
+        layout={layout}
+        band={band}
+        effect={effectOn ? tr.effect : null}
+        build={build}
+      />
+    )
+  } else if (showing && showing.kind === 'audio' && media !== 'play' && !isBare) {
+    wordsKey = `audio|${showing.title}`
+    front = <SoundBadge title={showing.title} unit={unit} />
+  }
+
   return (
     <div style={outer} aria-hidden={displayWidth ? true : undefined}>
       {/* Sound keeps playing under a blank or logo screen; it stops when something else is shown. */}
       {slide?.kind === 'audio' && media === 'play' ? <MediaPlayer kind="audio" src={mediaUrl(slide.file)} loop={false} muted={false} mode="play" paused={paused} restart={restart} /> : null}
-      {black ? null : logoScreen && logo ? (
-        <div style={{ ...scaled, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#000' }}>
-          <img src={logo.url} alt="" draggable={false} style={{ maxHeight: '45%', maxWidth: '60%', minHeight: '25%', objectFit: 'contain' }} />
-        </div>
-      ) : (
-        <div style={inner}>
-          {theme.backgroundVideo && !fullScreen ? (
-            <MediaPlayer kind="video" src={mediaUrl(theme.backgroundVideo)} loop muted mode={media} paused={false} restart={0} style={{ ...fill, objectFit: 'cover' }} />
-          ) : null}
-          {bgDim && hasBackgroundPicture && !fullScreen ? <div style={{ ...fill, background: `rgba(0,0,0,${bgDim / 100})` }} /> : null}
-          {fullScreen ? (
-            <div style={{ ...fill, background: '#000' }}>
-              {fullScreen.kind === 'image' ? (
-                <img src={mediaUrl(fullScreen.file)} alt="" draggable={false} style={{ ...fill, objectFit: 'contain' }} />
-              ) : (
-                <MediaPlayer
-                  kind="video"
-                  src={mediaUrl(fullScreen.file)}
-                  loop={fullScreen.loop}
-                  muted={media !== 'play' || !fullScreen.sound}
-                  mode={media}
-                  paused={paused}
-                  restart={restart}
-                  style={{ ...fill, objectFit: 'contain' }}
-                />
-              )}
-              {fullScreen.dim ? <div style={{ ...fill, background: `rgba(0,0,0,${Math.min(80, fullScreen.dim) / 100})` }} /> : null}
-              {fullScreen.credit ? (
-                <div
-                  style={{
-                    position: 'absolute',
-                    left: stage.width * 0.02,
-                    bottom: stage.height * 0.015,
-                    maxWidth: '60%',
-                    fontSize: 20 * unit,
-                    color: '#fff',
-                    opacity: 0.8,
-                    textShadow: `0 ${unit}px ${4 * unit}px rgba(0,0,0,0.9)`
-                  }}
-                >
-                  {fullScreen.credit}
-                </div>
-              ) : null}
-            </div>
-          ) : showing && showing.kind === 'audio' ? (
-            media === 'play' ? null : <SoundBadge title={showing.title} unit={unit} />
-          ) : showing && (showing.kind === 'song' || showing.kind === 'bible') ? <SlideBody slide={showing} theme={theme} unit={unit} stage={stage} reserveTop={box?.reserveTop ?? 0} reserveBottom={box?.reserveBottom ?? 0} logoCentred={box?.horizontal === 'center'} /> : null}
-          {logo && box ? <CornerLogo url={logo.url} box={box} /> : null}
-        </div>
-      )}
+      <div style={inner}>
+        <TransitionLayer k={backKey} spec={tr.background} animate={animate} stage={stage} onStutter={onStutter}>
+          {back}
+        </TransitionLayer>
+        <TransitionLayer k={wordsKey} spec={tr.words} animate={animate} stage={stage} seeThrough outOnly={effectOn} onStutter={onStutter}>
+          {front}
+        </TransitionLayer>
+        {logo && box ? <CornerLogo url={logo.url} box={box} lift={safe} /> : null}
+      </div>
     </div>
   )
 }
 
-function CornerLogo({ url, box }: { url: string; box: LogoBox }) {
+function CornerLogo({ url, box, lift }: { url: string; box: LogoBox; lift: number }) {
   const style: CSSProperties = {
     position: 'absolute',
+    zIndex: 5,
     height: box.height,
     maxWidth: box.maxWidth,
     objectFit: 'contain',
     opacity: box.opacity,
-    [box.vertical]: box.marginY,
+    [box.vertical]: box.marginY + (box.vertical === 'bottom' ? lift : 0),
     ...(box.horizontal === 'center' ? { left: '50%', transform: 'translateX(-50%)' } : { [box.horizontal]: box.marginX })
   }
   return <img src={url} alt="" draggable={false} style={style} />
@@ -228,13 +337,18 @@ function SoundBadge({ title, unit }: { title: string; unit: number }) {
 }
 
 function SlideBody({
-  slide,
+  slide: content,
   theme,
   unit,
   stage,
   reserveTop,
   reserveBottom,
-  logoCentred
+  lift,
+  logoCentred,
+  layout,
+  band,
+  effect,
+  build
 }: {
   slide: WordsSlide
   theme: Theme
@@ -242,20 +356,31 @@ function SlideBody({
   stage: { width: number; height: number }
   reserveTop: number
   reserveBottom: number
+  /** How far the footer moves up to stay out of the safe bottom margin. */
+  lift: number
   logoCentred: boolean
+  layout: 'full' | 'lower'
+  band: boolean
+  /** The word effect to bring the words in with, or null for none. */
+  effect: WordEffectSpec | null
+  build: number | undefined
 }) {
+  const slide = content
   const box = useRef<HTMLDivElement>(null)
   const text = useRef<HTMLDivElement>(null)
-  const max = theme.maxFontSize * unit * (slide.kind === 'bible' ? 0.8 : 1)
+  const lower = layout === 'lower'
+  const max = theme.maxFontSize * unit * (slide.kind === 'bible' ? 0.8 : 1) * (lower ? 0.6 : 1)
   const [size, setSize] = useState(max)
   const padX = stage.width * 0.06
   const padTop = stage.height * 0.07
   const footerH = 70 * unit
   // A song's small footer sits in the middle, so only a middle logo is in its way;
   // a Bible footer runs edge to edge, so any bottom logo is.
-  const footerLift = slide.kind === 'bible' || logoCentred ? reserveBottom : 0
-  const textBottom = Math.max(padTop + footerH + footerLift, reserveBottom)
-  const key = JSON.stringify(slide) + max + theme.fontFamily + stage.width + stage.height + '/' + reserveTop + '/' + textBottom
+  const footerLift = slide.kind === 'bible' || logoCentred ? reserveBottom : lift
+  const textTop = lower ? Math.max(stage.height * 0.66, reserveTop) : Math.max(padTop, reserveTop)
+  const textBottom = lower ? Math.max(stage.height * 0.05, reserveBottom) : Math.max(padTop + footerH + footerLift, reserveBottom)
+  const by = effect?.by ?? 'all'
+  const key = JSON.stringify(slide) + max + theme.fontFamily + stage.width + stage.height + '/' + textTop + '/' + textBottom + by + band
 
   // Shrink the text until it fits the box: a binary search on font size.
   useLayoutEffect(() => {
@@ -280,7 +405,58 @@ function SlideBody({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 
-  const footer = slide.kind === 'song' ? slide.footer : undefined
+  // After the fit, so measuring never sees words that are mid-flight.
+  useWordEffect(text, effect, build, stage)
+
+  const footer = slide.kind === 'song' && !lower ? slide.footer : undefined
+  const verseNumber = (verse: number) => <span style={{ fontSize: '0.75em', opacity: 0.85 }}>{superscript(verse)} </span>
+  /** Words as separate pieces, so each can arrive on its own. group = which piece a word belongs to. */
+  const pieces = (line: string, group: (wordIndex: number) => number, lead?: ReactNode) =>
+    line.split(/(\s+)/).map((w, i) =>
+      /^\s*$/.test(w) ? (
+        w
+      ) : (
+        <span key={i} data-u={group(i >> 1)} style={{ display: 'inline-block' }}>
+          {i === 0 ? lead : null}
+          {w}
+        </span>
+      )
+    )
+  let counter = 0
+  let body: ReactNode
+  if (slide.kind === 'song') {
+    const lines = slide.text.split('\n')
+    body =
+      by === 'all'
+        ? slide.text
+        : lines.map((line, li) =>
+            by === 'line' ? (
+              // A zero-width space keeps an empty line's height.
+              <div key={li} data-u={li}>
+                {line || '\u200b'}
+              </div>
+            ) : (
+              <div key={li}>{line ? pieces(line, () => counter++) : '\u200b'}</div>
+            )
+          )
+  } else {
+    body = slide.chunks.map((c, i) => {
+      const lead = theme.showVerseNumbers && !c.continued ? verseNumber(c.verse) : null
+      return (
+        <span key={i}>
+          {by === 'all' ? (
+            <>
+              {lead}
+              {c.text}
+            </>
+          ) : (
+            pieces(c.text, () => (by === 'line' ? i : counter++), lead)
+          )}
+          {i < slide.chunks.length - 1 ? ' ' : ''}
+        </span>
+      )
+    })
+  }
   return (
     <>
       <div
@@ -289,37 +465,32 @@ function SlideBody({
           position: 'absolute',
           left: padX,
           right: padX,
-          top: Math.max(padTop, reserveTop),
+          top: textTop,
           bottom: textBottom,
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: theme.align === 'left' ? 'flex-start' : 'center'
+          alignItems: lower ? 'flex-end' : 'center',
+          justifyContent: theme.align === 'left' && !lower ? 'flex-start' : 'center'
         }}
       >
         <div
           ref={text}
+          data-u={effect && by === 'all' ? 0 : undefined}
           style={{
             fontSize: size,
             lineHeight: 1.3,
             fontWeight: 600,
-            textAlign: slide.kind === 'bible' ? 'left' : theme.align,
+            textAlign: slide.kind === 'bible' && !lower ? 'left' : lower ? 'center' : theme.align,
             whiteSpace: 'pre-line',
             maxWidth: '100%',
-            overflowWrap: 'break-word'
+            overflowWrap: 'break-word',
+            ...(band ? { background: 'rgba(0,0,0,0.6)', padding: `${14 * unit}px ${32 * unit}px`, borderRadius: 14 * unit, boxSizing: 'border-box' } : null)
           }}
         >
-          {slide.kind === 'song'
-            ? slide.text
-            : slide.chunks.map((c, i) => (
-                <span key={i}>
-                  {theme.showVerseNumbers && !c.continued ? <span style={{ fontSize: '0.75em', opacity: 0.85 }}>{superscript(c.verse)} </span> : null}
-                  {c.text}
-                  {i < slide.chunks.length - 1 ? ' ' : ''}
-                </span>
-              ))}
+          {body}
+          {lower && slide.kind === 'bible' ? <div style={{ fontSize: '0.6em', fontWeight: 500, opacity: 0.9, marginTop: '0.3em' }}>{slide.reference}</div> : null}
         </div>
       </div>
-      {slide.kind === 'bible' ? (
+      {lower ? null : slide.kind === 'bible' ? (
         <div
           style={{
             position: 'absolute',

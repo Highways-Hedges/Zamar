@@ -3,7 +3,7 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { ItemRef, PresentItem, Slide, Theme } from '../shared/types'
 import { buildSongSlides } from '../shared/song'
-import { fitVerses } from '../shared/bible'
+import { fitParallel, fitVerses } from '../shared/bible'
 import { getSong } from './songs'
 import { getPresentation } from './presentations'
 import type { BibleStore } from './bibles'
@@ -62,8 +62,30 @@ export function buildItem(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, th
   const verses = bibles.verses(ref.bibleId, ref.ref)
   if (!verses.length) return null
   const bookName = bibles.bookName(ref.bibleId, ref.ref.book)
-  const parts = fitVerses(verses, theme.bibleMaxChars, bookName)
   const footer = [info.abbreviation || info.name, info.copyright].filter(Boolean).join(' · ')
+  // Two Bibles together: the same verses from a second Bible under the first.
+  const second = ref.parallelBibleId && ref.parallelBibleId !== ref.bibleId ? bibles.get(ref.parallelBibleId) : undefined
+  if (second) {
+    const twins = bibles.verses(second.id, ref.ref)
+    const both = fitParallel(verses, twins, theme.bibleMaxChars, bookName)
+    const names = `${info.abbreviation || info.name} + ${second.abbreviation || second.name}`
+    return {
+      ref,
+      title: `${bibles.label(ref.bibleId, ref.ref)} (${names})`,
+      subtitle: `${info.name} + ${second.name}`,
+      slides: both.map((p) => ({
+        label: p.reference.replace(`${bookName} `, ''),
+        content: {
+          kind: 'bible',
+          chunks: p.chunks,
+          reference: p.reference,
+          footer: [names, info.copyright, second.copyright].filter(Boolean).join(' · '),
+          parallel: p.parallel.length ? { chunks: p.parallel, abbreviation: second.abbreviation || second.name } : undefined
+        }
+      }))
+    }
+  }
+  const parts = fitVerses(verses, theme.bibleMaxChars, bookName)
   return {
     ref,
     title: `${bibles.label(ref.bibleId, ref.ref)} (${info.abbreviation})`,

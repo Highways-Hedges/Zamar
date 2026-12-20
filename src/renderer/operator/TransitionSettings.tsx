@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { Theme } from '../../shared/types'
 import type { WordKey } from '../../shared/words'
-import { EASES, MAX_DURATION, MIN_DURATION, REVEAL_BY, TRANSITIONS, WORD_EFFECTS, transitionDef, type TransitionGroup, type TransitionSettings, type TransitionSpec } from '../../shared/transitions'
+import { EASES, MAX_DURATION, MIN_DURATION, REVEAL_BY, TRANSITIONS, WORD_EFFECTS, transitionDef, type EffectKind, type TransitionGroup, type TransitionSettings, type TransitionSpec } from '../../shared/transitions'
 import { SlideView } from '../common/SlideView'
 import { useUi } from './ui'
 import { useSlow, useTransitions } from './useExtras'
 
 const GROUPS: TransitionGroup[] = ['subtle', 'exciting', 'dynamic']
+const EFFECT_KINDS: EffectKind[] = ['entrance', 'emphasis', 'path']
+const KIND_WORD: Record<EffectKind, WordKey> = { entrance: 'fxk.entrance', emphasis: 'fxk.emphasis', path: 'fxk.path' }
 const GROUP_WORD: Record<TransitionGroup, WordKey> = { subtle: 'trs.groupSubtle', exciting: 'trs.groupExciting', dynamic: 'trs.groupDynamic' }
 const EASE_WORD = { smooth: 'trs.easeSmooth', gentle: 'trs.easeGentle', snap: 'trs.easeSnap', linear: 'trs.easeLinear' } as const
 const BY_WORD = { all: 'trs.byAll', line: 'trs.byLine', word: 'trs.byWord' } as const
@@ -204,14 +206,23 @@ export function TransitionSettingsSection({ theme, stage, backgroundUrl }: Props
         {t('trs.effect')}
       </div>
       <div className="hint">{t('trs.effectHint')}</div>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <button aria-pressed={fx.id === 'none'} className={`btn ${fx.id === 'none' ? 'on' : ''}`} style={{ padding: '5px 9px', fontSize: 12 }} onClick={() => setFx({ id: 'none', onClick: false })}>
-          {t('fx.none')}
-        </button>
-        {WORD_EFFECTS.map((x) => (
-          <button key={x.id} aria-pressed={fx.id === x.id} className={`btn ${fx.id === x.id ? 'on' : ''}`} style={{ padding: '5px 9px', fontSize: 12 }} onClick={() => setFx({ id: x.id })}>
-            {t(`fx.${x.id}` as WordKey)}
-          </button>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {EFFECT_KINDS.map((kind, k) => (
+          <div key={kind} style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+            <span className="hint" style={{ width: 62 }}>
+              {t(KIND_WORD[kind])}
+            </span>
+            {k === 0 ? (
+              <button aria-pressed={fx.id === 'none'} className={`btn ${fx.id === 'none' ? 'on' : ''}`} style={{ padding: '5px 9px', fontSize: 12 }} onClick={() => setFx({ id: 'none', onClick: false })}>
+                {t('fx.none')}
+              </button>
+            ) : null}
+            {WORD_EFFECTS.filter((x) => (x.kind ?? 'entrance') === kind).map((x) => (
+              <button key={x.id} aria-pressed={fx.id === x.id} className={`btn ${fx.id === x.id ? 'on' : ''}`} style={{ padding: '5px 9px', fontSize: 12 }} onClick={() => setFx({ id: x.id })}>
+                {t(`fx.${x.id}` as WordKey)}
+              </button>
+            ))}
+          </div>
         ))}
       </div>
       {fx.id !== 'none' ? (

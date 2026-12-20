@@ -27,8 +27,8 @@ export const HELP_WORDS = {
   },
   'help.bible.title': { pro: 'Show a Bible passage', simple: 'Show Bible verses' },
   'help.bible.body': {
-    pro: 'Open the Bible tab (Ctrl+B) and type a reference: “John 3:16”, “jn 3 16-18” and “jn316” all work. Any other words search the whole Bible.\nLong passages are split across slides automatically; Settings controls how much text fits on one slide.\nKJV and WEB are built in. Import other translations your church has the rights to use under Import.',
-    simple: 'Click Bible and type a verse, like John 3:16. Short forms such as “jn 3 16” also work.\nYou can also type any words to find a verse.\nClick the verse, then click a slide to show it. Long passages are split into several slides for you.'
+    pro: 'Open the Bible tab (Ctrl+B) and type a reference: “John 3:16”, “jn 3 16-18” and “jn316” all work. Any other words search the whole Bible.\nLong passages are split across slides automatically; Settings controls how much text fits on one slide. A parallel translation can be shown under the first.\nKJV and WEB are built in. Import other translations your church has the rights to use under Import.',
+    simple: 'Click Bible and type a verse, like John 3:16. Short forms such as “jn 3 16” also work.\nYou can also type any words to find a verse.\nClick the verse, then click a slide to show it. Long passages are split into several slides for you.\nYou can also show a second Bible under the first.'
   },
   'help.list.title': { pro: 'Plan a service', simple: "Today's list" },
   'help.list.body': {
@@ -60,10 +60,45 @@ export const HELP_WORDS = {
     pro: 'Import reads song files from other programs (OpenLyrics, OpenSong, ChordPro, SongSelect text, plain text and more) and Bible files in OSIS, Zefania or USFM.\nYou see a preview first, with duplicates marked. Every import can be undone from the same screen.\nYour church is responsible for holding the licences for the songs and translations it imports.',
     simple: 'Press “Bring in” on the left. Choose song files or a Bible file from your computer.\nZamar shows what it found before it adds anything. Songs you already have are marked.\nIf it goes wrong, press Undo on the same screen.\nYour church must have permission to use the songs and Bibles it adds.'
   },
+  'help.pptx.title': { pro: 'PowerPoint, Keynote and PDF files', simple: 'Use a PowerPoint file' },
+  'help.pptx.body': {
+    pro: 'Drop a .pptx, Keynote or PDF file on the Zamar window, or choose it under Import.\n“Use the words” reads the text and makes a song with parts, or a presentation of words in your church theme. “Show the slides as they are” turns every slide into a picture, so it looks exactly as designed.\nPictures are made by PowerPoint, Keynote or LibreOffice when one is installed; otherwise Zamar draws the slides itself, which is simpler for 3D and SmartArt. Once imported, everything works offline. PowerPoint’s own click animations are not copied.',
+    simple: 'Drag the PowerPoint file onto the Zamar window and let go.\nZamar asks how to use it. “Use the words” shows the words in your own look. “Show the slides as they are” shows each slide as a picture.\nYou can choose both. After that, the slides work with no internet.\nPDF files work the same way.'
+  },
+  'help.effects.title': { pro: 'Transitions and word effects', simple: 'How slides change' },
+  'help.effects.body': {
+    pro: 'Settings, Transitions sets how one slide gives way to the next: Fade, Push, Wipe, Cube, Dissolve and many more, each with direction and speed. Text and background change separately, so a motion background keeps playing while the words change.\nWord effects bring text in all at once, line by line or word by word, and lines can wait for Next, which suits sermon points. Smart move glides a line that is on both slides to its new place.\nIf the computer cannot keep up, Zamar falls back to a plain fade by itself.',
+    simple: 'Press Settings and find “How slides change”. Pick No effect, Fade or Slide.\nFade is the gentle choice for songs.\nPro has many more, and effects that bring words in line by line.\nIf the computer is too slow for an effect, Zamar uses a plain fade by itself.'
+  },
+  'help.outputs.title': { pro: 'Stage display and livestream output', simple: "Singers' screen and words for the livestream" },
+  'help.outputs.body': {
+    pro: 'Stage display: a third screen facing the platform shows the current words, the next slide and the clock. Choose its display in Settings.\nLivestream: Zamar serves only the words over a transparent background, as a lower third or centred. In OBS, add a Browser source with the link shown in Settings. A plain green, blue or black window is available for capture cards and keyers.\nThe church logo is left off the livestream unless you turn it on.',
+    simple: "The singers' screen is a third screen that faces the front. It shows the words now, the words coming next and the time.\nFor a livestream, Zamar can send only the words to your streaming program.\nBoth are set up in Settings, in Pro."
+  },
+  'help.sunday.title': { pro: 'Sunday lock and pre-service check', simple: 'Keep Sunday safe' },
+  'help.sunday.body': {
+    pro: 'Sunday lock blocks editing and deleting of songs, Bibles, media, themes and settings during the service, with an optional PIN. Going live, searching, adding to the service and fixing a typo on screen still work.\nPre-service check tests the projector, every item in the service, missing media, the battery and today’s backup, and offers a fix beside each problem. Run it before people arrive.\nIf Zamar or the computer crashes, it reopens on the slide that was showing.',
+    simple: 'Find the “Keep Sunday safe” buttons in the main window.\n“Lock for Sunday” stops anyone changing or deleting things by accident. Showing slides still works. Click it again to unlock.\n“Check before the service” looks at the big screen, your list, the battery and the safety copy. It tells you what to fix.\nPress it before people arrive.'
+  },
+  'help.countdown.title': { pro: 'Countdown, timer and message', simple: 'Countdown and messages' },
+  'help.countdown.body': {
+    pro: 'Countdown shows the time left until the service starts on the projector. The talk timer appears on the stage display for the speaker. The message banner puts a short strip over any slide, for example “Car AB 123 is blocking the gate”.\nAll three sit on top of whatever is live and do not change the slide underneath.',
+    simple: 'Press “Countdown and messages”.\nA countdown shows how long until the service starts.\nA message puts a short line on the big screen, like “Car AB 123 is blocking the gate”.\nThe slide underneath stays as it is. Take the message off when it is no longer needed.'
+  },
+  'help.fixword.title': { pro: 'Fix a typo on screen', simple: 'Fix a wrong word on the big screen' },
+  'help.fixword.body': {
+    pro: 'Press “Fix a typo on screen” while the slide is live, correct the text and confirm. The projector updates at once and the song itself is saved with the correction, so it is right next week too.\nThis works even while Sunday lock is on. For bigger changes use “Edit song” after the service.',
+    simple: 'See a wrong word on the big screen? Press “Fix a word on screen”.\nType the right word and press “Fix it now”. The big screen changes at once.\nThe song is fixed too, so it is right next time.'
+  },
+  'help.servicefile.title': { pro: 'Service files and missing media', simple: 'Take your list to another computer' },
+  'help.servicefile.body': {
+    pro: '“Export service file” saves a whole service as one .zamar file with its songs, pictures and videos. “Open service file” on another computer brings all of it in, and can also bring the theme.\nIf a picture or video has gone missing, Zamar shows “Missing media”. Point it at a folder and it finds the files again by their content, or choose a replacement.',
+    simple: '“Save the list to a file” puts the whole list in one file, with its songs, pictures and videos.\nCopy that file to a USB stick. On the other computer, press “Open a list file”.\nIf Zamar says a picture or video is lost, press “Look in a folder…”. Zamar finds it again.'
+  },
   'help.look.title': { pro: 'Theme: fonts, colours and background', simple: 'Change how slides look' },
   'help.look.body': {
-    pro: 'Settings controls the font, maximum text size, colour, shadow, alignment and background of every slide. The previews on the right update as you change things.\nText always shrinks to fit, so a long verse never runs off the screen.\nUse a picture or looping video from Media as the background, and dim it to keep the text readable.',
-    simple: 'Press Settings at the top. Choose the letter style, the size and the colours.\nThe small pictures on the right show how slides will look.\nWords always shrink to fit, so nothing is cut off.\nFor a picture behind the words, see “Pictures, videos and sound”.'
+    pro: 'Settings controls the font, maximum text size, colour, shadow, alignment and background of every slide. The previews on the right update as you change things.\nText always shrinks to fit, so a long verse never runs off the screen.\nUse a picture or looping video from Media as the background. The contrast guard darkens it automatically when text is hard to read, and the safe bottom margin keeps text clear of heads in the room.',
+    simple: 'Press Settings at the top. Choose the letter style, the size and the colours.\nThe small pictures on the right show how slides will look.\nWords always shrink to fit, so nothing is cut off.\nZamar makes a background darker by itself when words are hard to read.\nFor a picture behind the words, see “Pictures, videos and sound”.'
   },
   'help.logo.title': same('Church logo'),
   'help.logo.body': {

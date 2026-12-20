@@ -4,6 +4,7 @@
 // tests/words.test.ts checks both versions exist and the simple one avoids jargon.
 
 import { V1_WORDS } from './words-v1'
+import { SAFETY_WORDS } from './words06'
 import { WORDS_05 } from './words05'
 
 export type UiMode = 'simple' | 'pro'
@@ -517,7 +518,8 @@ export const WORDS = {
   'web.notPicture': same('That is not a picture Zamar can use.'),
   'web.tooBig': { pro: 'That file is too large (over 60 MB).', simple: 'That file is too big.' },
   'web.pictureName': same('Picture from the web'),
-  ...V1_WORDS
+  ...V1_WORDS,
+  ...SAFETY_WORDS
 } satisfies Record<string, Word>
 
 export type WordKey = keyof typeof WORDS

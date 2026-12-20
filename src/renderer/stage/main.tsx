@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { StageFrame } from '../../shared/types'
 import { word } from '../../shared/words'
+import { clockText, type OverlayState } from '../../shared/safety'
 import '@fontsource-variable/inter'
 
 const AMBER = '#F2A33A'
@@ -63,6 +64,37 @@ function Fit({ text, max, color }: { text: string; max: number; color: string })
   )
 }
 
+/** The talk timer, the countdown and the message from the person at the computer. */
+function Notices({ overlay, u }: { overlay: OverlayState | undefined; u: number }) {
+  const [now, setNow] = useState(() => Date.now())
+  const ticking = !!overlay?.timer || !!overlay?.countdown
+  useEffect(() => {
+    if (!ticking) return
+    setNow(Date.now())
+    const id = setInterval(() => setNow(Date.now()), 250)
+    return () => clearInterval(id)
+  }, [ticking])
+  if (!overlay || (!overlay.timer && !overlay.countdown && !overlay.banner)) return null
+  const left = overlay.timer ? overlay.timer.startedAt + overlay.timer.length - now : 0
+  const chip = { fontSize: 40 * u, fontWeight: 700, padding: `${6 * u}px ${20 * u}px`, borderRadius: 10 * u, fontVariantNumeric: 'tabular-nums' } as const
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 * u, alignItems: 'center' }}>
+      {overlay.timer ? (
+        <div style={{ ...chip, background: left < 0 ? '#B3261E' : left < 120000 ? AMBER : '#1F2937', color: left < 0 ? '#fff' : left < 120000 ? '#101217' : '#fff' }}>
+          {left >= 0 ? clockText(left) : `+${clockText(-left)}`}
+        </div>
+      ) : null}
+      {overlay.countdown ? (
+        <div style={{ ...chip, background: '#1F2937' }}>
+          {overlay.countdown.label ? <span style={{ fontWeight: 500, opacity: 0.8 }}>{overlay.countdown.label} </span> : null}
+          {clockText(overlay.countdown.endsAt - now)}
+        </div>
+      ) : null}
+      {overlay.banner ? <div style={{ ...chip, flex: '1 1 40%', background: AMBER, color: '#101217', fontVariantNumeric: 'normal' }}>{overlay.banner.text}</div> : null}
+    </div>
+  )
+}
+
 function Stage() {
   const [f, setFrame] = useState<StageFrame | null>(null)
   const [h, setH] = useState(window.innerHeight)
@@ -101,6 +133,7 @@ function Stage() {
           </span>
         ) : null}
       </div>
+      <Notices overlay={f.overlay} u={u} />
       {hidden ? <div style={{ fontSize: 30 * u, fontWeight: 700, color: '#101217', background: AMBER, padding: `${8 * u}px ${18 * u}px`, borderRadius: 8 * u, alignSelf: 'flex-start' }}>{hidden}</div> : null}
       <div style={{ flex: 3, minHeight: 0, display: 'flex', opacity: hidden ? 0.55 : 1 }}>
         {current ? <Fit text={current} max={96 * u * scale} color="#fff" /> : <div style={{ fontSize: 40 * u, color: '#6C7482', alignSelf: 'center' }}>{t('stage.nothing')}</div>}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { ProjectorFrame } from '../../shared/types'
 import { SlideView } from '../common/SlideView'
+import { StageOverlay } from '../common/StageOverlay'
 import '@fontsource-variable/inter'
 
 function Projector() {
@@ -20,26 +21,30 @@ function Projector() {
   }, [])
   if (!frame) return null
   return (
-    <SlideView
-      slide={frame.slide}
-      theme={frame.theme}
-      backgroundUrl={frame.backgroundUrl}
-      black={frame.black}
-      clear={frame.clear}
-      logo={frame.logo}
-      logoScreen={frame.logoScreen}
-      stage={size}
-      media="play"
-      paused={frame.paused}
-      restart={frame.restart}
-      transitions={frame.transitions}
-      build={frame.build}
-      guardDim={frame.guardDim}
-      // Two transitions in a row that could not keep up: ask for plain fades instead.
-      onStutter={() => {
-        if (++stutters.current === 2) window.zamarProjector.slow()
-      }}
-    />
+    <div style={{ position: 'relative', width: size.width, height: size.height }}>
+      <SlideView
+        slide={frame.slide}
+        theme={frame.theme}
+        backgroundUrl={frame.backgroundUrl}
+        black={frame.black}
+        clear={frame.clear}
+        logo={frame.logo}
+        logoScreen={frame.logoScreen}
+        stage={size}
+        media="play"
+        paused={frame.paused}
+        restart={frame.restart}
+        transitions={frame.transitions}
+        build={frame.build}
+        guardDim={frame.guardDim}
+        // Two transitions in a row that could not keep up: ask for plain fades instead.
+        onStutter={() => {
+          if (++stutters.current === 2) window.zamarProjector.slow()
+        }}
+      />
+      {/* Countdown and message, over whatever is showing. */}
+      <StageOverlay overlay={frame.overlay} stage={size} hidden={frame.black} />
+    </div>
   )
 }
 

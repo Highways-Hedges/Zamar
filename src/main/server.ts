@@ -105,7 +105,8 @@ export class LocalServer {
         return
       }
       const url = new URL(req.url ?? '/', 'http://localhost')
-      const route = this.routes.find((r) => (r.prefix.endsWith('/') ? url.pathname.startsWith(r.prefix) : url.pathname === r.prefix))
+      // "/" alone means only the front page, never everything.
+      const route = this.routes.find((r) => (r.prefix.length > 1 && r.prefix.endsWith('/') ? url.pathname.startsWith(r.prefix) : url.pathname === r.prefix))
       if (!route) {
         res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found')
         return

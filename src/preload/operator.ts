@@ -40,6 +40,7 @@ const api: ZamarApi = {
     step: (d) => call('live:step', d),
     setBlack: (on) => call('live:black', on),
     setClear: (on) => call('live:clear', on),
+    setLogo: (on) => call('live:logo', on),
     onChange: (cb) => listen('live:state', cb)
   },
   displays: {
@@ -54,7 +55,14 @@ const api: ZamarApi = {
     pickBackground: () => call('settings:pickBackground'),
     clearBackground: () => call('settings:clearBackground'),
     onTheme: (cb) => listen('settings:theme', cb),
-    mediaUrl: (file) => `zamar-media://media/${encodeURIComponent(file)}`
+    mediaUrl: (file) => `zamar-media://media/${encodeURIComponent(file)}`,
+    logo: () => call('settings:logo'),
+    setLogo: (patch) => call('settings:setLogo', patch),
+    pickLogo: () => call('settings:pickLogo'),
+    removeLogo: () => call('settings:removeLogo'),
+    onLogo: (cb) => listen('settings:logo', cb),
+    mode: () => call('settings:mode'),
+    setMode: (m) => call('settings:setMode', m)
   },
   importer: {
     pick: (k) => call('import:pick', k),

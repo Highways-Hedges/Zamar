@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import type { DisplayStatus, ItemRef, LiveState, PresentItem, Service, ServiceItem, Theme } from '../../shared/types'
-import { DEFAULT_THEME } from '../../shared/types'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { DisplayStatus, ItemRef, LiveState, LogoSettings, PresentItem, Service, ServiceItem, Theme } from '../../shared/types'
+import { DEFAULT_LOGO, DEFAULT_THEME } from '../../shared/types'
+import type { UiMode } from '../../shared/words'
+import { makeUi, UiProvider } from './ui'
 import { SongsPanel } from './SongsPanel'
 import { BiblePanel } from './BiblePanel'
 import { ItemView } from './ItemView'
@@ -20,7 +22,7 @@ export interface Selected {
 export function App() {
   const [theme, setTheme] = useState<Theme>(DEFAULT_THEME)
   const [display, setDisplay] = useState<DisplayStatus | null>(null)
-  const [live, setLive] = useState<LiveState>({ item: null, index: 0, black: false, clear: false, serviceItemId: null })
+  const [live, setLive] = useState<LiveState>({ item: null, index: 0, black: false, clear: false, logo: false, serviceItemId: null })
   const [tab, setTab] = useState<'songs' | 'bible'>('songs')
   const [selected, setSelected] = useState<Selected | null>(null)
   const [services, setServices] = useState<Service[]>([])
@@ -30,6 +32,11 @@ export function App() {
   const [dialog, setDialog] = useState<'import' | 'settings' | null>(null)
   const [libraryVersion, setLibraryVersion] = useState(0)
   const [recovered, setRecovered] = useState(false)
+  const [logo, setLogo] = useState<LogoSettings>(DEFAULT_LOGO)
+  // undefined while loading; null when the first-launch question has not been answered yet.
+  const [mode, setMode] = useState<UiMode | null | undefined>(undefined)
+  const ui = useMemo(() => makeUi(mode ?? 'simple', logo), [mode, logo])
+  const { t, pro } = ui
   const songSearch = useRef<HTMLInputElement>(null)
   const bibleInput = useRef<HTMLInputElement>(null)
 
@@ -38,8 +45,10 @@ export function App() {
     void api.displays.status().then(setDisplay)
     void api.live.get().then(setLive)
     void api.app.recovered().then(setRecovered)
+    void api.settings.logo().then(setLogo)
+    void api.settings.mode().then(setMode)
     void loadServices()
-    const offs = [api.live.onChange(setLive), api.displays.onChange(setDisplay), api.settings.onTheme(setTheme)]
+    const offs = [api.live.onChange(setLive), api.displays.onChange(setDisplay), api.settings.onTheme(setTheme), api.settings.onLogo(setLogo)]
     return () => offs.forEach((o) => o())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -47,7 +56,7 @@ export function App() {
   async function loadServices(preferId?: number) {
     let list = await api.services.list()
     if (!list.length) {
-      await api.services.create('Sunday service')
+      await api.services.create(t('header.firstServiceName'))
       list = await api.services.list()
     }
     setServices(list)
@@ -83,6 +92,17 @@ export function App() {
     [selected]
   )
 
+  const chooseMode = useCallback((m: UiMode) => {
+    setMode(m)
+    void api.settings.setMode(m)
+  }, [])
+
+  // The logo screen needs a logo: without one, open Settings where it can be added.
+  const toggleLogoScreen = useCallback(() => {
+    if (!logo.file) setDialog('settings')
+    else void api.live.setLogo(!live.logo)
+  }, [logo.file, live.logo])
+
   // Keyboard control. Ignored while typing or while a dialog is open.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -99,7 +119,7 @@ export function App() {
         setTimeout(() => bibleInput.current?.focus(), 0)
         return
       }
-      if (editor || dialog || mod || e.altKey) return
+      if (editor || dialog || mode === null || mod || e.altKey) return
       const el = e.target as HTMLElement
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) {
         if (e.key === 'Escape') el.blur()
@@ -124,6 +144,10 @@ export function App() {
         case '.':
           void api.live.setBlack(!live.black)
           break
+        case 'l':
+        case 'L':
+          toggleLogoScreen()
+          break
         case 'c':
         case 'C':
           void api.live.setClear(!live.clear)
@@ -137,181 +161,229 @@ export function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [editor, dialog, live.black, live.clear, live.item])
+  }, [editor, dialog, mode, live.black, live.clear, live.item, toggleLogoScreen])
 
   const projectorScreens = display ? display.displays.length : 0
   const activeScreen = display?.displays.find((d) => d.id === display.activeId)
   const liveSlide = live.item?.slides[live.index]
   const liveSummary = live.black
-    ? 'Screen is black'
-    : live.item && liveSlide
-      ? `${live.item.title} · ${liveSlide.label} (slide ${live.index + 1} of ${live.item.slides.length})${live.clear ? ' · text cleared' : ''}`
-      : 'Nothing on the projector yet'
+    ? t('live.black')
+    : live.logo
+      ? t('live.logo')
+      : live.item && liveSlide
+        ? t('live.summary', { title: live.item.title, label: liveSlide.label, n: live.index + 1, total: live.item.slides.length }) +
+          (live.clear ? t('live.cleared') : '')
+        : t('live.nothing')
+  const topButton = (label: string, hint: string, key: string, on: boolean, onClick: () => void) => (
+    <div className="topbtn">
+      <button className={`btn ${on ? 'on' : ''}`} aria-pressed={on} title={hint} onClick={onClick}>
+        {label}
+        <span className="key">{key}</span>
+      </button>
+      {pro ? null : <span className="hint">{hint}</span>}
+    </div>
+  )
 
   return (
-    <div className="app">
-      <header className="header">
-        <div className="brand">
-          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-            <rect x="1" y="1" width="24" height="24" rx="6" fill="#F2A33A" />
-            <path d="M8 8h10L8 18h10" stroke="#101217" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Zamar
-        </div>
-        <label className="field" style={{ flexDirection: 'row', alignItems: 'center', fontSize: 13 }}>
-          Service
-          <select
-            className="select"
-            style={{ padding: '6px 8px', fontSize: 13 }}
-            value={serviceId ?? ''}
-            onChange={async (e) => {
-              if (e.target.value === 'new') {
-                const name = `Service ${new Date().toLocaleDateString()}`
-                const s = await api.services.create(name)
-                await loadServices(s.id)
-              } else setServiceId(Number(e.target.value))
-            }}
-          >
-            {services.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-            <option value="new">+ New service…</option>
-          </select>
-        </label>
-        <div className={`livebar ${live.item && !live.black ? '' : 'idle'}`} role="status" aria-live="polite">
-          <span className="livetag">LIVE</span>
-          <span className="ellipsis">{liveSummary}</span>
-        </div>
-        <div className={`screenstatus ${display?.projectorOn ? '' : 'warn'}`}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={display?.projectorOn ? '#7FD49B' : '#F7C77A'} strokeWidth="2" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="13" rx="2" />
-            <path d="M8 21h8M12 17v4" />
-          </svg>
-          {display?.projectorOn
-            ? `Projector on ${activeScreen?.label ?? 'second screen'}`
-            : projectorScreens < 2
-              ? 'Only one screen found'
-              : 'Projector is off'}
-          <button className="linkbtn" onClick={() => setDialog('settings')}>
-            Settings
-          </button>
-        </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button className={`btn ${live.black ? 'on' : ''}`} aria-pressed={live.black} onClick={() => void api.live.setBlack(!live.black)}>
-            Black<span className="key">B</span>
-          </button>
-          <button className={`btn ${live.clear ? 'on' : ''}`} aria-pressed={live.clear} onClick={() => void api.live.setClear(!live.clear)}>
-            Clear text<span className="key">C</span>
-          </button>
-        </div>
-      </header>
-
-      {recovered ? (
-        <div className="banner" role="alert">
-          <span style={{ flex: 1 }}>Zamar closed unexpectedly last time. The projector is back on the slide that was showing.</span>
-          <button className="btn" onClick={() => setRecovered(false)}>
-            OK
-          </button>
-        </div>
-      ) : null}
-
-      <div className="body">
-        <aside className="left">
-          <div className="tabs" role="tablist">
-            <button role="tab" aria-selected={tab === 'songs'} className={`tab ${tab === 'songs' ? 'active' : ''}`} onClick={() => setTab('songs')}>
-              Songs
+    <UiProvider value={ui}>
+      <div className="app">
+        <header className="header">
+          <div className="brand">
+            <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+              <rect x="1" y="1" width="24" height="24" rx="6" fill="#F2A33A" />
+              <path d="M8 8h10L8 18h10" stroke="#101217" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Zamar
+          </div>
+          <div className="modeswitch" role="radiogroup" aria-label={t('mode.label')}>
+            <button role="radio" aria-checked={!pro} title={t('mode.simpleHint')} onClick={() => chooseMode('simple')}>
+              {t('mode.simple')}
             </button>
-            <button role="tab" aria-selected={tab === 'bible'} className={`tab ${tab === 'bible' ? 'active' : ''}`} onClick={() => setTab('bible')}>
-              Bible
-            </button>
-            <button className="tab" onClick={() => setDialog('import')}>
-              Import
+            <button role="radio" aria-checked={pro} title={t('mode.proHint')} onClick={() => chooseMode('pro')}>
+              {t('mode.pro')}
             </button>
           </div>
-          {tab === 'songs' ? (
-            <SongsPanel
-              inputRef={songSearch}
-              version={libraryVersion}
-              selectedSongId={selected?.item.ref.kind === 'song' ? selected.item.ref.songId : null}
-              onPick={(id) => void select({ kind: 'song', songId: id })}
-              onNew={() => setEditor({ songId: null })}
-            />
-          ) : (
-            <BiblePanel inputRef={bibleInput} version={libraryVersion} onPick={(ref) => void select(ref)} />
-          )}
-        </aside>
+          <label className="field" style={{ flexDirection: 'row', alignItems: 'center', fontSize: 13 }}>
+            {t('header.service')}
+            <select
+              className="select"
+              style={{ padding: '6px 8px', fontSize: 13 }}
+              value={serviceId ?? ''}
+              onChange={async (e) => {
+                if (e.target.value === 'new') {
+                  const name = t('header.newServiceName', { date: new Date().toLocaleDateString() })
+                  const s = await api.services.create(name)
+                  await loadServices(s.id)
+                } else setServiceId(Number(e.target.value))
+              }}
+            >
+              {services.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+              <option value="new">{t('header.newService')}</option>
+            </select>
+          </label>
+          <div className={`livebar ${(live.item || live.logo) && !live.black ? '' : 'idle'}`} role="status" aria-live="polite">
+            <span className="livetag">{t('header.liveTag')}</span>
+            <span className="ellipsis">{liveSummary}</span>
+          </div>
+          <div className={`screenstatus ${display?.projectorOn ? '' : 'warn'}`}>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke={display?.projectorOn ? '#7FD49B' : '#F7C77A'}
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <rect x="2" y="4" width="20" height="13" rx="2" />
+              <path d="M8 21h8M12 17v4" />
+            </svg>
+            {display?.projectorOn
+              ? t('screen.on', { screen: activeScreen?.label ?? t('screen.second') })
+              : projectorScreens < 2
+                ? t('screen.one')
+                : t('screen.off')}
+            <button className="linkbtn" onClick={() => setDialog('settings')}>
+              {t('header.settings')}
+            </button>
+          </div>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+            {topButton(t('header.black'), t('header.blackHint'), 'B', live.black, () => void api.live.setBlack(!live.black))}
+            {topButton(t('header.clear'), t('header.clearHint'), 'C', live.clear, () => void api.live.setClear(!live.clear))}
+            {topButton(t('header.logo'), logo.file ? t('header.logoHint') : t('logo.needFirst'), 'L', live.logo, toggleLogoScreen)}
+          </div>
+        </header>
 
-        <main className="center">
-          <ItemView
-            selected={selected}
+        {recovered ? (
+          <div className="banner" role="alert">
+            <span style={{ flex: 1 }}>{t('recovered')}</span>
+            <button className="btn" onClick={() => setRecovered(false)}>
+              {t('ok')}
+            </button>
+          </div>
+        ) : null}
+
+        <div className="body">
+          <aside className="left">
+            <div className="tabs" role="tablist">
+              <button role="tab" aria-selected={tab === 'songs'} className={`tab ${tab === 'songs' ? 'active' : ''}`} onClick={() => setTab('songs')}>
+                {t('tab.songs')}
+              </button>
+              <button role="tab" aria-selected={tab === 'bible'} className={`tab ${tab === 'bible' ? 'active' : ''}`} onClick={() => setTab('bible')}>
+                {t('tab.bible')}
+              </button>
+              <button className="tab" onClick={() => setDialog('import')}>
+                {t('tab.import')}
+              </button>
+            </div>
+            {tab === 'songs' ? (
+              <SongsPanel
+                inputRef={songSearch}
+                version={libraryVersion}
+                selectedSongId={selected?.item.ref.kind === 'song' ? selected.item.ref.songId : null}
+                onPick={(id) => void select({ kind: 'song', songId: id })}
+                onNew={() => setEditor({ songId: null })}
+              />
+            ) : (
+              <BiblePanel inputRef={bibleInput} version={libraryVersion} onPick={(ref) => void select(ref)} />
+            )}
+          </aside>
+
+          <main className="center">
+            <ItemView
+              selected={selected}
+              theme={theme}
+              stage={display?.stage ?? { width: 1920, height: 1080 }}
+              live={live}
+              onGoLive={goLive}
+              onEdit={(songId) => setEditor({ songId })}
+              onAddToService={async () => {
+                if (!selected || serviceId == null) return
+                setItems(await api.services.add(serviceId, selected.item.ref, selected.item.title))
+              }}
+            />
+          </main>
+
+          <aside className="right">
+            <ServicePanel
+              items={items}
+              selectedId={selected?.serviceItemId ?? null}
+              liveId={live.serviceItemId}
+              onPick={async (it) => {
+                const item = await select(it.ref, it.id)
+                if (item) setTab(it.ref.kind === 'bible' ? 'bible' : 'songs')
+              }}
+              onMove={async (id, d) => setItems(await api.services.move(id, d))}
+              onRemove={async (id) => setItems(await api.services.removeItem(id))}
+            />
+            <LivePanel live={live} theme={theme} stage={display?.stage ?? { width: 1920, height: 1080 }} />
+          </aside>
+        </div>
+
+        <footer className="footer">
+          <span>{t('foot.saved')}</span>
+          <span>{t('foot.next')}</span>
+          <span>{t('foot.prev')}</span>
+          {pro ? (
+            <>
+              <span>{t('foot.black')}</span>
+              <span>{t('foot.clear')}</span>
+              <span>{t('foot.logo')}</span>
+              <span>{t('foot.find')}</span>
+              <span>{t('foot.bible')}</span>
+            </>
+          ) : null}
+        </footer>
+
+        {editor ? (
+          <SongEditor
+            target={editor}
             theme={theme}
             stage={display?.stage ?? { width: 1920, height: 1080 }}
-            live={live}
-            onGoLive={goLive}
-            onEdit={(songId) => setEditor({ songId })}
-            onAddToService={async () => {
-              if (!selected || serviceId == null) return
-              setItems(await api.services.add(serviceId, selected.item.ref, selected.item.title))
+            onClose={(savedId) => {
+              setEditor(null)
+              setLibraryVersion((v) => v + 1)
+              if (savedId) void select({ kind: 'song', songId: savedId })
+            }}
+            onDeleted={() => {
+              setEditor(null)
+              setSelected(null)
+              setLibraryVersion((v) => v + 1)
             }}
           />
-        </main>
-
-        <aside className="right">
-          <ServicePanel
-            items={items}
-            selectedId={selected?.serviceItemId ?? null}
-            liveId={live.serviceItemId}
-            onPick={async (it) => {
-              const item = await select(it.ref, it.id)
-              if (item) setTab(it.ref.kind === 'bible' ? 'bible' : 'songs')
+        ) : null}
+        {dialog === 'import' ? (
+          <ImportDialog
+            onClose={() => setDialog(null)}
+            onChanged={() => setLibraryVersion((v) => v + 1)}
+            onPasteLyrics={() => {
+              setDialog(null)
+              setEditor({ songId: null })
             }}
-            onMove={async (id, d) => setItems(await api.services.move(id, d))}
-            onRemove={async (id) => setItems(await api.services.removeItem(id))}
           />
-          <LivePanel live={live} theme={theme} stage={display?.stage ?? { width: 1920, height: 1080 }} />
-        </aside>
+        ) : null}
+        {dialog === 'settings' ? <SettingsDialog theme={theme} display={display} onTheme={setTheme} onClose={() => setDialog(null)} /> : null}
+        {mode === null ? (
+          <div className="overlay centered" role="dialog" aria-modal="true" aria-label={t('welcome.title')}>
+            <div className="welcome">
+              <h1>{t('welcome.title')}</h1>
+              <p>{t('welcome.body')}</p>
+              <button className="card active" onClick={() => chooseMode('simple')}>
+                <div style={{ fontWeight: 700, fontSize: 15 }}>{t('welcome.new')}</div>
+                <div className="sub">{t('welcome.newHint')}</div>
+              </button>
+              <button className="card" onClick={() => chooseMode('pro')}>
+                <div style={{ fontWeight: 700, fontSize: 15 }}>{t('welcome.used')}</div>
+                <div className="sub">{t('welcome.usedHint')}</div>
+              </button>
+            </div>
+          </div>
+        ) : null}
       </div>
-
-      <footer className="footer">
-        <span>Saved automatically</span>
-        <span>Space or → next slide</span>
-        <span>← previous</span>
-        <span>B black screen</span>
-        <span>C clear text</span>
-        <span>Ctrl+F find song</span>
-        <span>Ctrl+B Bible</span>
-      </footer>
-
-      {editor ? (
-        <SongEditor
-          target={editor}
-          theme={theme}
-          stage={display?.stage ?? { width: 1920, height: 1080 }}
-          onClose={(savedId) => {
-            setEditor(null)
-            setLibraryVersion((v) => v + 1)
-            if (savedId) void select({ kind: 'song', songId: savedId })
-          }}
-          onDeleted={() => {
-            setEditor(null)
-            setSelected(null)
-            setLibraryVersion((v) => v + 1)
-          }}
-        />
-      ) : null}
-      {dialog === 'import' ? (
-        <ImportDialog
-          onClose={() => setDialog(null)}
-          onChanged={() => setLibraryVersion((v) => v + 1)}
-          onPasteLyrics={() => {
-            setDialog(null)
-            setEditor({ songId: null })
-          }}
-        />
-      ) : null}
-      {dialog === 'settings' ? <SettingsDialog theme={theme} display={display} onTheme={setTheme} onClose={() => setDialog(null)} /> : null}
-    </div>
+    </UiProvider>
   )
 }

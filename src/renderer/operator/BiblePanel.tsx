@@ -1,5 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react'
 import type { BibleInfo, BibleQueryResult, ItemRef } from '../../shared/types'
+import { useUi } from './ui'
 
 interface Props {
   inputRef: RefObject<HTMLInputElement | null>
@@ -22,6 +23,7 @@ function loadRecent(): Recent[] {
 }
 
 export function BiblePanel({ inputRef, version, onPick }: Props) {
+  const { t } = useUi()
   const [bibles, setBibles] = useState<BibleInfo[]>([])
   const [bibleId, setBibleId] = useState(() => localStorage.getItem('zamar.bible') ?? '')
   const [q, setQ] = useState(() => sessionStorage.getItem('zamar.bibleq') ?? '')
@@ -69,7 +71,7 @@ export function BiblePanel({ inputRef, version, onPick }: Props) {
   if (!bibles.length) {
     return (
       <div className="panel">
-        <div className="hint">No Bibles yet. Use Import to add a Bible file (OSIS, Zefania or USFM).</div>
+        <div className="hint">{t('bible.none')}</div>
       </div>
     )
   }
@@ -77,13 +79,13 @@ export function BiblePanel({ inputRef, version, onPick }: Props) {
   return (
     <div className="panel">
       <label className="field">
-        Type a reference or words
+        {t('bible.search')}
         <input
           ref={inputRef}
           className="input"
           style={{ fontSize: 16 }}
           value={q}
-          placeholder="e.g. jn316 or love is patient"
+          placeholder={t('bible.searchExample')}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && result?.kind === 'passage') pick(result.ref, result.label)
@@ -94,13 +96,13 @@ export function BiblePanel({ inputRef, version, onPick }: Props) {
         <button className="card active" onClick={() => pick(result.ref, result.label)}>
           <div style={{ fontWeight: 600 }}>{result.label}</div>
           <div className="sub">
-            {bible?.name} · {result.verses.length} {result.verses.length === 1 ? 'verse' : 'verses'} · press Enter to show
+            {bible?.name} · {result.verses.length} {result.verses.length === 1 ? t('bible.verse') : t('bible.verses')} · {t('bible.enter')}
           </div>
         </button>
       ) : null}
       {result?.kind === 'search' ? (
         <div className="list">
-          <div className="label">{result.hits.length} verses found</div>
+          <div className="label">{t('bible.found', { n: result.hits.length })}</div>
           {result.hits.map((h, i) => (
             <button key={i} className="row" onClick={() => pick(h.ref, h.label)}>
               <span style={{ fontWeight: 600 }}>{h.label}</span>
@@ -111,7 +113,7 @@ export function BiblePanel({ inputRef, version, onPick }: Props) {
       ) : null}
       {result?.kind === 'none' && result.message ? <div className="hint">{result.message}</div> : null}
       <label className="field">
-        Translation
+        {t('bible.translation')}
         <select className="select" value={bibleId} onChange={(e) => setBibleId(e.target.value)}>
           {bibles.map((b) => (
             <option key={b.id} value={b.id}>
@@ -120,11 +122,11 @@ export function BiblePanel({ inputRef, version, onPick }: Props) {
           ))}
         </select>
       </label>
-      <div className="hint">Also understood: “john 3 16”, “Jn 3:16”, “1 cor 13”, “ps23”, “rom 8:28-30”</div>
+      <div className="hint">{t('bible.understood')}</div>
       {recent.length ? (
         <>
           <div className="label" style={{ marginTop: 4 }}>
-            Recent verses
+            {t('bible.recent')}
           </div>
           <div className="list">
             {recent.map((r, i) => (

@@ -1,4 +1,5 @@
 import type { ServiceItem } from '../../shared/types'
+import { useUi } from './ui'
 
 interface Props {
   items: ServiceItem[]
@@ -10,10 +11,11 @@ interface Props {
 }
 
 export function ServicePanel({ items, selectedId, liveId, onPick, onMove, onRemove }: Props) {
+  const { t } = useUi()
   return (
     <section>
-      <h2 className="h2">Service order</h2>
-      {!items.length ? <div className="hint">Pick a song or verse, then press “Add to service”.</div> : null}
+      <h2 className="h2">{t('service.title')}</h2>
+      {!items.length ? <div className="hint">{t('service.empty')}</div> : null}
       <div className="list">
         {items.map((it, i) => (
           <div key={it.id} className={`svc ${liveId === it.id ? 'live' : selectedId === it.id ? 'selected' : ''}`}>
@@ -22,15 +24,15 @@ export function ServicePanel({ items, selectedId, liveId, onPick, onMove, onRemo
               <span className="ellipsis" style={{ flex: 1 }}>
                 {it.title}
               </span>
-              <span className="kind">{it.ref.kind === 'song' ? 'Song' : 'Bible'}</span>
+              <span className="kind">{it.ref.kind === 'song' ? t('service.song') : t('service.bible')}</span>
             </button>
-            <button className="iconbtn" aria-label={`Move ${it.title} up`} disabled={i === 0} onClick={() => onMove(it.id, -1)}>
+            <button className="iconbtn" aria-label={t('service.up', { title: it.title })} disabled={i === 0} onClick={() => onMove(it.id, -1)}>
               ↑
             </button>
-            <button className="iconbtn" aria-label={`Move ${it.title} down`} disabled={i === items.length - 1} onClick={() => onMove(it.id, 1)}>
+            <button className="iconbtn" aria-label={t('service.down', { title: it.title })} disabled={i === items.length - 1} onClick={() => onMove(it.id, 1)}>
               ↓
             </button>
-            <button className="iconbtn" aria-label={`Remove ${it.title} from the service`} onClick={() => onRemove(it.id)}>
+            <button className="iconbtn" aria-label={t('service.remove', { title: it.title })} onClick={() => onRemove(it.id)}>
               ✕
             </button>
           </div>

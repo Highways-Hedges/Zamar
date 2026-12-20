@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
-import { DEFAULT_THEME, type ItemRef, type LiveState, type PresentItem, type ProjectorFrame, type SongInput, type Theme, type ImportKind, type DisplayStatus } from '../shared/types'
+import { DEFAULT_LOGO, DEFAULT_THEME, type LogoSettings, type ItemRef, type LiveState, type PresentItem, type ProjectorFrame, type SongInput, type Theme, type ImportKind, type DisplayStatus } from '../shared/types'
 import { openLibrary, dailyBackup, getSetting, setSetting, type Library } from './library'
 import { BibleStore } from './bibles'
 import { deleteSong, getSong, restoreVersion, saveSong, searchSongs, songHistory } from './songs'
@@ -13,6 +13,7 @@ import { ProjectorManager } from './projector'
 import { Importer, readFiles } from './import'
 import { SONG_EXTENSIONS } from './importers/songs'
 import * as services from './services'
+import { word, type UiMode, type WordKey } from '../shared/words'
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'zamar-media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
 
@@ -41,15 +42,42 @@ function mediaUrl(file: string | null): string | null {
   return file ? `zamar-media://media/${encodeURIComponent(file)}` : null
 }
 
+function logo(): LogoSettings {
+  return { ...DEFAULT_LOGO, ...getSetting<Partial<LogoSettings>>(lib, 'logo', {}) }
+}
+
+function uiMode(): UiMode | null {
+  const m = getSetting<string | null>(lib, 'ui.mode', null)
+  return m === 'simple' || m === 'pro' ? m : null
+}
+
+/** A word for a system dialog, in the person's chosen wording. */
+function t(key: WordKey): string {
+  return word(uiMode() ?? 'simple', key)
+}
+
+/** Copy a picture into the library's media folder, named by its contents. Returns the file name. */
+function storeMedia(src: string): string {
+  const data = fs.readFileSync(src)
+  const name = createHash('sha256').update(data).digest('hex').slice(0, 32) + path.extname(src).toLowerCase()
+  const dest = path.join(lib.mediaDir, name)
+  if (!fs.existsSync(dest)) fs.writeFileSync(dest, data)
+  return name
+}
+
 function frame(): ProjectorFrame {
   const s = live.state
-  const t = theme()
+  const th = theme()
+  const lg = logo()
+  const logoUrl = mediaUrl(lg.file)
   return {
     slide: s.item?.slides[s.index]?.content ?? null,
     black: s.black,
     clear: s.clear,
-    theme: t,
-    backgroundUrl: mediaUrl(t.backgroundImage)
+    theme: th,
+    backgroundUrl: mediaUrl(th.backgroundImage),
+    logo: logoUrl ? { url: logoUrl, settings: lg } : null,
+    logoScreen: s.logo && !!logoUrl
   }
 }
 
@@ -120,7 +148,7 @@ function buildMenu(): void {
     { role: 'windowMenu' },
     {
       role: 'help',
-      submenu: [{ label: 'Zamar on GitHub', click: () => void shell.openExternal('https://github.com/sshsda1956-bot/zamar') }]
+      submenu: [{ label: 'Zamar on GitHub', click: () => void shell.openExternal('https://github.com/Highways-Hedges/Zamar') }]
     }
   ]
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
@@ -165,6 +193,7 @@ function registerIpc(): void {
   h('live:step', (_e, delta: number) => live.step(delta))
   h('live:black', (_e, on: boolean) => live.setBlack(on))
   h('live:clear', (_e, on: boolean) => live.setClear(on))
+  h('live:logo', (_e, on: boolean) => live.setLogo(on && !!logo().file))
   // displays
   h('displays:status', () => projector.status())
   h('displays:choose', (_e, id: number) => projector.choose(id))
@@ -178,17 +207,12 @@ function registerIpc(): void {
   })
   h('settings:pickBackground', async () => {
     const res = await dialog.showOpenDialog(operator!, {
-      title: 'Choose a background picture',
+      title: t('settings.pickBackgroundTitle'),
       properties: ['openFile'],
-      filters: [{ name: 'Pictures', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif'] }]
+      filters: [{ name: t('settings.pictures'), extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif'] }]
     })
     if (res.canceled || !res.filePaths[0]) return theme()
-    const src = res.filePaths[0]
-    const data = fs.readFileSync(src)
-    const name = createHash('sha256').update(data).digest('hex').slice(0, 32) + path.extname(src).toLowerCase()
-    const dest = path.join(lib.mediaDir, name)
-    if (!fs.existsSync(dest)) fs.writeFileSync(dest, data)
-    setSetting(lib, 'theme', { ...theme(), backgroundImage: name })
+    setSetting(lib, 'theme', { ...theme(), backgroundImage: storeMedia(res.filePaths[0]) })
     themeChanged()
     return theme()
   })
@@ -196,6 +220,39 @@ function registerIpc(): void {
     setSetting(lib, 'theme', { ...theme(), backgroundImage: null })
     themeChanged()
     return theme()
+  })
+  // church logo
+  h('settings:logo', () => logo())
+  h('settings:setLogo', (_e, patch: Partial<LogoSettings>) => {
+    const cur = logo()
+    const next = { ...cur, ...patch, file: cur.file }
+    if (!['tl', 'tc', 'tr', 'bl', 'bc', 'br'].includes(next.position)) next.position = cur.position
+    if (!['s', 'm', 'l'].includes(next.size)) next.size = cur.size
+    next.opacity = Math.max(20, Math.min(100, Math.round(Number(next.opacity) || DEFAULT_LOGO.opacity)))
+    setSetting(lib, 'logo', next)
+    return logoChanged()
+  })
+  h('settings:pickLogo', async () => {
+    const res = await dialog.showOpenDialog(operator!, {
+      title: t('logo.pickTitle'),
+      properties: ['openFile'],
+      filters: [{ name: t('settings.pictures'), extensions: ['png', 'jpg', 'jpeg', 'webp', 'svg'] }]
+    })
+    if (res.canceled || !res.filePaths[0]) return logo()
+    setSetting(lib, 'logo', { ...logo(), file: storeMedia(res.filePaths[0]), show: true })
+    return logoChanged()
+  })
+  h('settings:removeLogo', () => {
+    setSetting(lib, 'logo', { ...logo(), file: null })
+    if (live.state.logo) live.setLogo(false)
+    return logoChanged()
+  })
+  // simple or pro wording
+  h('settings:mode', () => uiMode())
+  h('settings:setMode', (_e, m: UiMode) => {
+    const mode: UiMode = m === 'pro' ? 'pro' : 'simple'
+    setSetting(lib, 'ui.mode', mode)
+    return mode
   })
   // import
   h('import:pick', async (_e, kind: ImportKind) => {
@@ -222,6 +279,13 @@ function registerIpc(): void {
   h('app:recovered', () => recovered)
   // projector page
   ipcMain.on('projector:ready', () => projector.markReady())
+}
+
+function logoChanged(): LogoSettings {
+  const l = logo()
+  projector.send()
+  broadcast('settings:logo', l)
+  return l
 }
 
 function themeChanged(): void {

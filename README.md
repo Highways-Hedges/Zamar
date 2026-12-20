@@ -4,11 +4,11 @@
 
 *Zamar* is the Hebrew word for making music in praise of God.
 
-> Zamar is in early testing (version 0.1). Try it alongside your current software before relying on it for a service.
+> Zamar is in early testing (version 0.2). Try it alongside your current software before relying on it for a service.
 
 ## Download
 
-Go to **[Releases](https://github.com/sshsda1956-bot/zamar/releases)** and open **Latest test build**.
+Go to **[Releases](https://github.com/Highways-Hedges/Zamar/releases)** and open **Latest test build**.
 
 - **Windows 10 or 11:** download `Zamar-Setup-….exe` and run it. Windows may show a blue box saying "Windows protected your PC". Click **More info**, then **Run anyway**.
 - **Mac (Apple Silicon or Intel):** download `Zamar-….dmg`, open it and drag Zamar into Applications. The first time you open Zamar, macOS will refuse. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.

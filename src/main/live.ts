@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import type { LiveState, PresentItem } from '../shared/types'
 
 export class LiveController {
-  state: LiveState = { item: null, index: 0, black: false, clear: false, serviceItemId: null }
+  state: LiveState = { item: null, index: 0, black: false, clear: false, logo: false, serviceItemId: null }
   private listeners = new Set<(s: LiveState) => void>()
 
   constructor(private file: string) {}
@@ -15,7 +15,7 @@ export class LiveController {
     try {
       const saved = JSON.parse(fs.readFileSync(this.file, 'utf8')) as LiveState
       if (saved && typeof saved.index === 'number') {
-        this.state = { item: saved.item ?? null, index: saved.index, black: !!saved.black, clear: !!saved.clear, serviceItemId: saved.serviceItemId ?? null }
+        this.state = { item: saved.item ?? null, index: saved.index, black: !!saved.black, clear: !!saved.clear, logo: !!saved.logo, serviceItemId: saved.serviceItemId ?? null }
         return !!saved.item
       }
     } catch {
@@ -47,14 +47,14 @@ export class LiveController {
 
   show(item: PresentItem, index: number, serviceItemId: number | null): void {
     const i = Math.max(0, Math.min(index, item.slides.length - 1))
-    this.commit({ ...this.state, item, index: i, black: false, clear: false, serviceItemId })
+    this.commit({ ...this.state, item, index: i, black: false, clear: false, logo: false, serviceItemId })
   }
 
   go(index: number): void {
     const item = this.state.item
     if (!item) return
     const i = Math.max(0, Math.min(index, item.slides.length - 1))
-    this.commit({ ...this.state, index: i, black: false })
+    this.commit({ ...this.state, index: i, black: false, logo: false })
   }
 
   step(delta: number): void {
@@ -63,7 +63,12 @@ export class LiveController {
   }
 
   setBlack(on: boolean): void {
-    this.commit({ ...this.state, black: on })
+    this.commit({ ...this.state, black: on, logo: on ? false : this.state.logo })
+  }
+
+  /** Fill the screen with the church logo alone. */
+  setLogo(on: boolean): void {
+    this.commit({ ...this.state, logo: on, black: on ? false : this.state.black })
   }
 
   setClear(on: boolean): void {

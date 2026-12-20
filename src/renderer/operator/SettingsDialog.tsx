@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import type { DisplayStatus, Theme } from '../../shared/types'
 import { DEFAULT_THEME } from '../../shared/types'
 import { SlideView } from '../common/SlideView'
+import { LogoSettingsSection } from './LogoSettings'
+import { useUi } from './ui'
 
 interface Props {
   theme: Theme
@@ -35,6 +37,7 @@ const BACKGROUNDS: [string, string][] = [
 ]
 
 export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
+  const { t, pro, logoFrame } = useUi()
   const [library, setLibrary] = useState('')
   const [version, setVersion] = useState('')
   useEffect(() => {
@@ -56,50 +59,50 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
   const chosen = display?.chosenId ?? display?.activeId ?? null
 
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-label="Projector and look">
+    <div className="overlay" role="dialog" aria-modal="true" aria-label={t('settings.title')}>
       <div className="modal">
         <div className="modalhead">
           <button className="linkbtn" onClick={onClose}>
-            ← Back
+            {t('back')}
           </button>
-          <h1>Projector and look</h1>
+          <h1>{t('settings.title')}</h1>
           <button className="btn primary" onClick={onClose}>
-            Done
+            {t('done')}
           </button>
         </div>
         <div className="split">
           <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <h2 style={{ margin: 0, fontSize: 15 }}>Which screen is the projector?</h2>
+            <h2 style={{ margin: 0, fontSize: 15 }}>{t('settings.which')}</h2>
             <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
               {display?.displays.map((d, i) => {
                 const isProjector = display.projectorOn ? d.id === display.activeId : d.id === chosen
                 return (
                   <button key={d.id} className={`screen ${isProjector ? 'on' : ''}`} onClick={() => void window.zamar.displays.choose(d.id)}>
-                    <div style={{ fontWeight: 700, fontSize: 16 }}>Screen {i + 1}</div>
+                    <div style={{ fontWeight: 700, fontSize: 16 }}>{t('settings.screenN', { n: i + 1 })}</div>
                     <div className="hint">
                       {d.label} · {d.width} × {d.height}
                     </div>
                     <div style={{ fontSize: 12, marginTop: 6, color: isProjector ? '#F2A33A' : '#A9B0BD', fontWeight: isProjector ? 700 : 400 }}>
-                      {isProjector ? 'Projector' : d.primary ? 'Operator (you)' : 'Not used'}
+                      {isProjector ? t('settings.isProjector') : d.primary ? t('settings.isOperator') : t('settings.notUsed')}
                     </div>
                   </button>
                 )
               })}
             </div>
             <div className="hint" style={{ lineHeight: 1.5 }}>
-              {display && display.displays.length < 2
-                ? 'Only one screen is connected. Plug in the projector and Zamar will put the slides on it.'
-                : 'Zamar remembers this screen. If the cable is unplugged or the projector sleeps, Zamar puts the slides back on it as soon as it returns.'}
+              {display && display.displays.length < 2 ? t('settings.oneScreen') : t('settings.remembers')}
             </div>
             <label style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <input type="checkbox" checked={display?.projectorOn ?? false} onChange={(e) => void window.zamar.displays.setProjector(e.target.checked)} />
-              Show the projector window
+              {t('settings.showWindow')}
             </label>
 
-            <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>Text</h2>
+            <LogoSettingsSection />
+
+            <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('settings.text')}</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
               <label className="field">
-                Font
+                {t('settings.font')}
                 <select className="select" value={theme.fontFamily} onChange={(e) => void set({ fontFamily: e.target.value })}>
                   {FONTS.map(([n, v]) => (
                     <option key={n} value={v}>
@@ -110,7 +113,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
                 </select>
               </label>
               <label className="field">
-                Largest size: {theme.maxFontSize}
+                {t('settings.size', { n: theme.maxFontSize })}
                 <input
                   type="range"
                   min={40}
@@ -121,22 +124,38 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
                 />
               </label>
             </div>
-            <div className="hint">Text shrinks on its own when a slide has more words, so nothing is ever cut off.</div>
+            <div className="hint">{t('settings.shrinks')}</div>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
               <span className="hint" style={{ width: 90 }}>
-                Text colour
+                {t('settings.color')}
               </span>
               {COLORS.map(([n, c]) => (
-                <button key={c} aria-label={n} title={n} className={`swatch ${theme.color === c ? 'on' : ''}`} style={{ background: c }} onClick={() => void set({ color: c })} />
+                <button
+                  key={c}
+                  aria-label={n}
+                  title={n}
+                  className={`swatch ${theme.color === c ? 'on' : ''}`}
+                  style={{ background: c }}
+                  onClick={() => void set({ color: c })}
+                />
               ))}
-              <input type="color" aria-label="Other text colour" value={theme.color} onChange={(e) => void set({ color: e.target.value.toUpperCase() })} />
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 12 }}>
-                <input type="checkbox" checked={theme.shadow} onChange={(e) => void set({ shadow: e.target.checked })} /> Shadow behind text
-              </label>
+              {pro ? (
+                <input
+                  type="color"
+                  aria-label={t('settings.otherColor')}
+                  value={theme.color}
+                  onChange={(e) => void set({ color: e.target.value.toUpperCase() })}
+                />
+              ) : null}
+              {pro ? (
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 12 }}>
+                  <input type="checkbox" checked={theme.shadow} onChange={(e) => void set({ shadow: e.target.checked })} /> {t('settings.shadow')}
+                </label>
+              ) : null}
             </div>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
               <span className="hint" style={{ width: 90 }}>
-                Background
+                {t('settings.background')}
               </span>
               {BACKGROUNDS.map(([n, c]) => (
                 <button
@@ -148,61 +167,81 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
                   onClick={() => void set({ background: c, backgroundImage: null })}
                 />
               ))}
-              <input type="color" aria-label="Other background colour" value={theme.background} onChange={(e) => void set({ background: e.target.value.toUpperCase(), backgroundImage: null })} />
+              {pro ? (
+                <input
+                  type="color"
+                  aria-label={t('settings.otherColor')}
+                  value={theme.background}
+                  onChange={(e) => void set({ background: e.target.value.toUpperCase(), backgroundImage: null })}
+                />
+              ) : null}
               <button className="btn" onClick={async () => onTheme(await window.zamar.settings.pickBackground())}>
-                Choose picture…
+                {t('settings.pickPicture')}
               </button>
               {theme.backgroundImage ? (
                 <button className="btn" onClick={async () => onTheme(await window.zamar.settings.clearBackground())}>
-                  Remove picture
+                  {t('settings.removePicture')}
                 </button>
               ) : null}
             </div>
-            <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span className="hint" style={{ width: 90 }}>
-                Songs
-              </span>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <input type="radio" name="align" checked={theme.align === 'center'} onChange={() => void set({ align: 'center' })} /> Centred
-              </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <input type="radio" name="align" checked={theme.align === 'left'} onChange={() => void set({ align: 'left' })} /> Left
-              </label>
-            </div>
-            <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>Bible verses</h2>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <input type="checkbox" checked={theme.showVerseNumbers} onChange={(e) => void set({ showVerseNumbers: e.target.checked })} /> Show verse numbers
-            </label>
-            <label className="field">
-              Most words per slide (longer passages go across several slides): about {Math.round(theme.bibleMaxChars / 6)} words
-              <input
-                type="range"
-                min={120}
-                max={600}
-                step={20}
-                value={theme.bibleMaxChars}
-                onChange={(e) => void set({ bibleMaxChars: Number(e.target.value) })}
-                style={{ accentColor: '#F2A33A' }}
-              />
-            </label>
-            <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>Library</h2>
-            <div className="hint">
-              Songs, Bibles, pictures and daily backups are kept in <span style={{ color: '#E7E9EE' }}>{library}</span>
-            </div>
-            <div>
-              <button className="btn" onClick={() => void window.zamar.app.openLibrary()}>
-                Open library folder
-              </button>
-            </div>
+            {pro ? (
+              <>
+                <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <span className="hint" style={{ width: 90 }}>
+                    {t('settings.songs')}
+                  </span>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <input type="radio" name="align" checked={theme.align === 'center'} onChange={() => void set({ align: 'center' })} />{' '}
+                    {t('settings.centred')}
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <input type="radio" name="align" checked={theme.align === 'left'} onChange={() => void set({ align: 'left' })} /> {t('settings.left')}
+                  </label>
+                </div>
+                <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('settings.bibleVerses')}</h2>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <input type="checkbox" checked={theme.showVerseNumbers} onChange={(e) => void set({ showVerseNumbers: e.target.checked })} />{' '}
+                  {t('settings.verseNumbers')}
+                </label>
+                <label className="field">
+                  {t('settings.perSlide', { n: Math.round(theme.bibleMaxChars / 6) })}
+                  <input
+                    type="range"
+                    min={120}
+                    max={600}
+                    step={20}
+                    value={theme.bibleMaxChars}
+                    onChange={(e) => void set({ bibleMaxChars: Number(e.target.value) })}
+                    style={{ accentColor: '#F2A33A' }}
+                  />
+                </label>
+                <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('settings.library')}</h2>
+                <div className="hint">
+                  {t('settings.libraryHint')} <span style={{ color: '#E7E9EE' }}>{library}</span>
+                </div>
+                <div>
+                  <button className="btn" onClick={() => void window.zamar.app.openLibrary()}>
+                    {t('settings.openLibrary')}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="hint">{t('settings.moreInPro')}</div>
+            )}
             <div className="hint">Zamar {version}</div>
           </section>
           <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <h2 style={{ margin: 0, fontSize: 15 }}>Preview</h2>
+            <h2 style={{ margin: 0, fontSize: 15 }}>{t('settings.preview')}</h2>
             <div style={{ borderRadius: 8, overflow: 'hidden', lineHeight: 0, border: '1px solid #333A48' }}>
               <SlideView
-                slide={{ kind: 'song', text: 'Amazing grace! How sweet the sound\nThat saved a wretch like me!', footer: 'Amazing Grace · John Newton · Public domain' }}
+                slide={{
+                  kind: 'song',
+                  text: 'Amazing grace! How sweet the sound\nThat saved a wretch like me!',
+                  footer: 'Amazing Grace · John Newton · Public domain'
+                }}
                 theme={theme}
                 backgroundUrl={bg}
+                logo={logoFrame}
                 stage={stage}
                 fit
               />
@@ -214,17 +253,26 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
                   reference: 'John 3:16–17',
                   footer: 'KJV · Public domain',
                   chunks: [
-                    { chapter: 3, verse: 16, text: 'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.' },
-                    { chapter: 3, verse: 17, text: 'For God sent not his Son into the world to condemn the world; but that the world through him might be saved.' }
+                    {
+                      chapter: 3,
+                      verse: 16,
+                      text: 'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.'
+                    },
+                    {
+                      chapter: 3,
+                      verse: 17,
+                      text: 'For God sent not his Son into the world to condemn the world; but that the world through him might be saved.'
+                    }
                   ]
                 }}
                 theme={theme}
                 backgroundUrl={bg}
+                logo={logoFrame}
                 stage={stage}
                 fit
               />
             </div>
-            <div className="hint">The preview, the operator screen and the projector all use the same drawing, so what you see here is what the room sees.</div>
+            <div className="hint">{t('settings.previewHint')}</div>
           </section>
         </div>
       </div>

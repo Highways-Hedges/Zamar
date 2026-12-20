@@ -1,11 +1,11 @@
 {
   "name": "zamar",
   "productName": "Zamar",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Free, offline worship projection for songs and Bible verses",
   "license": "GPL-3.0-or-later",
   "author": "Zamar contributors",
-  "homepage": "https://github.com/sshsda1956-bot/zamar",
+  "homepage": "https://github.com/Highways-Hedges/Zamar",
   "main": "out/main/index.js",
   "private": true,
   "scripts": {

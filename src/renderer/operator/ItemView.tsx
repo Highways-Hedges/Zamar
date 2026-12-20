@@ -1,6 +1,7 @@
 import type { LiveState, Theme } from '../../shared/types'
 import { SlideView } from '../common/SlideView'
 import type { Selected } from './App'
+import { useUi } from './ui'
 
 interface Props {
   selected: Selected | null
@@ -17,11 +18,12 @@ function sameRef(a: unknown, b: unknown): boolean {
 }
 
 export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAddToService }: Props) {
+  const { t, logoFrame } = useUi()
   if (!selected) {
     return (
       <div className="empty">
-        <div style={{ fontSize: 18, color: '#E7E9EE', fontWeight: 600 }}>Pick a song or a Bible passage</div>
-        <div>Its slides appear here. Click a slide to put it on the projector.</div>
+        <div style={{ fontSize: 18, color: '#E7E9EE', fontWeight: 600 }}>{t('item.pickTitle')}</div>
+        <div>{t('item.pickHint')}</div>
       </div>
     )
   }
@@ -44,7 +46,7 @@ export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAdd
         {item.ref.kind === 'song' ? (
           <>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', fontSize: 12, color: '#A9B0BD' }}>
-              Order
+              {t('item.order')}
               {order.map((c, i) => (
                 <span key={i} className={`chip ${c.startsWith('C') ? 'c' : ''}`}>
                   {c}
@@ -52,26 +54,26 @@ export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAdd
               ))}
             </div>
             <button className="btn" onClick={() => item.ref.kind === 'song' && onEdit(item.ref.songId)}>
-              Edit song
+              {t('item.edit')}
             </button>
           </>
         ) : null}
         <button className="btn" onClick={onAddToService}>
-          + Add to service
+          {t('item.add')}
         </button>
       </div>
-      <div className="hint">Click a slide to show it on the projector. Arrow keys or space move to the next slide.</div>
+      <div className="hint">{t('item.hint')}</div>
       <div className="grid">
         {item.slides.map((s, i) => {
           const isLive = isLiveItem && live.index === i
           return (
-            <button key={i} className={`tile ${isLive ? 'live' : ''}`} onClick={() => onGoLive(i)} aria-label={`Show slide ${i + 1}, ${s.label}, live`}>
+            <button key={i} className={`tile ${isLive ? 'live' : ''}`} onClick={() => onGoLive(i)} aria-label={t('item.showAria', { n: i + 1, label: s.label })}>
               <div style={{ borderRadius: 5, overflow: 'hidden', lineHeight: 0 }}>
-                <SlideView slide={s.content} theme={theme} backgroundUrl={bg} stage={stage} fit />
+                <SlideView slide={s.content} theme={theme} backgroundUrl={bg} logo={logoFrame} stage={stage} fit />
               </div>
               <div className="tilefoot">
                 <span className={s.label.startsWith('C') && item.ref.kind === 'song' ? 'c' : ''}>{s.label}</span>
-                <span className="livemark">{isLive ? 'LIVE' : ''}</span>
+                <span className="livemark">{isLive ? t('header.liveTag') : ''}</span>
               </div>
             </button>
           )

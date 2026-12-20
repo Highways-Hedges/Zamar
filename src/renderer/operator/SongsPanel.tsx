@@ -1,5 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react'
 import type { SongSummary } from '../../shared/types'
+import { useUi } from './ui'
 
 interface Props {
   inputRef: RefObject<HTMLInputElement | null>
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export function SongsPanel({ inputRef, version, selectedSongId, onPick, onNew }: Props) {
+  const { t } = useUi()
   const [q, setQ] = useState(() => sessionStorage.getItem('zamar.songq') ?? '')
   const [results, setResults] = useState<SongSummary[]>([])
 
@@ -29,12 +31,12 @@ export function SongsPanel({ inputRef, version, selectedSongId, onPick, onNew }:
   return (
     <div className="panel">
       <label className="field">
-        Search title or any line
+        {t('songs.search')}
         <input
           ref={inputRef}
           className="input"
           value={q}
-          placeholder="e.g. amazing grace"
+          placeholder={t('songs.searchExample')}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && results[0]) onPick(results[0].id)
@@ -52,12 +54,12 @@ export function SongsPanel({ inputRef, version, selectedSongId, onPick, onNew }:
         ))}
         {!results.length ? (
           <div className="hint" style={{ padding: 8 }}>
-            {q ? 'No songs match.' : 'Your song library is empty. Add a song or import your songs.'}
+            {q ? t('songs.none') : t('songs.empty')}
           </div>
         ) : null}
       </div>
       <button className="dashed" onClick={onNew}>
-        + New song or paste lyrics
+        {t('songs.new')}
       </button>
     </div>
   )

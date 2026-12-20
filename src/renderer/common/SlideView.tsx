@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import type { SlideContent, Theme } from '../../shared/types'
+import type { LogoFrame, SlideContent, Theme } from '../../shared/types'
+import { logoBox, logoShows, type LogoBox } from '../../shared/logo'
 import { superscript } from '../../shared/bible'
 
 interface Props {
@@ -8,6 +9,10 @@ interface Props {
   backgroundUrl: string | null
   black?: boolean
   clear?: boolean
+  /** The church logo, if one was added. */
+  logo?: LogoFrame | null
+  /** Show the logo alone, full screen. */
+  logoScreen?: boolean
   /** Size the slide is laid out at (the projector's real size). */
   stage: { width: number; height: number }
   /** Width to draw it at; the layout is scaled down, so previews match the projector exactly. */
@@ -41,7 +46,7 @@ export function SlideView(props: Props) {
   return <FixedSlide {...props} />
 }
 
-function FixedSlide({ slide, theme, backgroundUrl, black, clear, stage, displayWidth }: Props) {
+function FixedSlide({ slide, theme, backgroundUrl, black, clear, logo, logoScreen, stage, displayWidth }: Props) {
   const scale = displayWidth ? displayWidth / stage.width : 1
   const unit = stage.height / 1080
   const outer: CSSProperties = {
@@ -66,16 +71,55 @@ function FixedSlide({ slide, theme, backgroundUrl, black, clear, stage, displayW
     color: theme.color,
     textShadow: theme.shadow ? `0 ${3 * unit}px ${12 * unit}px rgba(0,0,0,0.85), 0 0 ${2 * unit}px rgba(0,0,0,0.6)` : 'none'
   }
+  const showing = slide && !clear ? slide : null
+  const box = logo && logoShows(logo.settings, showing ? showing.kind : 'empty') ? logoBox(logo.settings, stage) : null
+  const scaled: CSSProperties = { width: stage.width, height: stage.height, transform: inner.transform, transformOrigin: 'top left', position: 'absolute', inset: 0 }
   return (
     <div style={outer} aria-hidden={displayWidth ? true : undefined}>
-      {black ? null : (
-        <div style={inner}>{slide && !clear ? <SlideBody slide={slide} theme={theme} unit={unit} stage={stage} /> : null}</div>
+      {black ? null : logoScreen && logo ? (
+        <div style={{ ...scaled, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#000' }}>
+          <img src={logo.url} alt="" draggable={false} style={{ maxHeight: '45%', maxWidth: '60%', minHeight: '25%', objectFit: 'contain' }} />
+        </div>
+      ) : (
+        <div style={inner}>
+          {showing ? <SlideBody slide={showing} theme={theme} unit={unit} stage={stage} reserveTop={box?.reserveTop ?? 0} reserveBottom={box?.reserveBottom ?? 0} logoCentred={box?.horizontal === 'center'} /> : null}
+          {logo && box ? <CornerLogo url={logo.url} box={box} /> : null}
+        </div>
       )}
     </div>
   )
 }
 
-function SlideBody({ slide, theme, unit, stage }: { slide: SlideContent; theme: Theme; unit: number; stage: { width: number; height: number } }) {
+function CornerLogo({ url, box }: { url: string; box: LogoBox }) {
+  const style: CSSProperties = {
+    position: 'absolute',
+    height: box.height,
+    maxWidth: box.maxWidth,
+    objectFit: 'contain',
+    opacity: box.opacity,
+    [box.vertical]: box.marginY,
+    ...(box.horizontal === 'center' ? { left: '50%', transform: 'translateX(-50%)' } : { [box.horizontal]: box.marginX })
+  }
+  return <img src={url} alt="" draggable={false} style={style} />
+}
+
+function SlideBody({
+  slide,
+  theme,
+  unit,
+  stage,
+  reserveTop,
+  reserveBottom,
+  logoCentred
+}: {
+  slide: SlideContent
+  theme: Theme
+  unit: number
+  stage: { width: number; height: number }
+  reserveTop: number
+  reserveBottom: number
+  logoCentred: boolean
+}) {
   const box = useRef<HTMLDivElement>(null)
   const text = useRef<HTMLDivElement>(null)
   const max = theme.maxFontSize * unit * (slide.kind === 'bible' ? 0.8 : 1)
@@ -83,7 +127,11 @@ function SlideBody({ slide, theme, unit, stage }: { slide: SlideContent; theme: 
   const padX = stage.width * 0.06
   const padTop = stage.height * 0.07
   const footerH = 70 * unit
-  const key = JSON.stringify(slide) + max + theme.fontFamily + stage.width + stage.height
+  // A song's small footer sits in the middle, so only a middle logo is in its way;
+  // a Bible footer runs edge to edge, so any bottom logo is.
+  const footerLift = slide.kind === 'bible' || logoCentred ? reserveBottom : 0
+  const textBottom = Math.max(padTop + footerH + footerLift, reserveBottom)
+  const key = JSON.stringify(slide) + max + theme.fontFamily + stage.width + stage.height + '/' + reserveTop + '/' + textBottom
 
   // Shrink the text until it fits the box: a binary search on font size.
   useLayoutEffect(() => {
@@ -117,8 +165,8 @@ function SlideBody({ slide, theme, unit, stage }: { slide: SlideContent; theme: 
           position: 'absolute',
           left: padX,
           right: padX,
-          top: padTop,
-          bottom: padTop + footerH,
+          top: Math.max(padTop, reserveTop),
+          bottom: textBottom,
           display: 'flex',
           alignItems: 'center',
           justifyContent: theme.align === 'left' ? 'flex-start' : 'center'
@@ -153,7 +201,7 @@ function SlideBody({ slide, theme, unit, stage }: { slide: SlideContent; theme: 
             position: 'absolute',
             left: padX,
             right: padX,
-            bottom: padTop * 0.6,
+            bottom: padTop * 0.6 + footerLift,
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'baseline',
@@ -166,7 +214,7 @@ function SlideBody({ slide, theme, unit, stage }: { slide: SlideContent; theme: 
           <span style={{ fontSize: 24 * unit, fontWeight: 500, opacity: 0.85, textAlign: 'right' }}>{slide.footer}</span>
         </div>
       ) : footer ? (
-        <div style={{ position: 'absolute', left: padX, right: padX, bottom: padTop * 0.45, textAlign: 'center', fontSize: 24 * unit, fontWeight: 500, opacity: 0.85 }}>
+        <div style={{ position: 'absolute', left: padX, right: padX, bottom: padTop * 0.45 + footerLift, textAlign: 'center', fontSize: 24 * unit, fontWeight: 500, opacity: 0.85 }}>
           {footer}
         </div>
       ) : null}

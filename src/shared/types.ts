@@ -1,5 +1,6 @@
 import type { VerseChunk, Verse } from './bible'
 import type { ParsedRef } from './reference'
+import type { UiMode } from './words'
 
 export interface Song {
   id: number
@@ -98,11 +99,47 @@ export const DEFAULT_THEME: Theme = {
   showVerseNumbers: true
 }
 
+/** The church logo and where it sits on slides. */
+export interface LogoSettings {
+  /** File name inside the library's media folder, or null when no logo was added. */
+  file: string | null
+  /** Show the small logo on slides. */
+  show: boolean
+  /** t/b = top/bottom, l/c/r = left/centre/right. */
+  position: 'tl' | 'tc' | 'tr' | 'bl' | 'bc' | 'br'
+  size: 's' | 'm' | 'l'
+  /** 20 to 100. */
+  opacity: number
+  onSongs: boolean
+  onBible: boolean
+  /** Also when the words are hidden or nothing is showing. */
+  onClear: boolean
+}
+
+export const DEFAULT_LOGO: LogoSettings = {
+  file: null,
+  show: true,
+  position: 'br',
+  size: 'm',
+  opacity: 80,
+  onSongs: true,
+  onBible: true,
+  onClear: true
+}
+
+/** What a slide needs to draw the logo. */
+export interface LogoFrame {
+  url: string
+  settings: LogoSettings
+}
+
 export interface LiveState {
   item: PresentItem | null
   index: number
   black: boolean
   clear: boolean
+  /** The big screen shows the church logo alone. */
+  logo: boolean
   /** The service item this came from, so the service list can highlight it. */
   serviceItemId: number | null
 }
@@ -118,6 +155,9 @@ export interface ProjectorFrame {
   clear: boolean
   theme: Theme
   backgroundUrl: string | null
+  logo: LogoFrame | null
+  /** Show the logo alone, full screen. */
+  logoScreen: boolean
 }
 
 export interface DisplayInfo {
@@ -232,6 +272,7 @@ export interface ZamarApi {
     step(delta: number): Promise<void>
     setBlack(on: boolean): Promise<void>
     setClear(on: boolean): Promise<void>
+    setLogo(on: boolean): Promise<void>
     onChange(cb: (s: LiveState) => void): () => void
   }
   displays: {
@@ -247,6 +288,14 @@ export interface ZamarApi {
     clearBackground(): Promise<Theme>
     onTheme(cb: (t: Theme) => void): () => void
     mediaUrl(file: string): string
+    logo(): Promise<LogoSettings>
+    setLogo(patch: Partial<LogoSettings>): Promise<LogoSettings>
+    pickLogo(): Promise<LogoSettings>
+    removeLogo(): Promise<LogoSettings>
+    onLogo(cb: (l: LogoSettings) => void): () => void
+    /** null until the person has answered the first-launch question. */
+    mode(): Promise<UiMode | null>
+    setMode(mode: UiMode): Promise<UiMode>
   }
   importer: {
     pick(kind: ImportKind): Promise<ImportPreview | null>

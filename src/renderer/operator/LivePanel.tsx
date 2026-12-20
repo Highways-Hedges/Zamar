@@ -1,5 +1,6 @@
 import type { LiveState, Theme } from '../../shared/types'
 import { SlideView } from '../common/SlideView'
+import { useUi } from './ui'
 
 interface Props {
   live: LiveState
@@ -8,25 +9,26 @@ interface Props {
 }
 
 export function LivePanel({ live, theme, stage }: Props) {
+  const { t, logoFrame } = useUi()
   const slide = live.item?.slides[live.index]
   const next = live.item?.slides[live.index + 1]
   const bg = theme.backgroundImage ? window.zamar.settings.mediaUrl(theme.backgroundImage) : null
   const nextText = next ? (next.content.kind === 'song' ? next.content.text.split('\n')[0] : next.content.reference) : null
   return (
     <section>
-      <h2 className="h2 live">On the projector now</h2>
+      <h2 className="h2 live">{t('livepanel.title')}</h2>
       <div className="liveframe">
-        <SlideView slide={slide?.content ?? null} theme={theme} backgroundUrl={bg} black={live.black} clear={live.clear} stage={stage} fit />
+        <SlideView slide={slide?.content ?? null} theme={theme} backgroundUrl={bg} black={live.black} clear={live.clear} logo={logoFrame} logoScreen={live.logo} stage={stage} fit />
       </div>
       <div className="hint" style={{ marginTop: 8 }}>
-        {next ? `Next: ${next.label}: ${nextText}` : live.item ? 'Last slide of this item' : 'Nothing is showing'}
+        {next ? t('livepanel.next', { label: next.label, text: nextText ?? '' }) : live.item ? t('livepanel.last') : t('livepanel.nothing')}
       </div>
       <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
         <button className="btn big" disabled={!live.item || live.index === 0} onClick={() => void window.zamar.live.step(-1)}>
-          ◀ Previous
+          {t('livepanel.prev')}
         </button>
         <button className="btn big primary" disabled={!next} onClick={() => void window.zamar.live.step(1)}>
-          Next ▶
+          {t('livepanel.nextBtn')}
         </button>
       </div>
     </section>

@@ -8,6 +8,8 @@ export interface ParsedSong {
   ccli: string
   lyrics: string
   arrangement: string
+  /** Lines per slide, when the source shows it (e.g. a PowerPoint song). */
+  linesPerSlide?: number
 }
 
 export function emptySong(): ParsedSong {
@@ -78,4 +80,79 @@ export function tidySpaces(s: string): string {
 
 export function baseName(file: string): string {
   return file.split(/[\\/]/).pop()!.replace(/\.[^.]+$/, '')
+}
+
+// ---------------------------------------------------------------- small XML tree
+
+/** An XML element. Namespace prefixes are dropped from element names (p:sp -> sp), but kept on attributes. */
+export interface XNode {
+  name: string
+  attrs: Record<string, string>
+  children: XNode[]
+  /** Text directly inside this element. */
+  text: string
+}
+
+export function parseXmlTree(xml: string): XNode {
+  const root: XNode = { name: '#root', attrs: {}, children: [], text: '' }
+  const stack: XNode[] = [root]
+  walkXml(
+    xml,
+    (t) => {
+      const top = stack[stack.length - 1]
+      if (t.closing) {
+        // Pop back to the matching element; tolerate small mistakes in the file.
+        for (let i = stack.length - 1; i > 0; i--) {
+          if (stack[i].name === t.name) {
+            stack.length = i
+            break
+          }
+        }
+        return
+      }
+      const node: XNode = { name: t.name, attrs: t.attrs, children: [], text: '' }
+      top.children.push(node)
+      if (!t.selfClosing) stack.push(node)
+    },
+    (text) => {
+      stack[stack.length - 1].text += text
+    }
+  )
+  return root.children.length === 1 ? root.children[0] : root
+}
+
+/** The first child with this name, or a path of names ("spPr/xfrm/off"). */
+export function child(n: XNode | undefined, path: string): XNode | undefined {
+  let cur = n
+  for (const name of path.split('/')) {
+    if (!cur) return undefined
+    cur = cur.children.find((c) => c.name === name)
+  }
+  return cur
+}
+
+export function children(n: XNode | undefined, name: string): XNode[] {
+  return n ? n.children.filter((c) => c.name === name) : []
+}
+
+/** Every element with this name anywhere below n, in document order. */
+export function descendants(n: XNode | undefined, name: string, out: XNode[] = []): XNode[] {
+  if (!n) return out
+  for (const c of n.children) {
+    if (c.name === name) out.push(c)
+    descendants(c, name, out)
+  }
+  return out
+}
+
+/** Resolve a relative path inside a zip ("../media/image1.png" from "ppt/slides/slide1.xml"). */
+export function resolveZipPath(from: string, target: string): string {
+  if (target.startsWith('/')) return target.slice(1)
+  const parts = from.split('/')
+  parts.pop()
+  for (const seg of target.split('/')) {
+    if (seg === '..') parts.pop()
+    else if (seg && seg !== '.') parts.push(seg)
+  }
+  return parts.join('/')
 }

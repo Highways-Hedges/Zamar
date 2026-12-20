@@ -45,6 +45,7 @@ import { closeConverter, pictureTools, setConvertPageLoader, slidePictures, toPp
 import { deletePresentation, renamePresentation, searchPresentations } from './presentations'
 import * as services from './services'
 import { word, type UiMode, type WordKey } from '../shared/words'
+import { setupV1, type V1 } from './v1'
 import { createSafety, type Safety } from './safety'
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'zamar-media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
@@ -65,6 +66,7 @@ let safety: Safety
 let openEarly: string | null = null
 let recovered = false
 let runningMarker = ''
+let v1: V1 | null = null
 
 function loadPage(win: BrowserWindow | WebContentsView, page: 'operator' | 'projector' | 'browser' | 'convert' | 'stage' | 'stream', query: Record<string, string> = {}): void {
   const dev = process.env.ELECTRON_RENDERER_URL
@@ -143,8 +145,8 @@ function uiMode(): UiMode | null {
 }
 
 /** A word for a system dialog, in the person's chosen wording. */
-function t(key: WordKey): string {
-  return word(uiMode() ?? 'simple', key)
+function t(key: WordKey, vars?: Record<string, string | number>): string {
+  return word(uiMode() ?? 'simple', key, vars)
 }
 
 /** Copy a picture into the library's media folder, named by its contents. Returns the file name. */
@@ -363,6 +365,7 @@ function registerIpc(): void {
   h('settings:setMode', (_e, m: UiMode) => {
     const mode: UiMode = m === 'pro' ? 'pro' : 'simple'
     setSetting(lib, 'ui.mode', mode)
+    v1?.wordsChanged()
     return mode
   })
   // pictures, videos and sound
@@ -560,6 +563,7 @@ async function saveWebPicture(pick: PicturePick, ses: Session): Promise<string> 
 function logoChanged(): LogoSettings {
   const l = logo()
   projector.send()
+  v1?.changed()
   extras.send()
   broadcast('settings:logo', l)
   return l
@@ -690,6 +694,7 @@ async function start(): Promise<void> {
   })
 
   registerIpc()
+  v1 = setupV1({ lib, bibles, live, theme, logo, t, broadcast, window: () => (operator && !operator.isDestroyed() ? operator : null) })
   buildMenu()
   createOperator()
   if (operator) safety.guardClose(operator)
@@ -721,6 +726,7 @@ app.on('before-quit', (e) => {
   // The Sunday lock asked "close Zamar now?" and the answer was no.
   if (e.defaultPrevented) return
   try {
+    v1?.stop()
     projector?.destroy()
     safety?.stop()
     void extras?.destroy()

@@ -3,6 +3,7 @@
 // Screens ask for a word by its key, so no screen can forget one version.
 // tests/words.test.ts checks both versions exist and the simple one avoids jargon.
 
+import { V1_WORDS } from './words-v1'
 import { SAFETY_WORDS } from './words06'
 import { WORDS_05 } from './words05'
 
@@ -517,14 +518,22 @@ export const WORDS = {
   'web.notPicture': same('That is not a picture Zamar can use.'),
   'web.tooBig': { pro: 'That file is too large (over 60 MB).', simple: 'That file is too big.' },
   'web.pictureName': same('Picture from the web'),
+  ...V1_WORDS,
   ...SAFETY_WORDS
 } satisfies Record<string, Word>
 
 export type WordKey = keyof typeof WORDS
 
+/** Words of the chosen language, where a translation exists (see languages.ts). English when null. */
+let translated: Record<string, Partial<Word>> | null = null
+
+export function setTranslation(words: Record<string, Partial<Word>> | null): void {
+  translated = words
+}
+
 /** The text for a key in the given mode, with {name} holes filled in. */
 export function word(mode: UiMode, key: WordKey, vars?: Record<string, string | number>): string {
-  const text = WORDS[key][mode]
+  const text = translated?.[key]?.[mode] ?? WORDS[key][mode]
   return vars ? text.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m)) : text
 }
 

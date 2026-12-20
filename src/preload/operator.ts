@@ -120,6 +120,27 @@ const api: ZamarApi = {
     batches: () => call('import:batches'),
     undo: (id) => call('import:undo', id)
   },
+  remote: {
+    status: () => call('remote:status'),
+    setOn: (on) => call('remote:setOn', on),
+    newCode: () => call('remote:newCode'),
+    setService: (id) => ipcRenderer.send('remote:service', id),
+    onStatus: (cb) => listen('remote:status', cb)
+  },
+  look: {
+    get: () => call('look:get'),
+    set: (l) => call('look:set', l)
+  },
+  language: {
+    current: ipcRenderer.sendSync('language:current') ?? null,
+    list: () => call('language:list'),
+    choose: (code) => call('language:choose', code),
+    add: () => call('language:add'),
+    saveBlank: () => call('language:saveBlank'),
+    online: () => call('language:online'),
+    download: (code) => call('language:download', code),
+    remove: (code) => call('language:remove', code)
+  },
   safety: {
     lock: {
       get: () => call('safety:lock:get'),

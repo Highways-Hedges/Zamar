@@ -1,7 +1,7 @@
 {
   "name": "zamar",
   "productName": "Zamar",
-  "version": "0.6.0",
+  "version": "1.0.0",
   "description": "Free, offline worship projection for songs and Bible verses",
   "license": "GPL-3.0-or-later",
   "author": "Zamar contributors",
@@ -29,6 +29,7 @@
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "pdfjs-dist": "^6.5.438",
+    "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsx": "^4.23.16",

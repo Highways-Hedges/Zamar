@@ -1,6 +1,8 @@
 import type { VerseChunk, Verse } from './bible'
 import type { ParsedRef } from './reference'
 import type { UiMode } from './words'
+import type { RemoteApi } from './remote'
+import type { LanguageApi, LookApi } from './languages'
 import type { OverlayState, SafetyApi } from './safety'
 import type { TransitionSettings } from './transitions/types'
 
@@ -649,6 +651,11 @@ export interface ZamarApi {
     batches(): Promise<ImportBatch[]>
     undo(batchId: number): Promise<void>
   }
+  /** The phone remote. */
+  remote: RemoteApi
+  /** The colours of the Zamar window itself. */
+  look: LookApi
+  language: LanguageApi
   /** Sunday safety: lock, check before the service, countdown, service file, lost files. */
   safety: SafetyApi
   app: {

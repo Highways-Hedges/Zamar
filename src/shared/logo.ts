@@ -1,7 +1,7 @@
 // Where the church logo sits on a slide, worked out once so the previews,
 // the settings screen and the projector all agree.
 
-import type { ItemRef, LogoSettings, StageSize } from './types'
+import type { LogoSettings, SlideContent, StageSize } from './types'
 
 export const LOGO_SIZE_PERCENT: Record<LogoSettings['size'], number> = { s: 7, m: 10, l: 14 }
 
@@ -40,9 +40,12 @@ export function logoBox(logo: LogoSettings, stage: StageSize): LogoBox {
 }
 
 /** Should the small corner logo show for this kind of content? */
-export function logoShows(logo: LogoSettings, kind: ItemRef['kind'] | 'empty'): boolean {
+export function logoShows(logo: LogoSettings, kind: SlideContent['kind'] | 'empty'): boolean {
   if (!logo.file || !logo.show) return false
   if (kind === 'song') return logo.onSongs
   if (kind === 'bible') return logo.onBible
+  if (kind === 'image') return logo.onPictures
+  if (kind === 'video') return logo.onVideos
+  // Sound plays over an otherwise empty screen.
   return logo.onClear
 }

@@ -296,7 +296,157 @@ export const WORDS = {
     simple: 'The “Show logo” button (key L) fills the big screen with your logo alone, for before and after church.'
   },
   'logo.needFirst': { pro: 'Add a logo first, in Settings.', simple: 'Add your church logo first.' },
-  'logo.pickTitle': same('Choose your church logo')
+  'logo.pickTitle': same('Choose your church logo'),
+  'logo.onPictures': same('Pictures'),
+  'logo.onVideos': same('Videos'),
+  // ---- pictures, videos and sound
+  'tab.media': { pro: 'Media', simple: 'Pictures' },
+  'media.search': { pro: 'Search media', simple: 'Find a picture you have' },
+  'media.searchExample': same('e.g. sunrise'),
+  'media.find': { pro: 'Find a picture…', simple: 'Find a picture' },
+  'media.findHint': { pro: 'Free libraries, Google Images or AI', simple: 'Search the internet, or make one with AI' },
+  'media.add': { pro: '+ Add files from this computer…', simple: '+ Add from this computer' },
+  'media.empty': {
+    pro: 'No media yet. Find a picture, or add pictures, videos and audio files from this computer.',
+    simple: 'No pictures yet. Find one, or add one from this computer.'
+  },
+  'media.none': same('Nothing matches.'),
+  'media.kind.image': same('Picture'),
+  'media.kind.video': same('Video'),
+  'media.kind.audio': { pro: 'Audio', simple: 'Sound' },
+  'media.pickTitle': { pro: 'Add pictures, videos or audio', simple: 'Add pictures, videos or sound' },
+  'media.pickFilter': { pro: 'Media files', simple: 'Pictures, videos and sound' },
+  'media.videos': same('Videos'),
+  'media.sounds': { pro: 'Audio', simple: 'Sounds' },
+  'media.free': { pro: '✓ Free to use · {licence}', simple: '✓ Free to use' },
+  'media.webWarn': {
+    pro: 'From a website: check you have permission to project it.',
+    simple: 'From a website. Someone may own it, so check you are allowed to use it.'
+  },
+  'media.darken': { pro: 'Darken: {n}%', simple: 'Darker: {n}%' },
+  'media.loop': { pro: 'Loop', simple: 'Play again and again' },
+  'media.playSound': { pro: 'Play audio', simple: 'Play its sound' },
+  'media.showCredit': { pro: 'Show credit on the slide', simple: 'Show who made it, in small letters' },
+  'media.crop': { pro: 'Crop to screen…', simple: 'Fit to screen shape…' },
+  'media.useBackground': { pro: 'Use as background', simple: 'Use behind songs and verses' },
+  'media.backgroundSet': { pro: 'Background for songs and verses set', simple: 'Now behind every song and verse' },
+  'media.remove': { pro: 'Remove from media', simple: 'Take out of pictures' },
+  'media.removeYes': { pro: 'Yes, remove it', simple: 'Yes, take it out' },
+  'media.soundNote': {
+    pro: 'Audio plays from the projector window while the background stays on screen.',
+    simple: 'The sound plays while the big screen keeps its background.'
+  },
+  'service.media': { pro: 'Media', simple: 'Picture' },
+  'livepanel.pause': same('❚❚ Pause'),
+  'livepanel.play': same('▶ Play'),
+  'livepanel.restart': { pro: '⟲ Restart', simple: '⟲ Start again' },
+  // ---- picture finder
+  'finder.title': same('Find a picture'),
+  'finder.tabFree': same('Free pictures'),
+  'finder.tabWeb': { pro: 'Web (Google Images)', simple: 'Search Google' },
+  'finder.tabAi': same('Make with AI'),
+  'finder.search': { pro: 'Search free-to-use libraries', simple: 'What picture do you want?' },
+  'finder.searchExample': same('e.g. sunrise over the sea'),
+  'finder.suggest': { pro: 'From the current slide:', simple: 'Ideas from the words on screen:' },
+  'finder.source': { pro: 'Source', simple: 'Search in' },
+  'finder.go': same('Search'),
+  'finder.searching': same('Searching…'),
+  'finder.noResults': same('Nothing found. Try other words.'),
+  'finder.more': same('Show more'),
+  'finder.use': same('Use this picture'),
+  'finder.saving': same('Saving…'),
+  'finder.offline': {
+    pro: 'No internet connection. Finding pictures needs the internet; everything else in Zamar works offline.',
+    simple: 'No internet. Finding pictures needs the internet. The rest of Zamar works without it.'
+  },
+  'finder.badKey': { pro: 'The service refused the key. Check that it was pasted in full.', simple: 'That key did not work. Check that it was pasted in full.' },
+  'finder.tooMany': {
+    pro: 'The service limit was reached. Try again later or use another service.',
+    simple: 'Too many pictures for now. Try again later, or pick another service.'
+  },
+  'finder.failed': { pro: 'The service did not answer. Try again or use another one.', simple: 'That did not work. Try again, or pick another service.' },
+  'finder.needKey': { pro: '{service} needs a free key (one-time setup).', simple: '{service} needs a free key. You only do this once.' },
+  'finder.keyStep1': { pro: '1. Create a free key at {service}.', simple: '1. Press “Get a free key” and sign up at {service}.' },
+  'finder.getKey': same('Get a free key'),
+  'finder.keyStep2': { pro: '2. Paste it here and save.', simple: '2. Copy the key, paste it here, then press Save.' },
+  'finder.keyPaste': same('Paste the key here'),
+  'finder.saveKey': same('Save'),
+  'finder.keySaved': same('Saved'),
+  'finder.cfAccount': same('Account ID'),
+  'finder.cfToken': { pro: 'API token', simple: 'Key' },
+  'finder.by': same('by {name}'),
+  'finder.noKeyNeeded': same('no key needed'),
+  'finder.webIntro': {
+    pro: 'Opens a browser window on Google Images. Click a picture so it shows large, then press “Use this picture”, or right-click any picture.',
+    simple: 'This opens Google Images in its own window. Click a picture so it shows big, then press “Use this picture”.'
+  },
+  'finder.webSearch': { pro: 'Search Google Images for', simple: 'What to look for' },
+  'finder.webOpen': same('Open Google Images'),
+  'finder.webWarn': {
+    pro: 'Most pictures on the web belong to someone. Use only ones you have permission for; the free pictures tab is safer.',
+    simple: 'Most web pictures belong to someone. Only use ones you are allowed to. The free pictures tab is safer.'
+  },
+  'finder.webOpened': {
+    pro: 'The browser window is open. Pictures you choose there appear in Media.',
+    simple: 'Google is open in another window. Pictures you choose there appear under Pictures.'
+  },
+  'finder.aiDescribe': { pro: 'Describe the picture', simple: 'Describe the picture you want' },
+  'finder.aiExample': same('e.g. sunrise over a calm lake, soft colours'),
+  'finder.aiStyle': { pro: 'Style', simple: 'Kind of picture' },
+  'finder.style.photo': same('Photo'),
+  'finder.style.painting': same('Painting'),
+  'finder.style.watercolour': same('Watercolour'),
+  'finder.style.simple': same('Simple drawing'),
+  'finder.style.none': { pro: 'No style', simple: 'Just my words' },
+  'finder.aiService': { pro: 'Service', simple: 'Made by' },
+  'finder.aiMake': same('Make 4 pictures'),
+  'finder.aiMaking': same('Making pictures… this takes 10 to 30 seconds'),
+  'finder.aiNote': {
+    pro: 'Zamar asks for pictures without any words in them, so slide text stays clear.',
+    simple: 'The pictures come without words, so your song words stay easy to read.'
+  },
+  'finder.keysTitle': { pro: 'Picture service keys', simple: 'Keys for finding pictures' },
+  'finder.keysHint': {
+    pro: 'Openverse and Wikimedia Commons need no key. Pexels, Pixabay and the AI services each need a free key.',
+    simple: 'Some picture services need a free key. Paste each one once.'
+  },
+  // ---- crop
+  'crop.title': { pro: 'Crop to screen shape', simple: 'Fit to screen shape' },
+  'crop.hint': { pro: 'Drag to move the frame. Use the slider to zoom in.', simple: 'Drag the box to choose the part to show. Use the slider to zoom in.' },
+  'crop.zoom': same('Zoom'),
+  'crop.save': { pro: 'Save crop', simple: 'Save' },
+  'crop.cannot': { pro: 'This picture type cannot be cropped. Try a JPG or PNG.', simple: 'This kind of picture cannot be cut. Try a JPG or PNG file.' },
+  // ---- background
+  'settings.darken': { pro: 'Darken background: {n}%', simple: 'Make the background darker: {n}%' },
+  'settings.videoBackground': { pro: 'Video background', simple: 'Moving background' },
+  'settings.removeVideo': same('Remove video'),
+  'settings.backgroundTip': {
+    pro: 'Tip: any picture or video in Media can be used as the background.',
+    simple: 'Tip: pick any picture or video under Pictures and press “Use behind songs and verses”.'
+  },
+  // ---- built-in web browser
+  'web.windowTitle': { pro: 'Zamar: find a picture on the web', simple: 'Zamar: find a picture' },
+  'web.back': same('Back'),
+  'web.forward': same('Forward'),
+  'web.reload': { pro: 'Reload', simple: 'Load again' },
+  'web.address': { pro: 'Web address or search', simple: 'Type what to look for' },
+  'web.useButton': same('Use this picture'),
+  'web.useHint': { pro: 'Saves the largest picture on show into Zamar', simple: 'Saves the big picture you clicked' },
+  'web.useThis': same('Use this picture in Zamar'),
+  'web.how': {
+    pro: 'Click a picture so it shows large, then press “Use this picture”. Or right-click any picture.',
+    simple: 'Click a picture so it shows big, then press “Use this picture”.'
+  },
+  'web.owned': {
+    pro: 'Most web pictures belong to someone: use only ones you have permission for.',
+    simple: 'Most web pictures belong to someone. Only use ones you are allowed to.'
+  },
+  'web.noPicture': { pro: 'No picture found on screen. Click one first.', simple: 'Click a picture first, so it shows big.' },
+  'web.saving': same('Saving…'),
+  'web.saved': { pro: 'Saved “{name}” to Media', simple: 'Saved “{name}” to your pictures' },
+  'web.notPicture': same('That is not a picture Zamar can use.'),
+  'web.tooBig': { pro: 'That file is too large (over 60 MB).', simple: 'That file is too big.' },
+  'web.pictureName': same('Picture from the web')
 } satisfies Record<string, Word>
 
 export type WordKey = keyof typeof WORDS

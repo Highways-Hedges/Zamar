@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import type { DisplayStatus, Theme } from '../../shared/types'
-import { DEFAULT_THEME } from '../../shared/types'
+import type { DisplayStatus, PictureKeys, Theme } from '../../shared/types'
+import { DEFAULT_THEME, EMPTY_KEYS } from '../../shared/types'
+import { KEY_PAGES } from './PictureFinder'
 import { SlideView } from '../common/SlideView'
 import { LogoSettingsSection } from './LogoSettings'
 import { useUi } from './ui'
@@ -178,12 +179,37 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
               <button className="btn" onClick={async () => onTheme(await window.zamar.settings.pickBackground())}>
                 {t('settings.pickPicture')}
               </button>
-              {theme.backgroundImage ? (
+              {theme.backgroundImage && !theme.backgroundVideo ? (
                 <button className="btn" onClick={async () => onTheme(await window.zamar.settings.clearBackground())}>
                   {t('settings.removePicture')}
                 </button>
               ) : null}
             </div>
+            {theme.backgroundVideo ? (
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                <span className="hint" style={{ width: 90 }}>
+                  {t('settings.videoBackground')}
+                </span>
+                <button className="btn" onClick={async () => onTheme(await window.zamar.settings.clearBackground())}>
+                  {t('settings.removeVideo')}
+                </button>
+              </div>
+            ) : null}
+            {theme.backgroundImage || theme.backgroundVideo ? (
+              <label className="field" style={{ maxWidth: 360 }}>
+                {t('settings.darken', { n: theme.backgroundDim ?? 0 })}
+                <input
+                  type="range"
+                  min={0}
+                  max={80}
+                  step={5}
+                  value={theme.backgroundDim ?? 0}
+                  onChange={(e) => void set({ backgroundDim: Number(e.target.value) })}
+                  style={{ accentColor: '#F2A33A' }}
+                />
+              </label>
+            ) : null}
+            <div className="hint">{t('settings.backgroundTip')}</div>
             {pro ? (
               <>
                 <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -228,6 +254,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
             ) : (
               <div className="hint">{t('settings.moreInPro')}</div>
             )}
+            <PictureKeysSection />
             <div className="hint">Zamar {version}</div>
           </section>
           <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -277,5 +304,66 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
         </div>
       </div>
     </div>
+  )
+}
+
+/** Free keys for picture services, pasted once. */
+function PictureKeysSection() {
+  const { t } = useUi()
+  const [keys, setKeys] = useState<PictureKeys>(EMPTY_KEYS)
+  const [saved, setSaved] = useState('')
+  useEffect(() => {
+    void window.zamar.finder.keys().then(setKeys)
+  }, [])
+  const rows: { key: keyof PictureKeys; name: string; page: string; label: string }[] = [
+    { key: 'pexels', name: 'Pexels', page: KEY_PAGES.pexels, label: t('finder.keyPaste') },
+    { key: 'pixabay', name: 'Pixabay', page: KEY_PAGES.pixabay, label: t('finder.keyPaste') },
+    { key: 'pollinations', name: 'Pollinations (AI)', page: KEY_PAGES.pollinations, label: t('finder.keyPaste') },
+    { key: 'cloudflareAccount', name: 'Cloudflare (AI)', page: KEY_PAGES.cloudflare, label: t('finder.cfAccount') },
+    { key: 'cloudflareToken', name: '', page: '', label: t('finder.cfToken') }
+  ]
+  async function save(key: keyof PictureKeys, value: string) {
+    setKeys(await window.zamar.finder.setKeys({ [key]: value }))
+    setSaved(key)
+  }
+  return (
+    <>
+      <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('finder.keysTitle')}</h2>
+      <div className="hint">{t('finder.keysHint')}</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, auto) 1fr auto', gap: 8, alignItems: 'center' }}>
+        {rows.map((r) => (
+          <KeyRow key={r.key} row={r} value={keys[r.key]} saved={saved === r.key} onSave={(v) => void save(r.key, v)} />
+        ))}
+      </div>
+    </>
+  )
+}
+
+function KeyRow({ row, value, saved, onSave }: { row: { name: string; page: string; label: string }; value: string; saved: boolean; onSave(v: string): void }) {
+  const { t } = useUi()
+  const [text, setText] = useState(value)
+  useEffect(() => setText(value), [value])
+  return (
+    <>
+      <span style={{ fontSize: 13 }}>{row.name}</span>
+      <input
+        className="input"
+        type={row.label === t('finder.cfAccount') ? 'text' : 'password'}
+        aria-label={`${row.name} ${row.label}`}
+        placeholder={row.label}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={() => text !== value && onSave(text)}
+      />
+      {saved ? (
+        <span className="saved">{t('finder.keySaved')}</span>
+      ) : row.page ? (
+        <button className="linkbtn" onClick={() => void window.zamar.finder.openLink(row.page)}>
+          {t('finder.getKey')} ↗
+        </button>
+      ) : (
+        <span />
+      )}
+    </>
   )
 }

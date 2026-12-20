@@ -1,7 +1,15 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import type { LogoFrame, SlideContent, Theme } from '../../shared/types'
 import { logoBox, logoShows, type LogoBox } from '../../shared/logo'
 import { superscript } from '../../shared/bible'
+import { mediaUrl } from '../../shared/media'
+
+/**
+ * How videos and sound behave in this copy of the slide:
+ * play = the projector (sound on), mirror = the operator's live copy (moving, silent),
+ * still = thumbnails (a single frame, so a page of slides stays light).
+ */
+export type MediaMode = 'play' | 'mirror' | 'still'
 
 interface Props {
   slide: SlideContent | null
@@ -19,6 +27,11 @@ interface Props {
   displayWidth?: number
   /** Fill the width of the parent element instead of a fixed width. */
   fit?: boolean
+  media?: MediaMode
+  /** A video or sound on screen is paused. */
+  paused?: boolean
+  /** Changes each time a video or sound should start again from the beginning. */
+  restart?: number
 }
 
 /**
@@ -46,7 +59,7 @@ export function SlideView(props: Props) {
   return <FixedSlide {...props} />
 }
 
-function FixedSlide({ slide, theme, backgroundUrl, black, clear, logo, logoScreen, stage, displayWidth }: Props) {
+function FixedSlide({ slide, theme, backgroundUrl, black, clear, logo, logoScreen, stage, displayWidth, media = 'still', paused = false, restart = 0 }: Props) {
   const scale = displayWidth ? displayWidth / stage.width : 1
   const unit = stage.height / 1080
   const outer: CSSProperties = {
@@ -64,7 +77,7 @@ function FixedSlide({ slide, theme, backgroundUrl, black, clear, logo, logoScree
     position: 'absolute',
     inset: 0,
     background: theme.background,
-    backgroundImage: backgroundUrl ? `url("${backgroundUrl}")` : undefined,
+    backgroundImage: backgroundUrl && !theme.backgroundVideo ? `url("${backgroundUrl}")` : undefined,
     backgroundSize: 'cover',
     backgroundPosition: 'center',
     fontFamily: theme.fontFamily,
@@ -74,15 +87,61 @@ function FixedSlide({ slide, theme, backgroundUrl, black, clear, logo, logoScree
   const showing = slide && !clear ? slide : null
   const box = logo && logoShows(logo.settings, showing ? showing.kind : 'empty') ? logoBox(logo.settings, stage) : null
   const scaled: CSSProperties = { width: stage.width, height: stage.height, transform: inner.transform, transformOrigin: 'top left', position: 'absolute', inset: 0 }
+  const fill: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
+  const fullScreen = showing && (showing.kind === 'image' || showing.kind === 'video') ? showing : null
+  const bgDim = Math.max(0, Math.min(80, theme.backgroundDim ?? 0))
+  const hasBackgroundPicture = !!theme.backgroundVideo || !!backgroundUrl
   return (
     <div style={outer} aria-hidden={displayWidth ? true : undefined}>
+      {/* Sound keeps playing under a blank or logo screen; it stops when something else is shown. */}
+      {slide?.kind === 'audio' && media === 'play' ? <MediaPlayer kind="audio" src={mediaUrl(slide.file)} loop={false} muted={false} mode="play" paused={paused} restart={restart} /> : null}
       {black ? null : logoScreen && logo ? (
         <div style={{ ...scaled, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#000' }}>
           <img src={logo.url} alt="" draggable={false} style={{ maxHeight: '45%', maxWidth: '60%', minHeight: '25%', objectFit: 'contain' }} />
         </div>
       ) : (
         <div style={inner}>
-          {showing ? <SlideBody slide={showing} theme={theme} unit={unit} stage={stage} reserveTop={box?.reserveTop ?? 0} reserveBottom={box?.reserveBottom ?? 0} logoCentred={box?.horizontal === 'center'} /> : null}
+          {theme.backgroundVideo && !fullScreen ? (
+            <MediaPlayer kind="video" src={mediaUrl(theme.backgroundVideo)} loop muted mode={media} paused={false} restart={0} style={{ ...fill, objectFit: 'cover' }} />
+          ) : null}
+          {bgDim && hasBackgroundPicture && !fullScreen ? <div style={{ ...fill, background: `rgba(0,0,0,${bgDim / 100})` }} /> : null}
+          {fullScreen ? (
+            <div style={{ ...fill, background: '#000' }}>
+              {fullScreen.kind === 'image' ? (
+                <img src={mediaUrl(fullScreen.file)} alt="" draggable={false} style={{ ...fill, objectFit: 'contain' }} />
+              ) : (
+                <MediaPlayer
+                  kind="video"
+                  src={mediaUrl(fullScreen.file)}
+                  loop={fullScreen.loop}
+                  muted={media !== 'play' || !fullScreen.sound}
+                  mode={media}
+                  paused={paused}
+                  restart={restart}
+                  style={{ ...fill, objectFit: 'contain' }}
+                />
+              )}
+              {fullScreen.dim ? <div style={{ ...fill, background: `rgba(0,0,0,${Math.min(80, fullScreen.dim) / 100})` }} /> : null}
+              {fullScreen.credit ? (
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: stage.width * 0.02,
+                    bottom: stage.height * 0.015,
+                    maxWidth: '60%',
+                    fontSize: 20 * unit,
+                    color: '#fff',
+                    opacity: 0.8,
+                    textShadow: `0 ${unit}px ${4 * unit}px rgba(0,0,0,0.9)`
+                  }}
+                >
+                  {fullScreen.credit}
+                </div>
+              ) : null}
+            </div>
+          ) : showing && showing.kind === 'audio' ? (
+            media === 'play' ? null : <SoundBadge title={showing.title} unit={unit} />
+          ) : showing && (showing.kind === 'song' || showing.kind === 'bible') ? <SlideBody slide={showing} theme={theme} unit={unit} stage={stage} reserveTop={box?.reserveTop ?? 0} reserveBottom={box?.reserveBottom ?? 0} logoCentred={box?.horizontal === 'center'} /> : null}
           {logo && box ? <CornerLogo url={logo.url} box={box} /> : null}
         </div>
       )}
@@ -103,6 +162,71 @@ function CornerLogo({ url, box }: { url: string; box: LogoBox }) {
   return <img src={url} alt="" draggable={false} style={style} />
 }
 
+type WordsSlide = Extract<SlideContent, { kind: 'song' | 'bible' }>
+
+function MediaPlayer({
+  kind,
+  src,
+  loop,
+  muted,
+  mode,
+  paused,
+  restart,
+  style
+}: {
+  kind: 'video' | 'audio'
+  src: string
+  loop: boolean
+  muted: boolean
+  mode: MediaMode
+  paused: boolean
+  restart: number
+  style?: CSSProperties
+}) {
+  const ref = useRef<HTMLVideoElement & HTMLAudioElement>(null)
+  // Start again from the beginning when asked (or when a new file is shown).
+  useEffect(() => {
+    const el = ref.current
+    if (!el || mode === 'still') return
+    el.currentTime = 0
+    if (!paused) void el.play().catch(() => undefined)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restart, src, mode])
+  useEffect(() => {
+    const el = ref.current
+    if (!el || mode === 'still') return
+    if (paused) el.pause()
+    else void el.play().catch(() => undefined)
+  }, [paused, mode])
+  useEffect(() => {
+    if (ref.current) ref.current.muted = muted
+  }, [muted])
+  if (kind === 'audio') return <audio ref={ref} src={src} loop={loop} autoPlay={!paused} />
+  return (
+    <video
+      ref={ref}
+      // A thumbnail shows one frame from just after the start.
+      src={mode === 'still' ? `${src}#t=0.5` : src}
+      loop={loop}
+      muted={muted}
+      autoPlay={mode !== 'still' && !paused}
+      playsInline
+      preload={mode === 'still' ? 'metadata' : 'auto'}
+      disablePictureInPicture
+      style={style}
+    />
+  )
+}
+
+/** What the operator sees for a sound: the big screen itself shows only the background. */
+function SoundBadge({ title, unit }: { title: string; unit: number }) {
+  return (
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ fontSize: 64 * unit, fontWeight: 600, opacity: 0.85, maxWidth: '80%', textAlign: 'center', overflowWrap: 'break-word' }}>♪ {title}</div>
+    </div>
+  )
+}
+
 function SlideBody({
   slide,
   theme,
@@ -112,7 +236,7 @@ function SlideBody({
   reserveBottom,
   logoCentred
 }: {
-  slide: SlideContent
+  slide: WordsSlide
   theme: Theme
   unit: number
   stage: { width: number; height: number }

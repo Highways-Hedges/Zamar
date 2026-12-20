@@ -3,7 +3,7 @@ import { DatabaseSync } from 'node:sqlite'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { migrate } from '../src/main/migrations'
+import { migrate, SCHEMA_VERSION } from '../src/main/migrations'
 import { duplicateKey, getSong, restoreVersion, saveSong, searchSongs, songHistory } from '../src/main/songs'
 import { writeBibleFile } from '../src/main/bible-file'
 import { BibleStore } from '../src/main/bibles'
@@ -48,7 +48,7 @@ describe('songs', () => {
   })
   it('migrations are idempotent', () => {
     const d = db()
-    expect(migrate(d)).toBe(1)
+    expect(migrate(d)).toBe(SCHEMA_VERSION)
   })
 })
 

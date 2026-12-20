@@ -4,6 +4,8 @@ import { DEFAULT_THEME, EMPTY_KEYS } from '../../shared/types'
 import { KEY_PAGES } from './PictureFinder'
 import { SlideView } from '../common/SlideView'
 import { LogoSettingsSection } from './LogoSettings'
+import { TransitionSettingsSection } from './TransitionSettings'
+import { OutputsSettingsSection, ReadabilitySection } from './OutputsSettings'
 import { useUi } from './ui'
 
 interface Props {
@@ -210,6 +212,8 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
               </label>
             ) : null}
             <div className="hint">{t('settings.backgroundTip')}</div>
+            <ReadabilitySection theme={theme} set={(patch) => void set(patch)} />
+            <TransitionSettingsSection theme={theme} stage={stage} backgroundUrl={bg} />
             {pro ? (
               <>
                 <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -254,6 +258,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
             ) : (
               <div className="hint">{t('settings.moreInPro')}</div>
             )}
+            {pro ? <OutputsSettingsSection display={display} /> : null}
             <PictureKeysSection />
             <div className="hint">Zamar {version}</div>
           </section>

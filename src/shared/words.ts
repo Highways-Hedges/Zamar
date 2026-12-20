@@ -4,6 +4,7 @@
 // tests/words.test.ts checks both versions exist and the simple one avoids jargon.
 
 import { SAFETY_WORDS } from './words06'
+import { WORDS_05 } from './words05'
 
 export type UiMode = 'simple' | 'pro'
 
@@ -15,6 +16,8 @@ export interface Word {
 const same = (text: string): Word => ({ pro: text, simple: text })
 
 export const WORDS = {
+  // ---- release 0.5: transitions, singers' screen, livestream (src/shared/words05.ts)
+  ...WORDS_05,
   // ---- header
   'mode.label': { pro: 'Interface level', simple: 'How much to show' },
   'mode.simple': same('Simple'),

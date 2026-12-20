@@ -37,6 +37,7 @@ import { deleteSong, getSong, restoreVersion, saveSong, searchSongs, songHistory
 import { buildItem } from './items'
 import { LiveController } from './live'
 import { ProjectorManager } from './projector'
+import { Extras } from './extras'
 import { Importer, PRESENTATION_EXTENSIONS, readFiles } from './import'
 import { SONG_EXTENSIONS } from './importers/songs'
 import { APP_EXTENSIONS } from './importers/apps'
@@ -54,6 +55,8 @@ let lib: Library
 let bibles: BibleStore
 let live: LiveController
 let projector: ProjectorManager
+/** Transitions, the singers' screen, the livestream caption and the contrast guard. */
+let extras: Extras
 let importer: Importer
 let operator: BrowserWindow | null = null
 let webFinder: WebFinder
@@ -63,7 +66,7 @@ let openEarly: string | null = null
 let recovered = false
 let runningMarker = ''
 
-function loadPage(win: BrowserWindow | WebContentsView, page: 'operator' | 'projector' | 'browser' | 'convert', query: Record<string, string> = {}): void {
+function loadPage(win: BrowserWindow | WebContentsView, page: 'operator' | 'projector' | 'browser' | 'convert' | 'stage' | 'stream', query: Record<string, string> = {}): void {
   const dev = process.env.ELECTRON_RENDERER_URL
   const wc = win.webContents
   const qs = new URLSearchParams(query).toString()
@@ -154,6 +157,10 @@ function storeMedia(src: string): string {
 }
 
 function frame(): ProjectorFrame {
+  return { ...baseFrame(), ...extras.frameExtras() }
+}
+
+function baseFrame(): ProjectorFrame {
   const s = live.state
   const th = theme()
   const lg = logo()
@@ -303,6 +310,8 @@ function registerIpc(): void {
   h('settings:setTheme', (_e, t: Theme) => {
     const next = { ...theme(), ...t }
     next.backgroundDim = Math.max(0, Math.min(80, Math.round(Number(next.backgroundDim) || 0)))
+    next.safeBottom = Math.max(0, Math.min(25, Math.round(Number(next.safeBottom) || 0)))
+    next.contrastGuard = next.contrastGuard !== false
     setSetting(lib, 'theme', next)
     themeChanged()
     return theme()
@@ -522,7 +531,8 @@ function registerIpc(): void {
   h('app:openLibrary', () => void shell.openPath(lib.root))
   h('app:recovered', () => recovered)
   // projector page
-  ipcMain.on('projector:ready', () => projector.markReady())
+  ipcMain.on('projector:ready', (e) => projector.isProjectorContents(e.sender.id) && projector.markReady())
+  extras.registerIpc((id) => projector.isProjectorContents(id), h)
 }
 
 /** A picture's settings changed: rebuild it if it is on screen. */
@@ -550,6 +560,7 @@ async function saveWebPicture(pick: PicturePick, ses: Session): Promise<string> 
 function logoChanged(): LogoSettings {
   const l = logo()
   projector.send()
+  extras.send()
   broadcast('settings:logo', l)
   return l
 }
@@ -558,6 +569,7 @@ function themeChanged(): void {
   refreshLive()
   projector.send()
   broadcast('settings:theme', theme())
+  extras.themeChanged()
 }
 
 async function start(): Promise<void> {
@@ -573,7 +585,7 @@ async function start(): Promise<void> {
   fs.writeFileSync(runningMarker, String(process.pid))
 
   bibles = new BibleStore(bundledBiblesDir(), lib.biblesDir)
-  live = new LiveController(lib.liveStatePath)
+  live = new LiveController(lib.liveStatePath, (slide) => extras?.steps(slide) ?? 0)
   recovered = unclean && live.restore()
   if (!recovered) live.persist()
   setConvertPageLoader((win) => loadPage(win, 'convert'))
@@ -619,6 +631,20 @@ async function start(): Promise<void> {
     save: saveWebPicture
   })
 
+  extras = new Extras({
+    lib,
+    live,
+    theme,
+    logo,
+    baseFrame,
+    loadPage,
+    broadcast,
+    refreshProjector: () => projector.send(),
+    projectorDisplay: () => projector.status().activeId,
+    rendererDir: path.join(__dirname, '../renderer'),
+    devUrl: process.env.ELECTRON_RENDERER_URL
+  })
+
   projector = new ProjectorManager({
     loadPage,
     getChosen: () => getSetting<number | null>(lib, 'projector.displayId', null),
@@ -626,7 +652,10 @@ async function start(): Promise<void> {
     wantOn: () => getSetting<boolean>(lib, 'projector.on', true),
     setWantOn: (on) => setSetting(lib, 'projector.on', on),
     frame,
-    onStatus: (s: DisplayStatus) => broadcast('displays:status', s)
+    onStatus: (s: DisplayStatus) => {
+      broadcast('displays:status', s)
+      extras.displaysChanged()
+    }
   })
 
   safety = createSafety({
@@ -646,13 +675,17 @@ async function start(): Promise<void> {
       logoChanged()
     },
     refreshLive,
-    redraw: () => projector.send(),
+    redraw: () => {
+      projector.send()
+      extras.send()
+    },
     broadcast,
     t
   })
 
   live.onChange((s: LiveState) => {
     projector.send()
+    extras.send()
     broadcast('live:state', s)
   })
 
@@ -661,6 +694,7 @@ async function start(): Promise<void> {
   createOperator()
   if (operator) safety.guardClose(operator)
   projector.reconcile()
+  void extras.start()
   if (openEarly) safety.openFromOutside(openEarly)
   else safety.openFromArgs(process.argv)
 }
@@ -689,6 +723,7 @@ app.on('before-quit', (e) => {
   try {
     projector?.destroy()
     safety?.stop()
+    void extras?.destroy()
     closeConverter()
     webFinder?.close()
     live?.persist()

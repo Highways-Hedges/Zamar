@@ -298,7 +298,14 @@ export function App() {
           <div className="brand">
             <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
               <rect x="1" y="1" width="24" height="24" rx="6" fill="#F2A33A" />
-              <path d="M8 8h10L8 18h10" stroke="#101217" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              {/* The Zamar flame (build/icon.svg) */}
+              <svg x="3.2" y="3.2" width="19.6" height="19.6" viewBox="0 0 100 100">
+                <path
+                  fill="#101217"
+                  fillRule="evenodd"
+                  d="M50 10C64 30 76 44 73 63C70 78 60 88 50 88C40 88 30 78 27 63C25 50 36 40 41 27C45 37 48 40 50 10Z M50 52C57 61 60 68 57 75C55 79 45 79 43 75C40 68 44 61 50 52Z"
+                />
+              </svg>
             </svg>
             Zamar
           </div>

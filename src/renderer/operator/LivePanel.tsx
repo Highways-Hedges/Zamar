@@ -13,7 +13,7 @@ export function LivePanel({ live, theme, stage }: Props) {
   const slide = live.item?.slides[live.index]
   const next = live.item?.slides[live.index + 1]
   const bg = theme.backgroundImage ? window.zamar.settings.mediaUrl(theme.backgroundImage) : null
-  const nextText = next ? (next.content.kind === 'song' ? next.content.text.split('\n')[0] : next.content.reference) : null
+  const nextText = next ? (next.content.kind === 'song' ? next.content.text.split('\n')[0] : next.content.kind === 'image' ? t('livepanel.picture') : next.content.reference) : null
   return (
     <section>
       <h2 className="h2 live">{t('livepanel.title')}</h2>

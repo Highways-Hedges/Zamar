@@ -72,6 +72,9 @@ function FixedSlide({ slide, theme, backgroundUrl, black, clear, logo, logoScree
     textShadow: theme.shadow ? `0 ${3 * unit}px ${12 * unit}px rgba(0,0,0,0.85), 0 0 ${2 * unit}px rgba(0,0,0,0.6)` : 'none'
   }
   const showing = slide && !clear ? slide : null
+  const picture = showing?.kind === 'image' ? showing : null
+  // A full-screen picture (such as a PowerPoint slide) replaces the theme background.
+  if (picture) Object.assign(inner, { background: '#000', backgroundImage: undefined })
   const box = logo && logoShows(logo.settings, showing ? showing.kind : 'empty') ? logoBox(logo.settings, stage) : null
   const scaled: CSSProperties = { width: stage.width, height: stage.height, transform: inner.transform, transformOrigin: 'top left', position: 'absolute', inset: 0 }
   return (
@@ -82,7 +85,15 @@ function FixedSlide({ slide, theme, backgroundUrl, black, clear, logo, logoScree
         </div>
       ) : (
         <div style={inner}>
-          {showing ? <SlideBody slide={showing} theme={theme} unit={unit} stage={stage} reserveTop={box?.reserveTop ?? 0} reserveBottom={box?.reserveBottom ?? 0} logoCentred={box?.horizontal === 'center'} /> : null}
+          {picture ? (
+            <img
+              src={`zamar-media://media/${encodeURIComponent(picture.file)}`}
+              alt=""
+              draggable={false}
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }}
+            />
+          ) : null}
+          {showing && showing.kind !== 'image' ? <SlideBody slide={showing} theme={theme} unit={unit} stage={stage} reserveTop={box?.reserveTop ?? 0} reserveBottom={box?.reserveBottom ?? 0} logoCentred={box?.horizontal === 'center'} /> : null}
           {logo && box ? <CornerLogo url={logo.url} box={box} /> : null}
         </div>
       )}
@@ -104,7 +115,7 @@ function CornerLogo({ url, box }: { url: string; box: LogoBox }) {
 }
 
 function SlideBody({
-  slide,
+  slide: content,
   theme,
   unit,
   stage,
@@ -112,7 +123,7 @@ function SlideBody({
   reserveBottom,
   logoCentred
 }: {
-  slide: SlideContent
+  slide: Exclude<SlideContent, { kind: 'image' }>
   theme: Theme
   unit: number
   stage: { width: number; height: number }
@@ -120,6 +131,7 @@ function SlideBody({
   reserveBottom: number
   logoCentred: boolean
 }) {
+  const slide = content
   const box = useRef<HTMLDivElement>(null)
   const text = useRef<HTMLDivElement>(null)
   const max = theme.maxFontSize * unit * (slide.kind === 'bible' ? 0.8 : 1)

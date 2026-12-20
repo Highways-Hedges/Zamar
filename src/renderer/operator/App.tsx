@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { DisplayStatus, ItemRef, LiveState, LogoSettings, PresentItem, Service, ServiceItem, Theme } from '../../shared/types'
+import type { DisplayStatus, ImportPreview, ItemRef, LiveState, LogoSettings, PresentItem, Service, ServiceItem, Theme } from '../../shared/types'
 import { DEFAULT_LOGO, DEFAULT_THEME } from '../../shared/types'
 import type { UiMode } from '../../shared/words'
 import { makeUi, UiProvider } from './ui'
 import { SongsPanel } from './SongsPanel'
 import { BiblePanel } from './BiblePanel'
+import { SlidesPanel } from './SlidesPanel'
 import { ItemView } from './ItemView'
 import { ServicePanel } from './ServicePanel'
 import { LivePanel } from './LivePanel'
@@ -23,7 +24,9 @@ export function App() {
   const [theme, setTheme] = useState<Theme>(DEFAULT_THEME)
   const [display, setDisplay] = useState<DisplayStatus | null>(null)
   const [live, setLive] = useState<LiveState>({ item: null, index: 0, black: false, clear: false, logo: false, serviceItemId: null })
-  const [tab, setTab] = useState<'songs' | 'bible'>('songs')
+  const [tab, setTab] = useState<'songs' | 'bible' | 'slides'>('songs')
+  const [dropped, setDropped] = useState<ImportPreview | null>(null)
+  const [dragging, setDragging] = useState(false)
   const [selected, setSelected] = useState<Selected | null>(null)
   const [services, setServices] = useState<Service[]>([])
   const [serviceId, setServiceId] = useState<number | null>(null)
@@ -163,6 +166,50 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [editor, dialog, mode, live.black, live.clear, live.item, toggleLogoScreen])
 
+  // Drop a PowerPoint (or song) file anywhere on the window to bring it in.
+  useEffect(() => {
+    let depth = 0
+    const hasFiles = (e: DragEvent) => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files')
+    const onEnter = (e: DragEvent) => {
+      if (!hasFiles(e)) return
+      depth++
+      setDragging(true)
+    }
+    const onLeave = (e: DragEvent) => {
+      if (!hasFiles(e)) return
+      depth = Math.max(0, depth - 1)
+      if (!depth) setDragging(false)
+    }
+    const onOver = (e: DragEvent) => {
+      if (hasFiles(e)) e.preventDefault()
+    }
+    const onDrop = async (e: DragEvent) => {
+      if (!hasFiles(e)) return
+      e.preventDefault()
+      depth = 0
+      setDragging(false)
+      const paths = [...(e.dataTransfer?.files ?? [])].map((f) => api.importer.pathForFile(f)).filter(Boolean)
+      if (!paths.length) return
+      setDialog('import')
+      try {
+        const p = await api.importer.openPaths(paths)
+        if (p) setDropped(p)
+      } catch (err) {
+        console.error(err)
+      }
+    }
+    window.addEventListener('dragenter', onEnter)
+    window.addEventListener('dragleave', onLeave)
+    window.addEventListener('dragover', onOver)
+    window.addEventListener('drop', onDrop)
+    return () => {
+      window.removeEventListener('dragenter', onEnter)
+      window.removeEventListener('dragleave', onLeave)
+      window.removeEventListener('dragover', onOver)
+      window.removeEventListener('drop', onDrop)
+    }
+  }, [])
+
   const projectorScreens = display ? display.displays.length : 0
   const activeScreen = display?.displays.find((d) => d.id === display.activeId)
   const liveSlide = live.item?.slides[live.index]
@@ -276,6 +323,9 @@ export function App() {
               <button role="tab" aria-selected={tab === 'bible'} className={`tab ${tab === 'bible' ? 'active' : ''}`} onClick={() => setTab('bible')}>
                 {t('tab.bible')}
               </button>
+              <button role="tab" aria-selected={tab === 'slides'} className={`tab ${tab === 'slides' ? 'active' : ''}`} onClick={() => setTab('slides')}>
+                {t('tab.slides')}
+              </button>
               <button className="tab" onClick={() => setDialog('import')}>
                 {t('tab.import')}
               </button>
@@ -287,6 +337,13 @@ export function App() {
                 selectedSongId={selected?.item.ref.kind === 'song' ? selected.item.ref.songId : null}
                 onPick={(id) => void select({ kind: 'song', songId: id })}
                 onNew={() => setEditor({ songId: null })}
+              />
+            ) : tab === 'slides' ? (
+              <SlidesPanel
+                version={libraryVersion}
+                selectedId={selected?.item.ref.kind === 'presentation' ? selected.item.ref.presentationId : null}
+                onPick={(id) => void select({ kind: 'presentation', presentationId: id })}
+                onImport={() => setDialog('import')}
               />
             ) : (
               <BiblePanel inputRef={bibleInput} version={libraryVersion} onPick={(ref) => void select(ref)} />
@@ -301,6 +358,11 @@ export function App() {
               live={live}
               onGoLive={goLive}
               onEdit={(songId) => setEditor({ songId })}
+              onChanged={() => setLibraryVersion((v) => v + 1)}
+              onDeleted={() => {
+                setSelected(null)
+                setLibraryVersion((v) => v + 1)
+              }}
               onAddToService={async () => {
                 if (!selected || serviceId == null) return
                 setItems(await api.services.add(serviceId, selected.item.ref, selected.item.title))
@@ -315,7 +377,7 @@ export function App() {
               liveId={live.serviceItemId}
               onPick={async (it) => {
                 const item = await select(it.ref, it.id)
-                if (item) setTab(it.ref.kind === 'bible' ? 'bible' : 'songs')
+                if (item) setTab(it.ref.kind === 'bible' ? 'bible' : it.ref.kind === 'presentation' ? 'slides' : 'songs')
               }}
               onMove={async (id, d) => setItems(await api.services.move(id, d))}
               onRemove={async (id) => setItems(await api.services.removeItem(id))}
@@ -358,7 +420,11 @@ export function App() {
         ) : null}
         {dialog === 'import' ? (
           <ImportDialog
-            onClose={() => setDialog(null)}
+            initial={dropped}
+            onClose={() => {
+              setDialog(null)
+              setDropped(null)
+            }}
             onChanged={() => setLibraryVersion((v) => v + 1)}
             onPasteLyrics={() => {
               setDialog(null)
@@ -367,6 +433,13 @@ export function App() {
           />
         ) : null}
         {dialog === 'settings' ? <SettingsDialog theme={theme} display={display} onTheme={setTheme} onClose={() => setDialog(null)} /> : null}
+        {dragging ? (
+          <div className="overlay centered" style={{ pointerEvents: 'none', border: '3px dashed #F2A33A' }}>
+            <div className="welcome" style={{ textAlign: 'center', fontSize: 20, fontWeight: 700 }}>
+              {t('import.dropHere')}
+            </div>
+          </div>
+        ) : null}
         {mode === null ? (
           <div className="overlay centered" role="dialog" aria-modal="true" aria-label={t('welcome.title')}>
             <div className="welcome">

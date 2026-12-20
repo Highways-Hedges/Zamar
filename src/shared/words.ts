@@ -52,6 +52,7 @@ export const WORDS = {
   'tab.songs': same('Songs'),
   'tab.bible': same('Bible'),
   'tab.import': { pro: 'Import', simple: 'Bring in' },
+  'tab.slides': { pro: 'Presentations', simple: 'Slide shows' },
   // ---- songs
   'songs.search': { pro: 'Search title or any line', simple: 'Find a song (type any words from it)' },
   'songs.searchExample': same('e.g. amazing grace'),
@@ -79,7 +80,7 @@ export const WORDS = {
   },
   'bible.recent': { pro: 'Recent verses', simple: 'Verses used lately' },
   // ---- item view
-  'item.pickTitle': { pro: 'Pick a song or a Bible passage', simple: 'Pick a song or a Bible verse' },
+  'item.pickTitle': { pro: 'Pick a song, a Bible passage or a presentation', simple: 'Pick a song, a Bible verse or a slide show' },
   'item.pickHint': {
     pro: 'Its slides appear here. Click a slide to put it on the projector.',
     simple: 'Its slides appear here. Click a slide to show it on the big screen.'
@@ -92,6 +93,22 @@ export const WORDS = {
     simple: 'Click a slide to show it on the big screen. Press the space bar for the next one.'
   },
   'item.showAria': { pro: 'Show slide {n}, {label}, live', simple: 'Show slide {n}, {label}, on the big screen' },
+  'item.rename': same('Rename'),
+  'item.renameSave': same('Save name'),
+  'item.delete': same('Delete'),
+  'item.deleteYes': { pro: 'Yes, delete this presentation', simple: 'Yes, delete this slide show' },
+  // ---- slide shows
+  'slides.search': { pro: 'Search presentations', simple: 'Find a slide show' },
+  'slides.searchExample': same('e.g. Easter sermon'),
+  'slides.none': { pro: 'No presentations match.', simple: 'No slide show has those words.' },
+  'slides.empty': {
+    pro: 'No presentations yet. Import a PowerPoint, Keynote or PDF file, or drop one on this window.',
+    simple: 'There are no slide shows yet. Bring in a PowerPoint file, or drag one onto this window.'
+  },
+  'slides.new': { pro: '+ Import a presentation', simple: '+ Bring in a PowerPoint file' },
+  'slides.pictures': { pro: 'Pictures', simple: 'As designed' },
+  'slides.words': { pro: 'Text', simple: 'Words only' },
+  'slides.count': same('{n} slides'),
   // ---- service list
   'service.title': { pro: 'Service order', simple: "Today's list" },
   'service.empty': {
@@ -100,6 +117,7 @@ export const WORDS = {
   },
   'service.song': same('Song'),
   'service.bible': same('Bible'),
+  'service.slides': { pro: 'Slides', simple: 'Slide show' },
   'service.up': same('Move {title} up'),
   'service.down': same('Move {title} down'),
   'service.remove': { pro: 'Remove {title} from the service', simple: 'Take {title} off the list' },
@@ -108,6 +126,7 @@ export const WORDS = {
   'livepanel.next': same('Next: {label}: {text}'),
   'livepanel.last': { pro: 'Last slide of this item', simple: 'This is the last slide' },
   'livepanel.nothing': same('Nothing is showing'),
+  'livepanel.picture': same('picture'),
   'livepanel.prev': same('◀ Previous'),
   'livepanel.nextBtn': same('Next ▶'),
   // ---- footer
@@ -170,18 +189,64 @@ export const WORDS = {
   'editor.preview': { pro: 'Slides preview ({n})', simple: 'How the slides will look ({n})' },
   'editor.more': same('…and {n} more'),
   // ---- import
-  'import.title': { pro: 'Import songs and Bibles', simple: 'Bring in songs and Bibles' },
+  'import.title': { pro: 'Import songs, Bibles and presentations', simple: 'Bring in songs, Bibles and slides' },
   'import.songFiles': same('Song files'),
   'import.songFilesHint': {
-    pro: 'OpenLyrics, ChordPro, SongSelect text, plain text, or a zip of them',
-    simple: 'Songs saved from another program, or plain text files'
+    pro: 'OpenLyrics, ChordPro, SongSelect text, Word (.docx), plain text, or a zip of them',
+    simple: 'Songs saved from another program, Word files, or plain text files'
   },
   'import.bibleFile': same('Bible file'),
-  'import.bibleFileHint': { pro: 'OSIS, Zefania, USFM (one file, several books, or a zip)', simple: 'A Bible you have downloaded as a file' },
+  'import.bibleFileHint': { pro: 'OSIS, Zefania, Beblia, USFM (one file, several books, or a zip)', simple: 'A Bible you have downloaded as a file' },
   'import.paste': { pro: 'Paste lyrics', simple: 'Paste song words' },
   'import.pasteHint': same('From a website or document'),
-  'import.other': same('Other apps'),
-  'import.otherHint': same('OpenLP, EasyWorship, ProPresenter: coming later'),
+  'import.slides': { pro: 'PowerPoint, Keynote or PDF', simple: 'PowerPoint slides' },
+  'import.slidesHint': {
+    pro: '.pptx, .ppt, .key, .odp or .pdf, as text, as pictures, or both',
+    simple: 'Show them as they look, or use just the words'
+  },
+  'import.slidesFile': { pro: 'Presentation files', simple: 'PowerPoint files' },
+  'import.apps': same('Other worship programs'),
+  'import.appsHint': same('OpenLP, FreeShow, EasyWorship 6 and 7, ProPresenter 4 to 6'),
+  'import.appsHelp': same(
+    'OpenLP: choose songs.sqlite or a service file (.osz). EasyWorship: choose both Songs.db and SongWords.db from its Data folder. ProPresenter 7: export songs as text first.'
+  ),
+  'import.howTitle': { pro: 'How should this come in?', simple: 'How do you want to show it?' },
+  'import.slideCount': same('{n} slides'),
+  'import.hiddenSkipped': same('{n} hidden slides left out'),
+  'import.asPictures': { pro: 'Show the slides as they are (pictures)', simple: 'Show the slides as they look' },
+  'import.asPicturesHint': {
+    pro: 'Each slide becomes a full-quality picture, exactly as designed. Click-by-click animations are not kept.',
+    simple: 'Each slide looks just like it does in PowerPoint. Moving effects inside a slide are left out.'
+  },
+  'import.asWords': { pro: 'Use the words in Zamar’s style', simple: 'Use just the words, in your church’s look' },
+  'import.asWordsHint': {
+    pro: 'Takes the text of every slide, in order. Your theme, logo and transitions apply.',
+    simple: 'Takes the words from each slide and shows them in the look you chose for songs.'
+  },
+  'import.wordsSong': { pro: 'Looks like a song: becomes the song “{title}” ({parts})', simple: 'This looks like a song. It will be added to your songs as “{title}”.' },
+  'import.wordsSlides': { pro: 'Becomes a text presentation of {n} slides', simple: 'It becomes a slide show of {n} slides with just the words.' },
+  'import.noWords': { pro: 'No text was found in this file.', simple: 'There are no words to take from this file.' },
+  'import.noPictures': {
+    pro: 'No program on this computer can make pictures of this file. Install LibreOffice (free) or PowerPoint, or save it as .pptx.',
+    simple: 'This computer cannot make pictures of these slides. Install LibreOffice (free) or PowerPoint first.'
+  },
+  'import.tool': same('Make the pictures with'),
+  'import.toolPowerpoint': same('PowerPoint (exact match)'),
+  'import.toolKeynote': same('Keynote (very close match)'),
+  'import.toolLibreoffice': same('LibreOffice (very close match)'),
+  'import.toolZamar': { pro: 'Zamar’s own drawing (3D, SmartArt and charts look simpler)', simple: 'Zamar itself (some fancy effects look simpler)' },
+  'import.toolPdf': same('The PDF pages'),
+  'import.getLibre': same('Get LibreOffice (free) for a closer match'),
+  'import.atLeastOne': same('Tick at least one of the two.'),
+  'import.commitSlides': { pro: 'Import', simple: 'Bring in' },
+  'import.working': same('Working… a big file can take a minute.'),
+  'import.making': same('Making pictures: slide {done} of {total}'),
+  'import.madeWith': same('Pictures made with {tool}.'),
+  'import.fellBack': same('The first choice did not work, so Zamar used {tool} instead.'),
+  'import.findSlides': { pro: 'Find it in the Presentations tab.', simple: 'Find it in the Slide shows tab.' },
+  'import.findSong': { pro: 'The song is in your library.', simple: 'The song is with your other songs.' },
+  'import.nItems': same('{n} items'),
+  'import.dropHere': { pro: 'Drop to import', simple: 'Drop the file here to bring it in' },
   'import.reading': same('Reading files…'),
   'import.files': same('{n} files'),
   'import.newSongs': same('{n} new songs'),
@@ -291,6 +356,7 @@ export const WORDS = {
   'logo.onSongs': same('Songs'),
   'logo.onBible': same('Bible verses'),
   'logo.onClear': { pro: 'Cleared and empty screens', simple: 'When the words are hidden' },
+  'logo.onPictures': { pro: 'Full-screen pictures and PowerPoint slides', simple: 'Pictures and PowerPoint slides' },
   'logo.screenHint': {
     pro: 'The Logo button (key L) fills the projector with the logo alone, for before and after the service.',
     simple: 'The “Show logo” button (key L) fills the big screen with your logo alone, for before and after church.'

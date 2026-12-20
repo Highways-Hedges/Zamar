@@ -40,9 +40,10 @@ export function logoBox(logo: LogoSettings, stage: StageSize): LogoBox {
 }
 
 /** Should the small corner logo show for this kind of content? */
-export function logoShows(logo: LogoSettings, kind: ItemRef['kind'] | 'empty'): boolean {
+export function logoShows(logo: LogoSettings, kind: ItemRef['kind'] | 'image' | 'empty'): boolean {
   if (!logo.file || !logo.show) return false
-  if (kind === 'song') return logo.onSongs
+  if (kind === 'image') return logo.onPictures
+  if (kind === 'song' || kind === 'presentation') return logo.onSongs
   if (kind === 'bible') return logo.onBible
   return logo.onClear
 }

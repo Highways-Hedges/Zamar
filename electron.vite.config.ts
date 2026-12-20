@@ -28,7 +28,8 @@ export default defineConfig({
       rollupOptions: {
         input: {
           operator: resolve(__dirname, 'src/renderer/operator/index.html'),
-          projector: resolve(__dirname, 'src/renderer/projector/index.html')
+          projector: resolve(__dirname, 'src/renderer/projector/index.html'),
+          convert: resolve(__dirname, 'src/renderer/convert/index.html')
         }
       }
     }

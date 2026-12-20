@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import type { LiveState, Theme } from '../../shared/types'
 import { SlideView } from '../common/SlideView'
 import type { Selected } from './App'
@@ -11,14 +12,24 @@ interface Props {
   onGoLive(index: number): void
   onEdit(songId: number): void
   onAddToService(): void
+  /** A presentation was renamed. */
+  onChanged(): void
+  onDeleted(): void
 }
 
 function sameRef(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b)
 }
 
-export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAddToService }: Props) {
+export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAddToService, onChanged, onDeleted }: Props) {
   const { t, logoFrame } = useUi()
+  const [renaming, setRenaming] = useState<string | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const refKey = selected ? JSON.stringify(selected.item.ref) : ''
+  useEffect(() => {
+    setRenaming(null)
+    setConfirmDelete(false)
+  }, [refKey])
   if (!selected) {
     return (
       <div className="empty">
@@ -56,6 +67,48 @@ export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAdd
             <button className="btn" onClick={() => item.ref.kind === 'song' && onEdit(item.ref.songId)}>
               {t('item.edit')}
             </button>
+          </>
+        ) : null}
+        {item.ref.kind === 'presentation' ? (
+          <>
+            {renaming !== null ? (
+              <form
+                style={{ display: 'flex', gap: 6 }}
+                onSubmit={async (e) => {
+                  e.preventDefault()
+                  if (item.ref.kind !== 'presentation') return
+                  await window.zamar.presentations.rename(item.ref.presentationId, renaming)
+                  setRenaming(null)
+                  onChanged()
+                }}
+              >
+                <input className="input" autoFocus value={renaming} onChange={(e) => setRenaming(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setRenaming(null)} />
+                <button className="btn primary" type="submit">
+                  {t('item.renameSave')}
+                </button>
+              </form>
+            ) : (
+              <button className="btn" onClick={() => setRenaming(item.title)}>
+                {t('item.rename')}
+              </button>
+            )}
+            {confirmDelete ? (
+              <button
+                className="btn"
+                style={{ borderColor: '#b5534a', color: '#ffb4a8' }}
+                onClick={async () => {
+                  if (item.ref.kind !== 'presentation') return
+                  await window.zamar.presentations.remove(item.ref.presentationId)
+                  onDeleted()
+                }}
+              >
+                {t('item.deleteYes')}
+              </button>
+            ) : (
+              <button className="btn" onClick={() => setConfirmDelete(true)}>
+                {t('item.delete')}
+              </button>
+            )}
           </>
         ) : null}
         <button className="btn" onClick={onAddToService}>

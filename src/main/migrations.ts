@@ -78,6 +78,22 @@ const MIGRATIONS: string[] = [
     title TEXT NOT NULL
   );
   CREATE INDEX service_items_service ON service_items(service_id, position);
+  `,
+  // 2: slide shows brought in from PowerPoint, Keynote and PDF
+  `
+  CREATE TABLE presentations (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    source TEXT NOT NULL DEFAULT '',
+    mode TEXT NOT NULL,
+    slides_json TEXT NOT NULL,
+    notes_json TEXT NOT NULL DEFAULT '[]',
+    search_text TEXT NOT NULL DEFAULT '',
+    import_batch_id INTEGER REFERENCES import_batches(id),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX presentations_title ON presentations(title COLLATE NOCASE);
   `
 ]
 

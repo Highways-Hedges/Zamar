@@ -1,6 +1,7 @@
 import type { VerseChunk, Verse } from './bible'
 import type { ParsedRef } from './reference'
 import type { UiMode } from './words'
+import type { OverlayState, SafetyApi } from './safety'
 
 export interface Song {
   id: number
@@ -46,7 +47,7 @@ export interface BibleInfo {
 
 export type SlideContent =
   | { kind: 'song'; text: string; footer?: string }
-  | { kind: 'bible'; chunks: VerseChunk[]; reference: string; footer: string }
+  | { kind: 'bible'; chunks: VerseChunk[]; reference: string; footer: string; /** The same verses from a second Bible, shown under the first. */ parallel?: { chunks: VerseChunk[]; abbreviation: string } }
   /** A full-screen picture. file is a name inside the library's media folder. */
   | { kind: 'image'; file: string; /** 0 to 80: how much to darken it. */ dim?: number; /** Small credit line, e.g. the photographer and licence. */ credit?: string }
   | { kind: 'video'; file: string; loop: boolean; sound: boolean; dim?: number; credit?: string }
@@ -67,6 +68,8 @@ export interface BibleItemRef {
   kind: 'bible'
   bibleId: string
   ref: ParsedRef
+  /** A second Bible to show the same verses from, under the first. */
+  parallelBibleId?: string
 }
 
 export interface MediaItemRef {
@@ -267,6 +270,8 @@ export interface ProjectorFrame {
   logoScreen: boolean
   paused: boolean
   restart: number
+  /** Countdown and message drawn over the slide. */
+  overlay?: OverlayState
 }
 
 export interface DisplayInfo {
@@ -441,6 +446,8 @@ export interface ZamarApi {
     batches(): Promise<ImportBatch[]>
     undo(batchId: number): Promise<void>
   }
+  /** Sunday safety: lock, check before the service, countdown, service file, lost files. */
+  safety: SafetyApi
   app: {
     version(): Promise<string>
     libraryPath(): Promise<string>

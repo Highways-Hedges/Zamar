@@ -39,6 +39,7 @@ import { Importer, readFiles } from './import'
 import { SONG_EXTENSIONS } from './importers/songs'
 import * as services from './services'
 import { word, type UiMode, type WordKey } from '../shared/words'
+import { createSafety, type Safety } from './safety'
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'zamar-media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
 
@@ -51,6 +52,9 @@ let projector: ProjectorManager
 let importer: Importer
 let operator: BrowserWindow | null = null
 let webFinder: WebFinder
+let safety: Safety
+/** A service file opened before Zamar was ready (macOS sends this very early). */
+let openEarly: string | null = null
 let recovered = false
 let runningMarker = ''
 
@@ -158,7 +162,8 @@ function frame(): ProjectorFrame {
     logo: logoUrl ? { url: logoUrl, settings: lg } : null,
     logoScreen: s.logo && !!logoUrl,
     paused: !!s.paused,
-    restart: s.restart ?? 0
+    restart: s.restart ?? 0,
+    overlay: safety.overlay.state
   }
 }
 
@@ -235,7 +240,8 @@ function buildMenu(): void {
 }
 
 function registerIpc(): void {
-  const h = ipcMain.handle.bind(ipcMain)
+  // Through the Sunday lock: actions that change things are refused while it is on.
+  const h = safety.handle
   // songs
   h('songs:search', (_e, q: string) => searchSongs(lib.db, q))
   h('songs:get', (_e, id: number) => getSong(lib.db, id))
@@ -589,6 +595,28 @@ async function start(): Promise<void> {
     onStatus: (s: DisplayStatus) => broadcast('displays:status', s)
   })
 
+  safety = createSafety({
+    lib,
+    bibles,
+    live,
+    window: () => (operator && !operator.isDestroyed() ? operator : null),
+    projectorOn: () => projector.status().projectorOn,
+    theme,
+    setTheme: (next) => {
+      setSetting(lib, 'theme', next)
+      themeChanged()
+    },
+    logo,
+    setLogo: (next) => {
+      setSetting(lib, 'logo', next)
+      logoChanged()
+    },
+    refreshLive,
+    redraw: () => projector.send(),
+    broadcast,
+    t
+  })
+
   live.onChange((s: LiveState) => {
     projector.send()
     broadcast('live:state', s)
@@ -597,10 +625,20 @@ async function start(): Promise<void> {
   registerIpc()
   buildMenu()
   createOperator()
+  if (operator) safety.guardClose(operator)
   projector.reconcile()
+  if (openEarly) safety.openFromOutside(openEarly)
+  else safety.openFromArgs(process.argv)
 }
 
-app.on('second-instance', () => {
+app.on('open-file', (e, file) => {
+  e.preventDefault()
+  if (safety) safety.openFromOutside(file)
+  else openEarly = file
+})
+
+app.on('second-instance', (_e, argv) => {
+  safety?.openFromArgs(argv)
   if (operator) {
     if (operator.isMinimized()) operator.restore()
     operator.focus()
@@ -614,6 +652,7 @@ app.on('window-all-closed', () => app.quit())
 app.on('before-quit', () => {
   try {
     projector?.destroy()
+    safety?.stop()
     webFinder?.close()
     live?.persist()
     if (runningMarker) fs.rmSync(runningMarker, { force: true })

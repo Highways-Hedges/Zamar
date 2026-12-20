@@ -317,6 +317,18 @@ function SlideBody({
                   {i < slide.chunks.length - 1 ? ' ' : ''}
                 </span>
               ))}
+          {/* Two Bibles together: the second one under the first, a little quieter. */}
+          {slide.kind === 'bible' && slide.parallel ? (
+            <div style={{ marginTop: '0.7em', paddingTop: '0.6em', borderTop: `${Math.max(1, 2 * unit)}px solid currentColor`, opacity: 0.88, fontWeight: 500 }}>
+              {slide.parallel.chunks.map((c, i) => (
+                <span key={i}>
+                  {theme.showVerseNumbers ? <span style={{ fontSize: '0.75em', opacity: 0.85 }}>{superscript(c.verse)} </span> : null}
+                  {c.text}
+                  {i < slide.parallel!.chunks.length - 1 ? ' ' : ''}
+                </span>
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
       {slide.kind === 'bible' ? (

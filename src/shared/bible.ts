@@ -78,3 +78,35 @@ export function rangeLabel(chunks: { chapter: number; verse: number }[], bookNam
   }
   return `${bookName} ${a.chapter}:${a.verse}\u2013${b.chapter}:${b.verse}`
 }
+
+export interface ParallelSlidePart extends BibleSlidePart {
+  /** The same verses from the second Bible. */
+  parallel: VerseChunk[]
+}
+
+/**
+ * Group verses into slides that show two Bibles together. Verses are never cut
+ * in half here, so both Bibles always show the same whole verses; a very long
+ * verse gets a slide to itself and the text shrinks to fit.
+ */
+export function fitParallel(first: Verse[], second: Verse[], maxChars: number, bookName: string): ParallelSlidePart[] {
+  const other = new Map(second.map((v) => [`${v.chapter}:${v.verse}`, v.text]))
+  const slides: { chunks: VerseChunk[]; parallel: VerseChunk[] }[] = []
+  let cur: { chunks: VerseChunk[]; parallel: VerseChunk[] } = { chunks: [], parallel: [] }
+  let len = 0
+  for (const v of first) {
+    const twin = other.get(`${v.chapter}:${v.verse}`) ?? ''
+    const size = v.text.length + twin.length + 8
+    if (cur.chunks.length && len + size > maxChars) {
+      slides.push(cur)
+      cur = { chunks: [], parallel: [] }
+      len = 0
+    }
+    cur.chunks.push({ chapter: v.chapter, verse: v.verse, text: v.text })
+    // Some Bibles number or leave out a few verses differently; a missing twin is just not shown.
+    if (twin) cur.parallel.push({ chapter: v.chapter, verse: v.verse, text: twin })
+    len += size
+  }
+  if (cur.chunks.length) slides.push(cur)
+  return slides.map((s) => ({ ...s, reference: rangeLabel(s.chunks, bookName) }))
+}

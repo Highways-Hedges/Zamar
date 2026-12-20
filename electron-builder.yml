@@ -14,6 +14,12 @@ extraResources:
     filter:
       - '*.zbible'
 asar: true
+# Double-clicking a service file opens it in Zamar.
+fileAssociations:
+  - ext: zamar
+    name: Zamar service file
+    description: Zamar service file
+    role: Editor
 artifactName: ${productName}-${version}-${os}-${arch}.${ext}
 win:
   icon: build/icon.png

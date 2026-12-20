@@ -7,7 +7,8 @@ const api: ProjectorApi = {
     ipcRenderer.on('projector:frame', fn)
     return () => ipcRenderer.removeListener('projector:frame', fn)
   },
-  ready: () => ipcRenderer.send('projector:ready')
+  ready: () => ipcRenderer.send('projector:ready'),
+  slow: () => ipcRenderer.send('projector:slow')
 }
 
 contextBridge.exposeInMainWorld('zamarProjector', api)

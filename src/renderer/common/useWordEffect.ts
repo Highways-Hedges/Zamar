@@ -1,0 +1,84 @@
+import { useLayoutEffect, useRef, type RefObject } from 'react'
+import { ease, effectDef, type WordEffectSpec } from '../../shared/transitions'
+import { applyStyle, clearStyle } from './animate'
+
+interface Run {
+  el: HTMLElement
+  start: number
+  duration: number
+  /** true = arriving, false = leaving. */
+  show: boolean
+}
+
+/**
+ * Brings the words of a slide in with the chosen effect. Each piece of the words
+ * carries data-u (its place in the order); pieces start one after another, or one
+ * per press of Next when `build` counts the lines shown so far.
+ */
+export function useWordEffect(root: RefObject<HTMLElement | null>, effect: WordEffectSpec | null, build: number | undefined, stage: { width: number; height: number }): void {
+  const shown = useRef(new WeakMap<HTMLElement, boolean>())
+  const first = useRef(true)
+  const runs = useRef<Run[]>([])
+  const raf = useRef(0)
+
+  useLayoutEffect(() => {
+    const host = root.current
+    if (!host) return
+    const def = effect ? effectDef(effect.id) : null
+    const all = [...(host.matches('[data-u]') ? [host] : []), ...host.querySelectorAll<HTMLElement>('[data-u]')]
+    const entering = first.current
+    first.current = false
+    if (!effect || !def) {
+      for (const el of all) clearStyle(el)
+      runs.current = []
+      return
+    }
+    const ctx = { dir: 'up' as const, width: stage.width, height: stage.height }
+    const waits = effect.onClick && build !== undefined
+    const now = performance.now()
+    for (const el of all) {
+      const u = Number(el.dataset.u) || 0
+      const want = !waits || u < build!
+      const was = shown.current.get(el)
+      if (was === want) continue
+      shown.current.set(el, want)
+      runs.current = runs.current.filter((r) => r.el !== el)
+      if (was === undefined && !entering) {
+        // A piece that appeared because the slide was redrawn, not because it is new: no show.
+        if (want) clearStyle(el)
+        else el.style.visibility = 'hidden'
+        continue
+      }
+      if (!want && was === undefined) {
+        el.style.visibility = 'hidden'
+        continue
+      }
+      // Waiting lines arrive on their press; otherwise pieces follow each other.
+      // On arrival the pieces follow each other; a line that waited for its press comes at once.
+      const delay = want && entering ? u * effect.stagger : 0
+      el.style.visibility = want ? 'hidden' : ''
+      runs.current.push({ el, start: now + delay, duration: Math.max(1, want ? effect.duration : Math.min(effect.duration, 250)), show: want })
+    }
+
+    const tick = (t: number) => {
+      runs.current = runs.current.filter((r) => {
+        const raw = (t - r.start) / r.duration
+        if (raw <= 0) return true
+        if (raw >= 1) {
+          clearStyle(r.el)
+          if (!r.show) r.el.style.visibility = 'hidden'
+          return false
+        }
+        const p = ease('gentle', r.show ? raw : 1 - raw)
+        r.el.style.visibility = ''
+        applyStyle(r.el, def.frame(p, ctx))
+        return true
+      })
+      raf.current = runs.current.length ? requestAnimationFrame(tick) : 0
+    }
+    cancelAnimationFrame(raf.current)
+    raf.current = runs.current.length ? requestAnimationFrame(tick) : 0
+    return () => cancelAnimationFrame(raf.current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  })
+}

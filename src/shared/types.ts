@@ -3,6 +3,7 @@ import type { ParsedRef } from './reference'
 import type { UiMode } from './words'
 import type { RemoteApi } from './remote'
 import type { LanguageApi, LookApi } from './languages'
+import type { TransitionSettings } from './transitions/types'
 
 export interface Song {
   id: number
@@ -221,6 +222,10 @@ export interface Theme {
   backgroundVideo: string | null
   /** 0 to 80: how much to darken the background picture or video so words stay readable. */
   backgroundDim: number
+  /** 0 to 25: percent of the screen height at the bottom that words stay out of. */
+  safeBottom?: number
+  /** Darken a background picture by itself when the words would be hard to read on it. On unless false. */
+  contrastGuard?: boolean
 }
 
 export const DEFAULT_THEME: Theme = {
@@ -234,7 +239,9 @@ export const DEFAULT_THEME: Theme = {
   bibleMaxChars: 260,
   showVerseNumbers: true,
   backgroundVideo: null,
-  backgroundDim: 0
+  backgroundDim: 0,
+  safeBottom: 0,
+  contrastGuard: true
 }
 
 /** The church logo and where it sits on slides. */
@@ -290,6 +297,8 @@ export interface LiveState {
   paused?: boolean
   /** Goes up by one each time the operator restarts a video or sound. */
   restart?: number
+  /** Lines of the slide shown so far, when lines wait for a press of Next. Left out = all of them. */
+  build?: number
 }
 
 export interface StageSize {
@@ -308,6 +317,95 @@ export interface ProjectorFrame {
   logoScreen: boolean
   paused: boolean
   restart: number
+  /** How slides change. */
+  transitions?: TransitionSettings
+  /** Lines shown so far, when lines wait for a press of Next. */
+  build?: number
+  /** Extra background darkening from the contrast guard, 0 to 80. */
+  guardDim?: number
+  /** Livestream only: how the caption is drawn. */
+  stream?: StreamLook
+}
+
+/** Can the words be read on the background? Worked out by the contrast guard. */
+export interface ContrastReport {
+  /** Contrast between the words and the background as it will be shown (1 to 21), or null when it cannot be measured (a video). */
+  ratio: number | null
+  /** 'ok', 'fixed' (Zamar darkened the picture to make it readable) or 'poor' (still hard to read). */
+  state: 'ok' | 'fixed' | 'poor' | 'unknown'
+  /** The darkening Zamar adds by itself, 0 to 80. */
+  guardDim: number
+}
+
+/** The second screen that faces the singers and speakers. */
+export interface StageSettings {
+  on: boolean
+  /** The display it is on, or null when none was chosen. */
+  displayId: number | null
+  showNext: boolean
+  showClock: boolean
+  /** 80 to 160: size of the words, in percent. */
+  textSize: number
+}
+
+export const DEFAULT_STAGE: StageSettings = { on: false, displayId: null, showNext: true, showClock: true, textSize: 100 }
+
+export type StreamBackground = 'transparent' | 'green' | 'blue' | 'black'
+
+/** How the words look on the livestream. */
+export interface StreamLook {
+  /** 'lower' = a caption in the bottom third; 'full' = the middle of the picture. */
+  layout: 'lower' | 'full'
+  /** What is behind the words. Transparent works in a browser source; a flat colour is for keying. */
+  background: StreamBackground
+  /** A dark band behind the words. */
+  band: boolean
+  logo: boolean
+}
+
+export interface StreamSettings extends StreamLook {
+  /** Serve the caption page to streaming programs on this computer. */
+  on: boolean
+  port: number
+  /** Also let other computers on the church network open it. */
+  lan: boolean
+  /** Also show it in a window, for capture cards and window capture. */
+  window: boolean
+  /** The display the window fills, or null for a plain window. */
+  displayId: number | null
+}
+
+export const DEFAULT_STREAM: StreamSettings = { on: false, port: 4826, lan: false, window: false, displayId: null, layout: 'lower', background: 'transparent', band: false, logo: false }
+
+export interface StreamStatus {
+  settings: StreamSettings
+  /** True when the page is being served right now. */
+  running: boolean
+  /** Why it is not running, e.g. the port is taken. */
+  error: string
+  /** The link to paste into the streaming program. */
+  url: string
+  /** The link for other computers, when that is allowed. */
+  lanUrl: string
+}
+
+/** What the singers' screen shows. */
+export interface StageFrame {
+  settings: StageSettings
+  title: string
+  /** e.g. "Verse 1". */
+  label: string
+  /** The words on the big screen now ('' when none). */
+  current: string
+  nextLabel: string
+  next: string
+  /** Slide number and count, 1-based; 0 when nothing is showing. */
+  index: number
+  total: number
+  /** 'black', 'logo', 'clear' or '' : what the room sees instead of the words. */
+  hidden: 'black' | 'logo' | 'clear' | ''
+  /** A picture, video or sound is showing: its name. */
+  media: string
 }
 
 export interface DisplayInfo {
@@ -472,6 +570,27 @@ export interface ZamarApi {
     setProjector(on: boolean): Promise<void>
     onChange(cb: (s: DisplayStatus) => void): () => void
   }
+  transitions: {
+    get(): Promise<TransitionSettings>
+    set(t: TransitionSettings): Promise<TransitionSettings>
+    onChange(cb: (t: TransitionSettings) => void): () => void
+    /** True once this computer could not keep up and Zamar switched to plain fades. */
+    slow(): Promise<boolean>
+    onSlow(cb: (slow: boolean) => void): () => void
+    /** Try the chosen effects again after a fallback. */
+    retry(): Promise<void>
+  }
+  outputs: {
+    stage(): Promise<StageSettings>
+    setStage(patch: Partial<StageSettings>): Promise<StageSettings>
+    stream(): Promise<StreamStatus>
+    setStream(patch: Partial<StreamSettings>): Promise<StreamStatus>
+    onStream(cb: (s: StreamStatus) => void): () => void
+    copyStreamLink(lan: boolean): Promise<void>
+    /** Is the background readable behind the words? */
+    contrast(): Promise<ContrastReport>
+    onContrast(cb: (c: ContrastReport) => void): () => void
+  }
   settings: {
     theme(): Promise<Theme>
     setTheme(t: Theme): Promise<Theme>
@@ -540,6 +659,13 @@ export interface ZamarApi {
 
 export interface ProjectorApi {
   onFrame(cb: (f: ProjectorFrame) => void): () => void
+  ready(): void
+  /** This screen could not keep up with the chosen transitions. */
+  slow(): void
+}
+
+export interface StageApi {
+  onFrame(cb: (f: StageFrame) => void): () => void
   ready(): void
 }
 

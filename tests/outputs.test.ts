@@ -67,6 +67,7 @@ describe('local web server for the livestream caption', () => {
 
   async function started(): Promise<number> {
     server = new LocalServer()
+    server.route('/', (_req, res) => void res.writeHead(200).end('front'))
     server.route('/hello', (_req, res) => void res.writeHead(200, { 'Content-Type': 'text/plain' }).end('hi'))
     server.route('/files/', (_req, res, url) => void res.writeHead(200).end(url.pathname))
     server.events('/events')
@@ -78,7 +79,9 @@ describe('local web server for the livestream caption', () => {
     const port = await started()
     expect(await get(port, '/hello')).toMatchObject({ status: 200, body: 'hi' })
     expect((await get(port, '/files/a.js')).body).toBe('/files/a.js')
+    expect((await get(port, '/')).body).toBe('front')
     expect((await get(port, '/other')).status).toBe(404)
+    expect((await get(port, '/main/index.js')).status).toBe(404)
     expect((await get(port, '/hello/more')).status).toBe(404)
     const post = await new Promise<number>((resolve) => http.request({ host: '127.0.0.1', port, path: '/hello', method: 'POST' }, (r) => resolve(r.statusCode ?? 0)).end())
     expect(post).toBe(405)

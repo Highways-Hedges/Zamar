@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
 import type { ZamarApi } from '../shared/types'
+import { mediaUrl } from '../shared/media'
 
 const call = (ch: string, ...args: unknown[]) => ipcRenderer.invoke(ch, ...args)
 function listen<T>(ch: string, cb: (v: T) => void): () => void {
@@ -46,6 +47,8 @@ const api: ZamarApi = {
     setBlack: (on) => call('live:black', on),
     setClear: (on) => call('live:clear', on),
     setLogo: (on) => call('live:logo', on),
+    setPaused: (p) => call('live:paused', p),
+    restartMedia: () => call('live:restart'),
     onChange: (cb) => listen('live:state', cb)
   },
   displays: {
@@ -60,7 +63,7 @@ const api: ZamarApi = {
     pickBackground: () => call('settings:pickBackground'),
     clearBackground: () => call('settings:clearBackground'),
     onTheme: (cb) => listen('settings:theme', cb),
-    mediaUrl: (file) => `zamar-media://media/${encodeURIComponent(file)}`,
+    mediaUrl: (file) => mediaUrl(file),
     logo: () => call('settings:logo'),
     setLogo: (patch) => call('settings:setLogo', patch),
     pickLogo: () => call('settings:pickLogo'),
@@ -68,6 +71,26 @@ const api: ZamarApi = {
     onLogo: (cb) => listen('settings:logo', cb),
     mode: () => call('settings:mode'),
     setMode: (m) => call('settings:setMode', m)
+  },
+  media: {
+    list: (q) => call('media:list', q),
+    get: (id) => call('media:get', id),
+    pick: () => call('media:pick'),
+    update: (id, patch) => call('media:update', id, patch),
+    remove: (id) => call('media:remove', id),
+    crop: (id, rect) => call('media:crop', id, rect),
+    useAsBackground: (id) => call('media:background', id),
+    onAdded: (cb) => listen('media:added', cb)
+  },
+  finder: {
+    keys: () => call('finder:keys'),
+    setKeys: (patch) => call('finder:setKeys', patch),
+    search: (p, q, page) => call('finder:search', p, q, page),
+    save: (p) => call('finder:save', p),
+    openBrowser: (q) => call('finder:browser', q),
+    ai: (p, d, n, style) => call('finder:ai', p, d, n, style),
+    saveAi: (id, name) => call('finder:saveAi', id, name),
+    openLink: (url) => call('finder:link', url)
   },
   importer: {
     pick: (k) => call('import:pick', k),

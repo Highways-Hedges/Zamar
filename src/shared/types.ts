@@ -47,8 +47,11 @@ export interface BibleInfo {
 export type SlideContent =
   | { kind: 'song'; text: string; footer?: string }
   | { kind: 'bible'; chunks: VerseChunk[]; reference: string; footer: string }
-  /** A picture filling the screen, e.g. a PowerPoint slide. file is a name inside the library's media folder. */
-  | { kind: 'image'; file: string }
+  /** A full-screen picture. file is a name inside the library's media folder. */
+  | { kind: 'image'; file: string; /** 0 to 80: how much to darken it. */ dim?: number; /** Small credit line, e.g. the photographer and licence. */ credit?: string }
+  | { kind: 'video'; file: string; loop: boolean; sound: boolean; dim?: number; credit?: string }
+  /** Sound only: the big screen keeps its background (and logo) while it plays. */
+  | { kind: 'audio'; file: string; title: string }
 
 export interface Slide {
   label: string
@@ -66,12 +69,98 @@ export interface BibleItemRef {
   ref: ParsedRef
 }
 
+export interface MediaItemRef {
+  kind: 'media'
+  mediaId: number
+}
+
+export type ItemRef = SongItemRef | BibleItemRef | MediaItemRef | PresentationItemRef
+
+export type MediaKind = 'image' | 'video' | 'audio'
+
+/** Where a picture came from. */
+export type MediaSource = 'file' | 'free' | 'web' | 'ai'
+
+/** One picture, video or sound file in the church's media collection. */
+export interface MediaInfo {
+  id: number
+  /** File name inside the library's media folder. */
+  file: string
+  kind: MediaKind
+  name: string
+  source: MediaSource
+  /** Licence name, e.g. "CC BY 4.0", "Pexels licence", or '' when unknown. */
+  licence: string
+  /** Credit line to show, e.g. "Photo: Jane Doe (CC BY 4.0)". */
+  credit: string
+  /** The page the picture came from, if any. */
+  sourceUrl: string
+  /** True for pictures from free-to-use libraries and AI; false for general websites. */
+  freeToUse: boolean
+  /** 0 to 80. */
+  dim: number
+  loop: boolean
+  sound: boolean
+  showCredit: boolean
+  createdAt: string
+}
+
+export type MediaPatch = Partial<Pick<MediaInfo, 'name' | 'dim' | 'loop' | 'sound' | 'showCredit'>>
+
+/** A picture found by the picture finder, not yet saved. */
+export interface FoundPicture {
+  /** Which library it came from. */
+  provider: FreeProvider
+  id: string
+  title: string
+  thumbUrl: string
+  /** Full-size picture to download. */
+  url: string
+  pageUrl: string
+  width: number
+  height: number
+  creator: string
+  licence: string
+  licenceUrl: string
+}
+
+export type FreeProvider = 'openverse' | 'wikimedia' | 'pexels' | 'pixabay'
+
+export type AiProvider = 'pollinations' | 'cloudflare'
+
+export type AiStyle = 'photo' | 'painting' | 'watercolour' | 'simple' | 'none'
+
+/** Keys the church pasted for picture services. Empty string = not set. */
+export interface PictureKeys {
+  pexels: string
+  pixabay: string
+  pollinations: string
+  cloudflareAccount: string
+  cloudflareToken: string
+}
+
+export const EMPTY_KEYS: PictureKeys = { pexels: '', pixabay: '', pollinations: '', cloudflareAccount: '', cloudflareToken: '' }
+
+/** An AI picture that was made but not saved yet. */
+export interface AiPicture {
+  id: string
+  /** data: URL to show it. */
+  dataUrl: string
+  provider: AiProvider
+  prompt: string
+}
+
+export interface CropRect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 export interface PresentationItemRef {
   kind: 'presentation'
   presentationId: number
 }
-
-export type ItemRef = SongItemRef | BibleItemRef | PresentationItemRef
 
 /** A slide show brought in from PowerPoint, Keynote or PDF: words in Zamar's style, or pictures of the slides. */
 export type PresentationMode = 'words' | 'pictures'
@@ -126,6 +215,10 @@ export interface Theme {
   align: 'center' | 'left'
   bibleMaxChars: number
   showVerseNumbers: boolean
+  /** A looping video behind the words, inside the media folder. Wins over backgroundImage. */
+  backgroundVideo: string | null
+  /** 0 to 80: how much to darken the background picture or video so words stay readable. */
+  backgroundDim: number
 }
 
 export const DEFAULT_THEME: Theme = {
@@ -137,7 +230,9 @@ export const DEFAULT_THEME: Theme = {
   backgroundImage: null,
   align: 'center',
   bibleMaxChars: 260,
-  showVerseNumbers: true
+  showVerseNumbers: true,
+  backgroundVideo: null,
+  backgroundDim: 0
 }
 
 /** The church logo and where it sits on slides. */
@@ -153,10 +248,12 @@ export interface LogoSettings {
   opacity: number
   onSongs: boolean
   onBible: boolean
+  /** Full-screen pictures, such as PowerPoint slides. */
+  onPictures: boolean
+  /** Videos often carry their own branding, so this starts off. */
+  onVideos: boolean
   /** Also when the words are hidden or nothing is showing. */
   onClear: boolean
-  /** On full-screen pictures, such as PowerPoint slides. */
-  onPictures: boolean
 }
 
 export const DEFAULT_LOGO: LogoSettings = {
@@ -167,8 +264,9 @@ export const DEFAULT_LOGO: LogoSettings = {
   opacity: 80,
   onSongs: true,
   onBible: true,
-  onClear: true,
-  onPictures: true
+  onPictures: true,
+  onVideos: false,
+  onClear: true
 }
 
 /** What a slide needs to draw the logo. */
@@ -186,6 +284,10 @@ export interface LiveState {
   logo: boolean
   /** The service item this came from, so the service list can highlight it. */
   serviceItemId: number | null
+  /** A video or sound on screen is paused. */
+  paused?: boolean
+  /** Goes up by one each time the operator restarts a video or sound. */
+  restart?: number
 }
 
 export interface StageSize {
@@ -202,6 +304,8 @@ export interface ProjectorFrame {
   logo: LogoFrame | null
   /** Show the logo alone, full screen. */
   logoScreen: boolean
+  paused: boolean
+  restart: number
 }
 
 export interface DisplayInfo {
@@ -355,6 +459,9 @@ export interface ZamarApi {
     setBlack(on: boolean): Promise<void>
     setClear(on: boolean): Promise<void>
     setLogo(on: boolean): Promise<void>
+    /** Pause or play a video or sound that is on screen. */
+    setPaused(paused: boolean): Promise<void>
+    restartMedia(): Promise<void>
     onChange(cb: (s: LiveState) => void): () => void
   }
   displays: {
@@ -379,6 +486,31 @@ export interface ZamarApi {
     mode(): Promise<UiMode | null>
     setMode(mode: UiMode): Promise<UiMode>
   }
+  media: {
+    list(q: string): Promise<MediaInfo[]>
+    get(id: number): Promise<MediaInfo | null>
+    /** Choose files from the computer. Returns what was added. */
+    pick(): Promise<MediaInfo[]>
+    update(id: number, patch: MediaPatch): Promise<MediaInfo | null>
+    remove(id: number): Promise<void>
+    /** Save a cropped copy that fits the screen shape; the item then uses it. */
+    crop(id: number, rect: CropRect): Promise<MediaInfo | null>
+    /** Use this picture or video behind every song and verse. */
+    useAsBackground(id: number): Promise<Theme>
+    /** A picture, video or sound was added from outside the main window (e.g. the web browser). */
+    onAdded(cb: (m: MediaInfo) => void): () => void
+  }
+  finder: {
+    keys(): Promise<PictureKeys>
+    setKeys(patch: Partial<PictureKeys>): Promise<PictureKeys>
+    search(provider: FreeProvider, q: string, page: number): Promise<FoundPicture[]>
+    save(p: FoundPicture): Promise<MediaInfo>
+    /** Open the built-in web browser on Google Images (or a search for q). */
+    openBrowser(q: string): Promise<void>
+    ai(provider: AiProvider, description: string, count: number, style: AiStyle): Promise<AiPicture[]>
+    saveAi(id: string, name: string): Promise<MediaInfo>
+    openLink(url: string): Promise<void>
+  }
   importer: {
     pick(kind: ImportPickKind): Promise<ImportPreview | null>
     /** Files dropped on the window. */
@@ -402,4 +534,25 @@ export interface ZamarApi {
 export interface ProjectorApi {
   onFrame(cb: (f: ProjectorFrame) => void): () => void
   ready(): void
+}
+
+/** The built-in web browser's toolbar. */
+export interface BrowserState {
+  url: string
+  title: string
+  canBack: boolean
+  canForward: boolean
+  loading: boolean
+  /** A short note for the person, e.g. "Saved". */
+  message: string
+  messageKind: 'ok' | 'error' | ''
+}
+
+export interface BrowserToolbarApi {
+  go(text: string): void
+  back(): void
+  forward(): void
+  reload(): void
+  usePicture(): void
+  onState(cb: (s: BrowserState) => void): () => void
 }

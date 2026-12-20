@@ -7,8 +7,21 @@ import { fitVerses } from '../shared/bible'
 import { getSong } from './songs'
 import { getPresentation } from './presentations'
 import type { BibleStore } from './bibles'
+import { getMedia } from './media'
 
 export function buildItem(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, theme: Theme): PresentItem | null {
+  if (ref.kind === 'media') {
+    const m = getMedia(db, ref.mediaId)
+    if (!m) return null
+    const credit = m.showCredit && m.credit ? m.credit : undefined
+    const content: Slide['content'] =
+      m.kind === 'image'
+        ? { kind: 'image', file: m.file, dim: m.dim, credit }
+        : m.kind === 'video'
+          ? { kind: 'video', file: m.file, loop: m.loop, sound: m.sound, dim: m.dim, credit }
+          : { kind: 'audio', file: m.file, title: m.name }
+    return { ref, title: m.name, subtitle: m.credit, slides: [{ label: m.name, content }] }
+  }
   if (ref.kind === 'song') {
     const song = getSong(db, ref.songId)
     if (!song) return null
@@ -43,6 +56,7 @@ export function buildItem(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, th
       }))
     }
   }
+  if (ref.kind !== 'bible') return null
   const info = bibles.get(ref.bibleId)
   if (!info) return null
   const verses = bibles.verses(ref.bibleId, ref.ref)

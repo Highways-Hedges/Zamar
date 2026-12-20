@@ -35,6 +35,19 @@ function sqliteBytes(build: (d: DatabaseSync) => void): Uint8Array {
   return new Uint8Array(fs.readFileSync(file))
 }
 
+describe('libraries opened by a test build', () => {
+  it('gains the missing table whichever test build made it', () => {
+    for (const made of ['presentations', 'media']) {
+      const d = new DatabaseSync(':memory:')
+      d.exec(`CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL); CREATE TABLE ${made} (id INTEGER PRIMARY KEY, title TEXT, created_at TEXT); PRAGMA user_version = 2`)
+      migrate(d)
+      const tables = (d.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map((r) => r.name)
+      expect(tables).toContain('presentations')
+      expect(tables).toContain('media')
+    }
+  })
+})
+
 describe('PowerPoint words', () => {
   it('turns an unlabelled lyric deck into a song with a chorus and order', () => {
     const deck = readPptx(bytes('song.pptx'))

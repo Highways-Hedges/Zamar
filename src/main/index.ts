@@ -1,9 +1,36 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, net, protocol, shell, type Session, type WebContentsView } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
-import { createHash } from 'node:crypto'
-import { pathToFileURL } from 'node:url'
-import { DEFAULT_LOGO, DEFAULT_THEME, type LogoSettings, type ItemRef, type LiveState, type PresentItem, type ProjectorFrame, type SongInput, type Theme, type ImportPickKind, type ImportOptions, type ImportPreview, type DisplayStatus } from '../shared/types'
+import { createHash, randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
+import {
+  DEFAULT_LOGO,
+  DEFAULT_THEME,
+  EMPTY_KEYS,
+  type AiPicture,
+  type AiProvider,
+  type CropRect,
+  type FoundPicture,
+  type FreeProvider,
+  type LogoSettings,
+  type ItemRef,
+  type LiveState,
+  type MediaInfo,
+  type MediaPatch,
+  type PictureKeys,
+  type PresentItem,
+  type ProjectorFrame,
+  type SongInput,
+  type Theme,
+  type ImportPickKind,
+  type ImportOptions,
+  type ImportPreview,
+  type DisplayStatus
+} from '../shared/types'
+import { AUDIO_EXTENSIONS, IMAGE_EXTENSIONS, mediaUrl as sharedMediaUrl, mimeOf, parseRange, VIDEO_EXTENSIONS } from '../shared/media'
+import { addMedia, addMediaFile, decodeDataUrl, getMedia, listMedia, MAX_DOWNLOAD, pictureExtension, removeMedia, replaceMediaFile, storeBytes, updateMedia } from './media'
+import { AI_STYLES, aiPrompt, allowedPictureHost, creditLine, KEY_LINKS, makeAiPicture, NeedsKeyError, searchFree, ServiceError, type AiStyle, type Fetch } from './finder'
+import { WebFinder, type PicturePick } from './webfinder'
 import { openLibrary, dailyBackup, getSetting, setSetting, type Library } from './library'
 import { BibleStore } from './bibles'
 import { deleteSong, getSong, restoreVersion, saveSong, searchSongs, songHistory } from './songs'
@@ -28,13 +55,16 @@ let live: LiveController
 let projector: ProjectorManager
 let importer: Importer
 let operator: BrowserWindow | null = null
+let webFinder: WebFinder
 let recovered = false
 let runningMarker = ''
 
-function loadPage(win: BrowserWindow, page: 'operator' | 'projector' | 'convert'): void {
+function loadPage(win: BrowserWindow | WebContentsView, page: 'operator' | 'projector' | 'browser' | 'convert', query: Record<string, string> = {}): void {
   const dev = process.env.ELECTRON_RENDERER_URL
-  if (dev) void win.loadURL(`${dev}/${page}/index.html`)
-  else void win.loadFile(path.join(__dirname, `../renderer/${page}/index.html`))
+  const wc = win.webContents
+  const qs = new URLSearchParams(query).toString()
+  if (dev) void wc.loadURL(`${dev}/${page}/index.html${qs ? '?' + qs : ''}`)
+  else void wc.loadFile(path.join(__dirname, `../renderer/${page}/index.html`), { query })
 }
 
 function theme(): Theme {
@@ -42,8 +72,59 @@ function theme(): Theme {
 }
 
 function mediaUrl(file: string | null): string | null {
-  return file ? `zamar-media://media/${encodeURIComponent(file)}` : null
+  return file ? sharedMediaUrl(file) : null
 }
+
+function pictureKeys(): PictureKeys {
+  return { ...EMPTY_KEYS, ...getSetting<Partial<PictureKeys>>(lib, 'pictureKeys', {}) }
+}
+
+/** Internet requests go through Electron, so the computer's proxy settings are used. */
+const netFetch: Fetch = (url, init) => net.fetch(url, init as RequestInit)
+
+/** A message for the person when a picture service fails. */
+function serviceMessage(e: unknown): Error {
+  if (e instanceof NeedsKeyError) return new Error(`needs-key:${e.provider}`)
+  if (e instanceof ServiceError) {
+    if (e.status === 0) return new Error(t('finder.offline'))
+    if (e.status === 401 || e.status === 403) return new Error(t('finder.badKey'))
+    if (e.status === 402 || e.status === 429) return new Error(t('finder.tooMany'))
+    return new Error(t('finder.failed'))
+  }
+  return e instanceof Error ? e : new Error(String(e))
+}
+
+/** Download a picture from the internet, at most MAX_DOWNLOAD bytes, and store it. */
+async function downloadPicture(url: string, fetcher: Fetch, headers: Record<string, string> = {}): Promise<string> {
+  if (url.startsWith('data:')) {
+    const d = decodeDataUrl(url)
+    if (!d) throw new Error(t('web.notPicture'))
+    return storeBytes(lib.mediaDir, d.bytes, d.ext)
+  }
+  if (!allowedPictureHost(url)) throw new Error(t('web.notPicture'))
+  let res: Response
+  try {
+    res = await fetcher(url, { headers })
+  } catch {
+    throw new Error(t('finder.offline'))
+  }
+  if (!res.ok) throw new Error(t('finder.failed'))
+  const size = Number(res.headers.get('content-length') ?? 0)
+  if (size > MAX_DOWNLOAD) throw new Error(t('web.tooBig'))
+  const bytes = new Uint8Array(await res.arrayBuffer())
+  if (bytes.length > MAX_DOWNLOAD) throw new Error(t('web.tooBig'))
+  const ext = pictureExtension(res.headers.get('content-type'), bytes)
+  if (!ext) throw new Error(t('web.notPicture'))
+  return storeBytes(lib.mediaDir, bytes, ext)
+}
+
+function mediaAdded(m: MediaInfo): MediaInfo {
+  broadcast('media:added', m)
+  return m
+}
+
+/** AI pictures made but not saved yet; only the latest batch is kept. */
+const aiCache = new Map<string, { bytes: Uint8Array; ext: string; provider: AiProvider; prompt: string }>()
 
 function logo(): LogoSettings {
   return { ...DEFAULT_LOGO, ...getSetting<Partial<LogoSettings>>(lib, 'logo', {}) }
@@ -80,14 +161,15 @@ function frame(): ProjectorFrame {
     theme: th,
     backgroundUrl: mediaUrl(th.backgroundImage),
     logo: logoUrl ? { url: logoUrl, settings: lg } : null,
-    logoScreen: s.logo && !!logoUrl
+    logoScreen: s.logo && !!logoUrl,
+    paused: !!s.paused,
+    restart: s.restart ?? 0
   }
 }
 
 function broadcast(channel: string, payload: unknown): void {
-  for (const w of BrowserWindow.getAllWindows()) {
-    if (!w.isDestroyed() && !projector.isProjectorContents(w.webContents.id)) w.webContents.send(channel, payload)
-  }
+  // Only the main window listens; the projector gets whole frames, the web browser its own state.
+  if (operator && !operator.isDestroyed()) operator.webContents.send(channel, payload)
 }
 
 function bundledBiblesDir(): string {
@@ -204,6 +286,8 @@ function registerIpc(): void {
   h('live:black', (_e, on: boolean) => live.setBlack(on))
   h('live:clear', (_e, on: boolean) => live.setClear(on))
   h('live:logo', (_e, on: boolean) => live.setLogo(on && !!logo().file))
+  h('live:paused', (_e, paused: boolean) => live.setPaused(!!paused))
+  h('live:restart', () => live.restartMedia())
   // displays
   h('displays:status', () => projector.status())
   h('displays:choose', (_e, id: number) => projector.choose(id))
@@ -211,7 +295,9 @@ function registerIpc(): void {
   // settings
   h('settings:theme', () => theme())
   h('settings:setTheme', (_e, t: Theme) => {
-    setSetting(lib, 'theme', { ...theme(), ...t })
+    const next = { ...theme(), ...t }
+    next.backgroundDim = Math.max(0, Math.min(80, Math.round(Number(next.backgroundDim) || 0)))
+    setSetting(lib, 'theme', next)
     themeChanged()
     return theme()
   })
@@ -222,12 +308,12 @@ function registerIpc(): void {
       filters: [{ name: t('settings.pictures'), extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif'] }]
     })
     if (res.canceled || !res.filePaths[0]) return theme()
-    setSetting(lib, 'theme', { ...theme(), backgroundImage: storeMedia(res.filePaths[0]) })
+    setSetting(lib, 'theme', { ...theme(), backgroundImage: storeMedia(res.filePaths[0]), backgroundVideo: null })
     themeChanged()
     return theme()
   })
   h('settings:clearBackground', () => {
-    setSetting(lib, 'theme', { ...theme(), backgroundImage: null })
+    setSetting(lib, 'theme', { ...theme(), backgroundImage: null, backgroundVideo: null })
     themeChanged()
     return theme()
   })
@@ -264,6 +350,131 @@ function registerIpc(): void {
     setSetting(lib, 'ui.mode', mode)
     return mode
   })
+  // pictures, videos and sound
+  h('media:list', (_e, q: string) => listMedia(lib.db, String(q ?? '')))
+  h('media:get', (_e, id: number) => getMedia(lib.db, id))
+  h('media:pick', async () => {
+    const res = await dialog.showOpenDialog(operator!, {
+      title: t('media.pickTitle'),
+      properties: ['openFile', 'multiSelections'],
+      filters: [
+        { name: t('media.pickFilter'), extensions: [...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS, ...AUDIO_EXTENSIONS] },
+        { name: t('settings.pictures'), extensions: IMAGE_EXTENSIONS },
+        { name: t('media.videos'), extensions: VIDEO_EXTENSIONS },
+        { name: t('media.sounds'), extensions: AUDIO_EXTENSIONS }
+      ]
+    })
+    if (res.canceled) return []
+    return res.filePaths.map((f) => addMediaFile(lib.db, lib.mediaDir, f)).filter((m): m is MediaInfo => !!m)
+  })
+  h('media:update', (_e, id: number, patch: MediaPatch) => {
+    const m = updateMedia(lib.db, id, patch)
+    mediaChanged(id)
+    return m
+  })
+  h('media:remove', (_e, id: number) => removeMedia(lib.db, id))
+  h('media:crop', (_e, id: number, rect: CropRect) => {
+    const m = getMedia(lib.db, id)
+    if (!m || m.kind !== 'image') return null
+    const img = nativeImage.createFromPath(path.join(lib.mediaDir, m.file))
+    if (img.isEmpty()) throw new Error(t('crop.cannot'))
+    const size = img.getSize()
+    const r = {
+      x: Math.max(0, Math.min(size.width - 1, Math.round(rect.x))),
+      y: Math.max(0, Math.min(size.height - 1, Math.round(rect.y))),
+      width: 0,
+      height: 0
+    }
+    r.width = Math.max(1, Math.min(size.width - r.x, Math.round(rect.width)))
+    r.height = Math.max(1, Math.min(size.height - r.y, Math.round(rect.height)))
+    const cropped = img.crop(r)
+    const png = m.file.toLowerCase().endsWith('.png')
+    const bytes = png ? cropped.toPNG() : cropped.toJPEG(92)
+    const file = storeBytes(lib.mediaDir, bytes, png ? 'png' : 'jpg')
+    const next = replaceMediaFile(lib.db, id, file)
+    mediaChanged(id)
+    return next
+  })
+  h('media:background', (_e, id: number) => {
+    const m = getMedia(lib.db, id)
+    if (m?.kind === 'image') setSetting(lib, 'theme', { ...theme(), backgroundImage: m.file, backgroundVideo: null })
+    else if (m?.kind === 'video') setSetting(lib, 'theme', { ...theme(), backgroundVideo: m.file })
+    themeChanged()
+    return theme()
+  })
+  // picture finder
+  h('finder:keys', () => pictureKeys())
+  h('finder:setKeys', (_e, patch: Partial<PictureKeys>) => {
+    const next = { ...pictureKeys() }
+    for (const k of Object.keys(EMPTY_KEYS) as (keyof PictureKeys)[]) if (typeof patch[k] === 'string') next[k] = patch[k]!.trim()
+    setSetting(lib, 'pictureKeys', next)
+    return next
+  })
+  h('finder:search', async (_e, provider: FreeProvider, q: string, page: number) => {
+    try {
+      return await searchFree(netFetch, provider, String(q ?? ''), Number(page) || 1, pictureKeys())
+    } catch (e) {
+      throw serviceMessage(e)
+    }
+  })
+  h('finder:save', async (_e, p: FoundPicture) => {
+    const file = await downloadPicture(p.url, netFetch, { 'User-Agent': 'Zamar/0.3 (https://github.com/Highways-Hedges/Zamar)' })
+    return mediaAdded(
+      addMedia(lib.db, { file, kind: 'image', name: p.title.slice(0, 120), source: 'free', licence: p.licence, credit: creditLine(p), sourceUrl: p.pageUrl, freeToUse: true })
+    )
+  })
+  h('finder:browser', (_e, q: string) => webFinder.open(String(q ?? '')))
+  h('finder:ai', async (_e, provider: AiProvider, description: string, count: number, style: AiStyle = 'photo') => {
+    const prompt = aiPrompt(String(description ?? ''), AI_STYLES.includes(style) ? style : 'photo')
+    const n = Math.max(1, Math.min(4, Math.round(Number(count) || 4)))
+    aiCache.clear()
+    const results = await Promise.allSettled(
+      Array.from({ length: n }, () => makeAiPicture(netFetch, provider, prompt, Math.floor(Math.random() * 2_000_000_000), pictureKeys()))
+    )
+    const out: AiPicture[] = []
+    for (const r of results) {
+      if (r.status !== 'fulfilled') continue
+      const ext = pictureExtension(r.value.contentType, r.value.bytes)
+      if (!ext) continue
+      const id = randomUUID()
+      aiCache.set(id, { bytes: r.value.bytes, ext, provider, prompt: String(description ?? '') })
+      out.push({ id, provider, prompt: String(description ?? ''), dataUrl: `data:image/${ext === 'jpg' ? 'jpeg' : ext};base64,${Buffer.from(r.value.bytes).toString('base64')}` })
+    }
+    if (!out.length) {
+      const failed = results.find((r) => r.status === 'rejected') as PromiseRejectedResult | undefined
+      throw serviceMessage(failed?.reason ?? new Error(t('finder.failed')))
+    }
+    return out
+  })
+  h('finder:saveAi', (_e, id: string, name: string) => {
+    const pic = aiCache.get(id)
+    if (!pic) throw new Error(t('finder.failed'))
+    const file = storeBytes(lib.mediaDir, pic.bytes, pic.ext)
+    const service = pic.provider === 'pollinations' ? 'Pollinations' : 'Cloudflare'
+    return mediaAdded(
+      addMedia(lib.db, {
+        file,
+        kind: 'image',
+        name: (name || pic.prompt).slice(0, 120),
+        source: 'ai',
+        licence: 'AI',
+        credit: `Made with AI (${service})`,
+        sourceUrl: '',
+        freeToUse: true
+      })
+    )
+  })
+  h('finder:link', (_e, url: string) => {
+    // Only the sign-up pages Zamar itself links to.
+    if (Object.values(KEY_LINKS).includes(url)) void shell.openExternal(url)
+  })
+  // the built-in web browser's toolbar
+  const fromToolbar = (e: Electron.IpcMainEvent) => webFinder.isToolbar(e.sender.id)
+  ipcMain.on('browser:go', (e, text: string) => fromToolbar(e) && webFinder.go(String(text ?? '')))
+  ipcMain.on('browser:back', (e) => fromToolbar(e) && webFinder.back())
+  ipcMain.on('browser:forward', (e) => fromToolbar(e) && webFinder.forward())
+  ipcMain.on('browser:reload', (e) => fromToolbar(e) && webFinder.reload())
+  ipcMain.on('browser:use', (e) => fromToolbar(e) && void webFinder.useLargest())
   // import
   h('import:pick', async (_e, kind: ImportPickKind) => {
     const filters: Record<ImportPickKind, Electron.FileFilter[]> = {
@@ -308,6 +519,28 @@ function registerIpc(): void {
   ipcMain.on('projector:ready', () => projector.markReady())
 }
 
+/** A picture's settings changed: rebuild it if it is on screen. */
+function mediaChanged(id: number): void {
+  const ref = live.state.item?.ref
+  if (ref?.kind === 'media' && ref.mediaId === id) refreshLive()
+}
+
+/** Save a picture picked in the built-in web browser. */
+async function saveWebPicture(pick: PicturePick, ses: Session): Promise<string> {
+  const fetcher: Fetch = (url, init) => ses.fetch(url, init as RequestInit)
+  const file = await downloadPicture(pick.src, fetcher, pick.pageUrl.startsWith('http') ? { Referer: pick.pageUrl } : {})
+  let host = ''
+  try {
+    host = new URL(pick.src.startsWith('data:') ? pick.pageUrl : pick.src).hostname.replace(/^www\./, '')
+  } catch {
+    // no host to show
+  }
+  const name = (pick.alt || pick.pageTitle || t('web.pictureName')).replace(/\s+/g, ' ').trim().slice(0, 120)
+  const m = addMedia(lib.db, { file, kind: 'image', name, source: 'web', licence: '', credit: host ? `Picture: ${host}` : '', sourceUrl: pick.pageUrl, freeToUse: false })
+  mediaAdded(m)
+  return m.name
+}
+
 function logoChanged(): LogoSettings {
   const l = logo()
   projector.send()
@@ -347,10 +580,37 @@ async function start(): Promise<void> {
   dailyBackup(lib)
   setInterval(() => dailyBackup(lib), 60 * 60 * 1000)
 
-  protocol.handle('zamar-media', (req) => {
+  // Files from the media folder, with byte ranges so videos can loop and jump.
+  protocol.handle('zamar-media', async (req) => {
     const name = decodeURIComponent(new URL(req.url).pathname.replace(/^\//, ''))
     const file = path.join(lib.mediaDir, path.basename(name))
-    return net.fetch(pathToFileURL(file).toString())
+    let size: number
+    try {
+      size = (await fs.promises.stat(file)).size
+    } catch {
+      return new Response(null, { status: 404 })
+    }
+    const type = mimeOf(file)
+    if (size === 0) return new Response(new Uint8Array(0), { status: 200, headers: { 'Content-Type': type } })
+    const range = parseRange(req.headers.get('range'), size)
+    if (range === 'invalid') return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } })
+    const { start, end } = range ?? { start: 0, end: size - 1 }
+    const body = Readable.toWeb(fs.createReadStream(file, { start, end })) as unknown as ReadableStream
+    return new Response(body, {
+      status: range ? 206 : 200,
+      headers: {
+        'Content-Type': type,
+        'Content-Length': String(end - start + 1),
+        'Accept-Ranges': 'bytes',
+        ...(range ? { 'Content-Range': `bytes ${start}-${end}/${size}` } : {})
+      }
+    })
+  })
+
+  webFinder = new WebFinder({
+    mode: () => uiMode() ?? 'simple',
+    loadToolbar: (view, mode) => loadPage(view, 'browser', { mode }),
+    save: saveWebPicture
   })
 
   projector = new ProjectorManager({
@@ -389,6 +649,7 @@ app.on('before-quit', () => {
   try {
     projector?.destroy()
     closeConverter()
+    webFinder?.close()
     live?.persist()
     if (runningMarker) fs.rmSync(runningMarker, { force: true })
     bibles?.closeAll()

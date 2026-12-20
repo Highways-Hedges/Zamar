@@ -13,13 +13,24 @@ export function LivePanel({ live, theme, stage }: Props) {
   const slide = live.item?.slides[live.index]
   const next = live.item?.slides[live.index + 1]
   const bg = theme.backgroundImage ? window.zamar.settings.mediaUrl(theme.backgroundImage) : null
-  const nextText = next ? (next.content.kind === 'song' ? next.content.text.split('\n')[0] : next.content.kind === 'image' ? t('livepanel.picture') : next.content.reference) : null
+  const nextText = next ? (next.content.kind === 'song' ? next.content.text.split('\n')[0] : next.content.kind === 'bible' ? next.content.reference : next.content.kind === 'image' ? t('livepanel.picture') : '') : null
+  const playing = slide && (slide.content.kind === 'video' || slide.content.kind === 'audio') ? slide.content : null
   return (
     <section>
       <h2 className="h2 live">{t('livepanel.title')}</h2>
       <div className="liveframe">
-        <SlideView slide={slide?.content ?? null} theme={theme} backgroundUrl={bg} black={live.black} clear={live.clear} logo={logoFrame} logoScreen={live.logo} stage={stage} fit />
+        <SlideView slide={slide?.content ?? null} theme={theme} backgroundUrl={bg} black={live.black} clear={live.clear} logo={logoFrame} logoScreen={live.logo} stage={stage} fit media="mirror" paused={live.paused} restart={live.restart} />
       </div>
+      {playing ? (
+        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+          <button className="btn" style={{ flex: 1 }} onClick={() => void window.zamar.live.setPaused(!live.paused)}>
+            {live.paused ? t('livepanel.play') : t('livepanel.pause')}
+          </button>
+          <button className="btn" style={{ flex: 1 }} onClick={() => void window.zamar.live.restartMedia()}>
+            {t('livepanel.restart')}
+          </button>
+        </div>
+      ) : null}
       <div className="hint" style={{ marginTop: 8 }}>
         {next ? t('livepanel.next', { label: next.label, text: nextText ?? '' }) : live.item ? t('livepanel.last') : t('livepanel.nothing')}
       </div>

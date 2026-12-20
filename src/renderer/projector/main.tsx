@@ -18,7 +18,7 @@ function Projector() {
     }
   }, [])
   if (!frame) return null
-  return <SlideView slide={frame.slide} theme={frame.theme} backgroundUrl={frame.backgroundUrl} black={frame.black} clear={frame.clear} logo={frame.logo} logoScreen={frame.logoScreen} stage={size} />
+  return <SlideView slide={frame.slide} theme={frame.theme} backgroundUrl={frame.backgroundUrl} black={frame.black} clear={frame.clear} logo={frame.logo} logoScreen={frame.logoScreen} stage={size} media="play" paused={frame.paused} restart={frame.restart} />
 }
 
 createRoot(document.getElementById('root')!).render(<Projector />)

@@ -22,7 +22,7 @@ export function LogoSettingsSection() {
   const api = window.zamar.settings
   // The new settings come back to every window through settings.onLogo.
   const set = (patch: Partial<LogoSettings>) => void api.setLogo(patch)
-  const check = (key: 'show' | 'onSongs' | 'onBible' | 'onClear' | 'onPictures', label: WordKey, bold = false) => (
+  const check = (key: 'show' | 'onSongs' | 'onBible' | 'onPictures' | 'onVideos' | 'onClear', label: WordKey, bold = false) => (
     <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: bold ? 600 : 400 }}>
       <input type="checkbox" checked={logo[key]} onChange={(e) => set({ [key]: e.target.checked })} /> {t(label)}
     </label>
@@ -88,6 +88,7 @@ export function LogoSettingsSection() {
               {check('onSongs', 'logo.onSongs')}
               {check('onBible', 'logo.onBible')}
               {check('onPictures', 'logo.onPictures')}
+              {check('onVideos', 'logo.onVideos')}
               {check('onClear', 'logo.onClear')}
             </div>
           </div>

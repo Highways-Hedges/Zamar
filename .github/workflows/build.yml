@@ -106,12 +106,21 @@ jobs:
           pattern: zamar-*
           path: files
           merge-multiple: true
-      - name: Replace the "Latest test build" release
+      - name: Replace the test build release
         run: |
           ls -la files
-          gh release delete test-build --cleanup-tag --yes || true
+          # main keeps "Latest test build"; every other branch gets its own test release,
+          # so builds of work in progress never replace each other.
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            TAG=test-build
+            TITLE="Latest test build"
+          else
+            TAG="test-$(echo "$GITHUB_REF_NAME" | sed 's#^claude/##; s#[^A-Za-z0-9._-]#-#g')"
+            TITLE="Test build ($GITHUB_REF_NAME)"
+          fi
+          gh release delete "$TAG" --cleanup-tag --yes || true
           cat > notes.md <<NOTES
-          Latest test build of Zamar, made automatically from branch \`${GITHUB_REF_NAME}\` (commit ${GITHUB_SHA::7}).
+          Test build of Zamar, made automatically from branch \`${GITHUB_REF_NAME}\` (commit ${GITHUB_SHA::7}).
 
           **Windows:** download \`Zamar-Setup-….exe\`. Windows may say "Windows protected your PC": click **More info**, then **Run anyway**.
 
@@ -119,7 +128,7 @@ jobs:
 
           These warnings appear because test builds are not yet signed with a paid certificate.
           NOTES
-          gh release create test-build files/* --prerelease --title "Latest test build" --notes-file notes.md --target "$GITHUB_SHA"
+          gh release create "$TAG" files/* --prerelease --title "$TITLE" --notes-file notes.md --target "$GITHUB_SHA"
 
   release:
     name: Draft release

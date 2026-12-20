@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { DisplayStatus, ItemRef, LiveState, LogoSettings, PresentItem, Service, ServiceItem, Theme } from '../../shared/types'
+import type { DisplayStatus, ItemRef, LiveState, LogoSettings, MediaInfo, MediaPatch, PresentItem, Service, ServiceItem, Theme } from '../../shared/types'
+import { suggestWords } from '../../shared/media'
 import { DEFAULT_LOGO, DEFAULT_THEME } from '../../shared/types'
 import type { UiMode } from '../../shared/words'
 import { makeUi, UiProvider } from './ui'
@@ -11,6 +12,9 @@ import { LivePanel } from './LivePanel'
 import { SongEditor, type EditorTarget } from './SongEditor'
 import { ImportDialog } from './ImportDialog'
 import { SettingsDialog } from './SettingsDialog'
+import { MediaPanel } from './MediaPanel'
+import { PictureFinder } from './PictureFinder'
+import { CropDialog } from './CropDialog'
 
 const api = window.zamar
 
@@ -23,13 +27,15 @@ export function App() {
   const [theme, setTheme] = useState<Theme>(DEFAULT_THEME)
   const [display, setDisplay] = useState<DisplayStatus | null>(null)
   const [live, setLive] = useState<LiveState>({ item: null, index: 0, black: false, clear: false, logo: false, serviceItemId: null })
-  const [tab, setTab] = useState<'songs' | 'bible'>('songs')
+  const [tab, setTab] = useState<'songs' | 'bible' | 'media'>('songs')
   const [selected, setSelected] = useState<Selected | null>(null)
   const [services, setServices] = useState<Service[]>([])
   const [serviceId, setServiceId] = useState<number | null>(null)
   const [items, setItems] = useState<ServiceItem[]>([])
   const [editor, setEditor] = useState<EditorTarget | null>(null)
-  const [dialog, setDialog] = useState<'import' | 'settings' | null>(null)
+  const [dialog, setDialog] = useState<'import' | 'settings' | 'finder' | 'crop' | null>(null)
+  const [media, setMedia] = useState<MediaInfo | null>(null)
+  const [mediaNote, setMediaNote] = useState('')
   const [libraryVersion, setLibraryVersion] = useState(0)
   const [recovered, setRecovered] = useState(false)
   const [logo, setLogo] = useState<LogoSettings>(DEFAULT_LOGO)
@@ -48,7 +54,18 @@ export function App() {
     void api.settings.logo().then(setLogo)
     void api.settings.mode().then(setMode)
     void loadServices()
-    const offs = [api.live.onChange(setLive), api.displays.onChange(setDisplay), api.settings.onTheme(setTheme), api.settings.onLogo(setLogo)]
+    const offs = [
+      api.live.onChange(setLive),
+      api.displays.onChange(setDisplay),
+      api.settings.onTheme(setTheme),
+      api.settings.onLogo(setLogo),
+      // A picture saved from the web browser or the picture finder: show it.
+      api.media.onAdded((m) => {
+        setLibraryVersion((v) => v + 1)
+        setTab('media')
+        void select({ kind: 'media', mediaId: m.id })
+      })
+    ]
     return () => offs.forEach((o) => o())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -71,16 +88,46 @@ export function App() {
     void api.services.items(serviceId).then(setItems)
   }, [serviceId])
 
+  // The last item asked for; a slower, older request never replaces a newer pick.
+  const wanted = useRef<{ ref: ItemRef; serviceItemId: number | null; seq: number } | null>(null)
   const select = useCallback(async (ref: ItemRef, serviceItemId: number | null = null) => {
+    const seq = (wanted.current?.seq ?? 0) + 1
+    wanted.current = { ref, serviceItemId, seq }
     const item = await api.items.build(ref)
+    if (wanted.current?.seq !== seq) return item
     if (item) setSelected({ item, serviceItemId })
     else setSelected(null)
     return item
   }, [])
 
+  // The selected picture's details, for its settings (darken, loop, crop…).
+  const selectedMediaId = selected?.item.ref.kind === 'media' ? selected.item.ref.mediaId : null
+  useEffect(() => {
+    setMediaNote('')
+    if (selectedMediaId == null) setMedia(null)
+    else void api.media.get(selectedMediaId).then(setMedia)
+  }, [selectedMediaId, libraryVersion])
+
+  const changeMedia = useCallback(
+    async (patch: MediaPatch) => {
+      if (selectedMediaId == null) return
+      setMedia(await api.media.update(selectedMediaId, patch))
+      if (selected) void select(selected.item.ref, selected.serviceItemId)
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedMediaId, selected]
+  )
+
+  // Search words for the picture finder, from the slide on screen or the one picked.
+  const suggestions = useMemo(
+    () => suggestWords(live.item?.slides[live.index]?.content ?? selected?.item.slides[0]?.content),
+    [live.item, live.index, selected]
+  )
+
   // Rebuild the selected item when the theme or library changes (e.g. after a song edit).
   useEffect(() => {
-    if (selected) void select(selected.item.ref, selected.serviceItemId)
+    const w = wanted.current
+    if (w && selected) void select(w.ref, w.serviceItemId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [theme, libraryVersion])
 
@@ -276,6 +323,9 @@ export function App() {
               <button role="tab" aria-selected={tab === 'bible'} className={`tab ${tab === 'bible' ? 'active' : ''}`} onClick={() => setTab('bible')}>
                 {t('tab.bible')}
               </button>
+              <button role="tab" aria-selected={tab === 'media'} className={`tab ${tab === 'media' ? 'active' : ''}`} onClick={() => setTab('media')}>
+                {t('tab.media')}
+              </button>
               <button className="tab" onClick={() => setDialog('import')}>
                 {t('tab.import')}
               </button>
@@ -288,8 +338,19 @@ export function App() {
                 onPick={(id) => void select({ kind: 'song', songId: id })}
                 onNew={() => setEditor({ songId: null })}
               />
-            ) : (
+            ) : tab === 'bible' ? (
               <BiblePanel inputRef={bibleInput} version={libraryVersion} onPick={(ref) => void select(ref)} />
+            ) : (
+              <MediaPanel
+                version={libraryVersion}
+                selectedId={selectedMediaId}
+                onPick={(id) => void select({ kind: 'media', mediaId: id })}
+                onFind={() => setDialog('finder')}
+                onAdded={(added) => {
+                  setLibraryVersion((v) => v + 1)
+                  void select({ kind: 'media', mediaId: added[0].id })
+                }}
+              />
             )}
           </aside>
 
@@ -305,6 +366,22 @@ export function App() {
                 if (!selected || serviceId == null) return
                 setItems(await api.services.add(serviceId, selected.item.ref, selected.item.title))
               }}
+              media={media}
+              note={mediaNote}
+              onMediaChange={(patch) => void changeMedia(patch)}
+              onCrop={() => setDialog('crop')}
+              onUseBackground={async () => {
+                if (selectedMediaId == null) return
+                setTheme(await api.media.useAsBackground(selectedMediaId))
+                setMediaNote(t('media.backgroundSet'))
+              }}
+              onRemoveMedia={async () => {
+                if (selectedMediaId == null) return
+                await api.media.remove(selectedMediaId)
+                wanted.current = null
+                setSelected(null)
+                setLibraryVersion((v) => v + 1)
+              }}
             />
           </main>
 
@@ -315,7 +392,7 @@ export function App() {
               liveId={live.serviceItemId}
               onPick={async (it) => {
                 const item = await select(it.ref, it.id)
-                if (item) setTab(it.ref.kind === 'bible' ? 'bible' : 'songs')
+                if (item) setTab(it.ref.kind === 'bible' ? 'bible' : it.ref.kind === 'media' ? 'media' : 'songs')
               }}
               onMove={async (id, d) => setItems(await api.services.move(id, d))}
               onRemove={async (id) => setItems(await api.services.removeItem(id))}
@@ -351,6 +428,7 @@ export function App() {
             }}
             onDeleted={() => {
               setEditor(null)
+              wanted.current = null
               setSelected(null)
               setLibraryVersion((v) => v + 1)
             }}
@@ -363,6 +441,30 @@ export function App() {
             onPasteLyrics={() => {
               setDialog(null)
               setEditor({ songId: null })
+            }}
+          />
+        ) : null}
+        {dialog === 'finder' ? (
+          <PictureFinder
+            suggestions={suggestions}
+            onClose={() => setDialog(null)}
+            onSaved={(m) => {
+              setDialog(null)
+              setLibraryVersion((v) => v + 1)
+              setTab('media')
+              void select({ kind: 'media', mediaId: m.id })
+            }}
+          />
+        ) : null}
+        {dialog === 'crop' && media ? (
+          <CropDialog
+            media={media}
+            stage={display?.stage ?? { width: 1920, height: 1080 }}
+            onClose={() => setDialog(null)}
+            onSaved={(m) => {
+              setDialog(null)
+              setMedia(m)
+              setLibraryVersion((v) => v + 1)
             }}
           />
         ) : null}

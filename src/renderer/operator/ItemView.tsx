@@ -1,4 +1,5 @@
-import type { LiveState, Theme } from '../../shared/types'
+import { useState } from 'react'
+import type { LiveState, MediaInfo, MediaPatch, Theme } from '../../shared/types'
 import { SlideView } from '../common/SlideView'
 import type { Selected } from './App'
 import { useUi } from './ui'
@@ -11,14 +12,23 @@ interface Props {
   onGoLive(index: number): void
   onEdit(songId: number): void
   onAddToService(): void
+  /** The picture, video or sound when the selected item is one. */
+  media?: MediaInfo | null
+  onMediaChange?(patch: MediaPatch): void
+  onCrop?(): void
+  onUseBackground?(): void
+  onRemoveMedia?(): void
+  /** A short note after an action, e.g. "Background set". */
+  note?: string
 }
 
 function sameRef(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b)
 }
 
-export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAddToService }: Props) {
+export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAddToService, media, onMediaChange, onCrop, onUseBackground, onRemoveMedia, note }: Props) {
   const { t, logoFrame } = useUi()
+  const [confirmRemove, setConfirmRemove] = useState(false)
   if (!selected) {
     return (
       <div className="empty">
@@ -62,6 +72,75 @@ export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAdd
           {t('item.add')}
         </button>
       </div>
+      {item.ref.kind === 'media' && media ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {media.freeToUse ? (
+            <span className="freebadge">{t('media.free', { licence: media.licence || '?' })}</span>
+          ) : media.source === 'web' ? (
+            <span className="webwarn">⚠ {t('media.webWarn')}</span>
+          ) : null}
+          <div className="mediactl">
+            {media.kind !== 'audio' ? (
+              <label>
+                {t('media.darken', { n: media.dim })}
+                <input
+                  type="range"
+                  min={0}
+                  max={80}
+                  step={5}
+                  value={media.dim}
+                  onChange={(e) => onMediaChange?.({ dim: Number(e.target.value) })}
+                  style={{ accentColor: '#F2A33A', width: 140 }}
+                />
+              </label>
+            ) : null}
+            {media.kind !== 'image' ? (
+              <label>
+                <input type="checkbox" checked={media.loop} onChange={(e) => onMediaChange?.({ loop: e.target.checked })} /> {t('media.loop')}
+              </label>
+            ) : null}
+            {media.kind === 'video' ? (
+              <label>
+                <input type="checkbox" checked={media.sound} onChange={(e) => onMediaChange?.({ sound: e.target.checked })} /> {t('media.playSound')}
+              </label>
+            ) : null}
+            {media.credit && media.kind !== 'audio' ? (
+              <label>
+                <input type="checkbox" checked={media.showCredit} onChange={(e) => onMediaChange?.({ showCredit: e.target.checked })} /> {t('media.showCredit')}
+              </label>
+            ) : null}
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            {media.kind === 'image' ? (
+              <button className="btn" onClick={onCrop}>
+                {t('media.crop')}
+              </button>
+            ) : null}
+            {media.kind !== 'audio' ? (
+              <button className="btn" onClick={onUseBackground}>
+                {t('media.useBackground')}
+              </button>
+            ) : null}
+            {confirmRemove ? (
+              <button
+                className="btn danger"
+                onClick={() => {
+                  setConfirmRemove(false)
+                  onRemoveMedia?.()
+                }}
+              >
+                {t('media.removeYes')}
+              </button>
+            ) : (
+              <button className="btn danger" onClick={() => setConfirmRemove(true)}>
+                {t('media.remove')}
+              </button>
+            )}
+            {note ? <span className="saved">{note}</span> : null}
+          </div>
+          {media.kind === 'audio' ? <div className="hint">{t('media.soundNote')}</div> : null}
+        </div>
+      ) : null}
       <div className="hint">{t('item.hint')}</div>
       <div className="grid">
         {item.slides.map((s, i) => {

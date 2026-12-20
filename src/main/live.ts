@@ -15,7 +15,7 @@ export class LiveController {
     try {
       const saved = JSON.parse(fs.readFileSync(this.file, 'utf8')) as LiveState
       if (saved && typeof saved.index === 'number') {
-        this.state = { item: saved.item ?? null, index: saved.index, black: !!saved.black, clear: !!saved.clear, logo: !!saved.logo, serviceItemId: saved.serviceItemId ?? null }
+        this.state = { item: saved.item ?? null, index: saved.index, black: !!saved.black, clear: !!saved.clear, logo: !!saved.logo, serviceItemId: saved.serviceItemId ?? null, paused: !!saved.paused, restart: 0 }
         return !!saved.item
       }
     } catch {
@@ -47,14 +47,15 @@ export class LiveController {
 
   show(item: PresentItem, index: number, serviceItemId: number | null): void {
     const i = Math.max(0, Math.min(index, item.slides.length - 1))
-    this.commit({ ...this.state, item, index: i, black: false, clear: false, logo: false, serviceItemId })
+    this.commit({ ...this.state, item, index: i, black: false, clear: false, logo: false, serviceItemId, paused: false, restart: (this.state.restart ?? 0) + 1 })
   }
 
   go(index: number): void {
     const item = this.state.item
     if (!item) return
     const i = Math.max(0, Math.min(index, item.slides.length - 1))
-    this.commit({ ...this.state, index: i, black: false, logo: false })
+    const moved = i !== this.state.index
+    this.commit({ ...this.state, index: i, black: false, logo: false, paused: moved ? false : this.state.paused, restart: (this.state.restart ?? 0) + (moved ? 1 : 0) })
   }
 
   step(delta: number): void {
@@ -69,6 +70,16 @@ export class LiveController {
   /** Fill the screen with the church logo alone. */
   setLogo(on: boolean): void {
     this.commit({ ...this.state, logo: on, black: on ? false : this.state.black })
+  }
+
+  /** Pause or play the video or sound on screen. */
+  setPaused(paused: boolean): void {
+    this.commit({ ...this.state, paused })
+  }
+
+  /** Start the video or sound on screen again from the beginning. */
+  restartMedia(): void {
+    this.commit({ ...this.state, paused: false, restart: (this.state.restart ?? 0) + 1 })
   }
 
   setClear(on: boolean): void {

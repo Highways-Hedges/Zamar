@@ -428,15 +428,20 @@ function SlideBody({
     const lines = slide.text.split('\n')
     body =
       by === 'all'
-        ? slide.text
+        ? lines.map((line, li) => (
+            // data-line lets Smart move find the lines that stay on screen.
+            <div key={li} data-line={line || undefined}>
+              {line || '\u200b'}
+            </div>
+          ))
         : lines.map((line, li) =>
             by === 'line' ? (
               // A zero-width space keeps an empty line's height.
-              <div key={li} data-u={li}>
+              <div key={li} data-u={li} data-line={line || undefined}>
                 {line || '\u200b'}
               </div>
             ) : (
-              <div key={li}>{line ? pieces(line, () => counter++) : '\u200b'}</div>
+              <div key={li} data-line={line || undefined}>{line ? pieces(line, () => counter++) : '\u200b'}</div>
             )
           )
   } else {
@@ -521,7 +526,7 @@ function SlideBody({
           <span style={{ fontSize: 24 * unit, fontWeight: 500, opacity: 0.85, textAlign: 'right' }}>{slide.footer}</span>
         </div>
       ) : footer ? (
-        <div style={{ position: 'absolute', left: padX, right: padX, bottom: padTop * 0.45 + footerLift, textAlign: 'center', fontSize: 24 * unit, fontWeight: 500, opacity: 0.85 }}>
+        <div data-line={footer} style={{ position: 'absolute', left: padX, right: padX, bottom: padTop * 0.45 + footerLift, textAlign: 'center', fontSize: 24 * unit, fontWeight: 500, opacity: 0.85 }}>
           {footer}
         </div>
       ) : null}

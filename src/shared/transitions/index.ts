@@ -3,12 +3,14 @@
 import type { Dir, Ease, EffectDef, RevealBy, TransitionDef, TransitionSettings, TransitionSpec, WordEffectSpec } from './types'
 import { WAVE1 } from './wave1'
 import { EFFECTS1 } from './effects1'
+import { WAVE2 } from './wave2'
+import { EFFECTS2 } from './effects2'
 
 export * from './types'
 
-/** Wave 2 adds its own file and one more spread here. */
-export const TRANSITIONS: TransitionDef[] = [...WAVE1]
-export const WORD_EFFECTS: EffectDef[] = [...EFFECTS1]
+/** Wave 1 is the church-useful core; wave 2 is the rest of PowerPoint's list. */
+export const TRANSITIONS: TransitionDef[] = [...WAVE1, ...WAVE2]
+export const WORD_EFFECTS: EffectDef[] = [...EFFECTS1, ...EFFECTS2]
 
 export const MIN_DURATION = 100
 export const MAX_DURATION = 5000

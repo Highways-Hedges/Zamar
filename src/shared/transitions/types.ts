@@ -57,12 +57,17 @@ export interface TransitionDef {
   directions?: Dir[]
   /** p runs from 0 (only the old slide) to 1 (only the new one), already eased. */
   frame(p: number, ctx: FrameContext): TransitionFrame
-  // ---- hook for wave 2: a transition drawn with the graphics card can add an
-  // optional field here and TransitionLayer can branch on it.
+  /** Smart move: lines found on both slides glide to their new places (see renderer/common/smartMove.ts). */
+  smart?: true
 }
+
+/** Entrance = how words arrive; emphasis = they arrive, then catch the eye; path = they travel in along a line or curve. */
+export type EffectKind = 'entrance' | 'emphasis' | 'path'
 
 export interface EffectDef {
   id: string
+  /** Which list it is shown under. Left out = entrance. */
+  kind?: EffectKind
   /** Offered in Simple mode too. */
   simple?: true
   /** The entrance: p = 0 is before the words arrive, p = 1 is the words at rest. Leaving plays it backwards. */

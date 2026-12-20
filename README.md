@@ -22,7 +22,8 @@ These warnings appear because test builds are not yet signed with a paid develop
 - **Projector:** a separate full-screen window on your second screen. Zamar remembers which screen is the projector and puts the slides back when a cable is unplugged or the projector wakes up. Black screen (`B`) and clear text (`C`) are one key away.
 - **Service order:** build the order of songs and readings for each service.
 - **Safe on Sunday:** everything is saved the moment you change it, a backup is made every day, and if the computer or Zamar crashes, it reopens on the same slide.
-- **Import:** OpenLyrics (also OpenLP's song export), ChordPro, CCLI SongSelect files, plain text, and Bibles in OSIS, Zefania or USFM format. Every import shows a preview first and can be undone in one click.
+- **Import:** OpenLyrics (also OpenLP's song export), ChordPro, CCLI SongSelect files, Word (.docx), plain text, and Bibles in OSIS, Zefania, Beblia or USFM format. Pro mode adds songs from OpenLP (songs.sqlite and .osz service files), FreeShow (.show), EasyWorship 6 and 7 (Songs.db with SongWords.db) and ProPresenter 4 to 6. Every import shows a preview first and can be undone in one click.
+- **PowerPoint, Keynote and PDF:** drop a file on the window and choose "use the words" (a song with parts, or a slide show of words in your church's look) and/or "show the slides as they are" (each slide as a picture). Pictures are made by PowerPoint, Keynote or LibreOffice when installed, otherwise Zamar draws the slides itself. Everything works offline once brought in.
 
 ## Bibles and copyright
 

@@ -169,6 +169,44 @@ export function parseZefania(xml: string): BibleData {
   return finish(meta, map, names)
 }
 
+// ---------------------------------------------------------------- Beblia
+
+/** Beblia XML (beblia.com and the "Holy-Bible-XML-Format" collection): bible > testament > book > chapter > verse. */
+export function parseBeblia(xml: string): BibleData {
+  if (!/<bible[\s>]/i.test(xml) || !/<book\b[^>]*number=/i.test(xml)) throw new Error('This is not a Beblia Bible file.')
+  const map: VerseMap = new Map()
+  const meta: BibleMeta = { name: '', abbreviation: '', language: '', copyright: '' }
+  let book = ''
+  let chapter = 0
+  let verse = 0
+  walkXml(
+    xml,
+    (t) => {
+      const n = t.name.toLowerCase()
+      if (n === 'bible' && !t.closing) {
+        meta.name = t.attrs.translation ?? t.attrs.name ?? ''
+        meta.language = t.attrs.language ?? t.attrs.lang ?? ''
+        meta.copyright = t.attrs.copyright ?? t.attrs.status ?? ''
+        meta.abbreviation = t.attrs.abbreviation ?? t.attrs.abbr ?? ''
+      } else if (n === 'book') {
+        if (t.closing) return void (book = '')
+        const num = Number(t.attrs.number)
+        book = (num >= 1 && num <= 66 ? BOOKS[num - 1].code : undefined) ?? lookupBookCode(t.attrs.name ?? '') ?? ''
+      } else if (n === 'chapter') {
+        if (!t.closing) chapter = Number(t.attrs.number)
+      } else if (n === 'verse') {
+        verse = t.closing || t.selfClosing ? 0 : Number(t.attrs.number)
+      }
+    },
+    (text) => {
+      if (verse && text.trim()) addVerse(map, book, chapter, verse, text)
+    }
+  )
+  if (!meta.name) meta.name = 'Imported Bible'
+  if (!meta.abbreviation) meta.abbreviation = abbreviate(meta.name)
+  return finish(meta, map, new Map())
+}
+
 // ---------------------------------------------------------------- USFM
 
 /** Remove footnotes, cross references and figures, and unwrap character markers. */
@@ -260,6 +298,7 @@ export function parseBibleFiles(files: { name: string; data: Uint8Array }[]): Bi
     const text = decodeText(xml.data)
     if (/<XMLBIBLE/i.test(text)) return parseZefania(text)
     if (/<osis/i.test(text)) return parseOsis(text)
+    if (/<bible[\s>]/i.test(text)) return parseBeblia(text)
   }
   // eBible.org USFM zips include a metadata.xml or copr.htm we can mine for the name.
   const metaFile = expanded.find((f) => /metadata\.xml$/i.test(f.name))

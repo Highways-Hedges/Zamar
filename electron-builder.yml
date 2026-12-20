@@ -40,6 +40,8 @@ mac:
   identity: '-'
   hardenedRuntime: false
   gatekeeperAssess: false
+  extendInfo:
+    NSAppleEventsUsageDescription: Zamar asks PowerPoint or Keynote to save your slides as pictures when you bring in a presentation.
 dmg:
   artifactName: Zamar-${version}.${ext}
 linux:

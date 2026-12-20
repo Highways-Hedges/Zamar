@@ -228,7 +228,7 @@ function SoundBadge({ title, unit }: { title: string; unit: number }) {
 }
 
 function SlideBody({
-  slide,
+  slide: content,
   theme,
   unit,
   stage,
@@ -244,6 +244,7 @@ function SlideBody({
   reserveBottom: number
   logoCentred: boolean
 }) {
+  const slide = content
   const box = useRef<HTMLDivElement>(null)
   const text = useRef<HTMLDivElement>(null)
   const max = theme.maxFontSize * unit * (slide.kind === 'bible' ? 0.8 : 1)

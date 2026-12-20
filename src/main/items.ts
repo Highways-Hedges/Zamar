@@ -5,6 +5,7 @@ import type { ItemRef, PresentItem, Slide, Theme } from '../shared/types'
 import { buildSongSlides } from '../shared/song'
 import { fitParallel, fitVerses } from '../shared/bible'
 import { getSong } from './songs'
+import { getPresentation } from './presentations'
 import type { BibleStore } from './bibles'
 import { getMedia } from './media'
 
@@ -40,6 +41,19 @@ export function buildItem(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, th
       title: song.title,
       subtitle: [song.author, song.copyright].filter(Boolean).join(' · '),
       slides
+    }
+  }
+  if (ref.kind === 'presentation') {
+    const p = getPresentation(db, ref.presentationId)
+    if (!p) return null
+    return {
+      ref,
+      title: p.title,
+      subtitle: p.source,
+      slides: p.slides.map((s) => ({
+        label: s.label,
+        content: s.file ? { kind: 'image', file: s.file } : { kind: 'song', text: s.text ?? '' }
+      }))
     }
   }
   if (ref.kind !== 'bible') return null

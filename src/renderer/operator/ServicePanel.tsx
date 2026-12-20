@@ -24,7 +24,7 @@ export function ServicePanel({ items, selectedId, liveId, onPick, onMove, onRemo
               <span className="ellipsis" style={{ flex: 1 }}>
                 {it.title}
               </span>
-              <span className="kind">{it.ref.kind === 'song' ? t('service.song') : it.ref.kind === 'bible' ? t('service.bible') : t('service.media')}</span>
+              <span className="kind">{it.ref.kind === 'song' ? t('service.song') : it.ref.kind === 'bible' ? t('service.bible') : it.ref.kind === 'presentation' ? t('service.slides') : t('service.media')}</span>
             </button>
             <button className="iconbtn" aria-label={t('service.up', { title: it.title })} disabled={i === 0} onClick={() => onMove(it.id, -1)}>
               ↑

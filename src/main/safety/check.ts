@@ -89,7 +89,7 @@ export function gatherFacts(ctx: CheckContext, serviceId: number): CheckFacts {
     items: serviceItems(ctx.db, serviceId).map((it) => itemFacts(ctx, it.id, it.title, it.ref)),
     backgroundMissing: lost.some((l) => l.role === 'background' || l.role === 'backgroundVideo'),
     logoMissing: lost.some((l) => l.role === 'logo'),
-    lostMedia: lost.filter((l) => l.role === 'media').length,
+    lostMedia: lost.filter((l) => l.role === 'media' || l.role === 'slide').length,
     freeMb: freeMb(ctx.root),
     backupToday: fs.existsSync(path.join(ctx.backupsDir, backupName(ctx.now ?? new Date()))),
     onBattery: ctx.onBattery,

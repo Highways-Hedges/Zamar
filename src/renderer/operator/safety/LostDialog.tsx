@@ -11,7 +11,7 @@ interface Props {
   onChanged(): void
 }
 
-const ROLE_WORD: Record<Exclude<LostFile['role'], 'media'>, WordKey> = {
+const ROLE_WORD: Record<Exclude<LostFile['role'], 'media' | 'slide'>, WordKey> = {
   background: 'lost.background',
   backgroundVideo: 'lost.backgroundVideo',
   logo: 'lost.logo'
@@ -73,12 +73,12 @@ export function LostDialog({ onClose, onChanged }: Props) {
           <div className="hint">{t('lost.searchHint')}</div>
           <ul className="checklist">
             {lost.map((l) => (
-              <li key={`${l.role}/${l.mediaId}/${l.file}`} className="warn">
+              <li key={`${l.role}/${l.mediaId}/${l.presentationId}/${l.file}/${l.name}`} className="warn">
                 <span className="mark" aria-hidden="true">
                   !
                 </span>
                 <span style={{ flex: 1, minWidth: 0 }} className="ellipsis">
-                  {l.role === 'media' ? l.name : t(ROLE_WORD[l.role])}
+                  {l.role === 'media' || l.role === 'slide' ? l.name : t(ROLE_WORD[l.role])}
                 </span>
                 <button className="btn" disabled={busy} onClick={() => void replace(l)}>
                   {t('lost.replace')}

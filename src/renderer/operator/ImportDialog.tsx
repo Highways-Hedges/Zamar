@@ -1,22 +1,59 @@
 import { useEffect, useState } from 'react'
-import type { ImportBatch, ImportKind, ImportPreview } from '../../shared/types'
+import type { ImportBatch, ImportPickKind, ImportPreview, ImportProgress, PictureTool } from '../../shared/types'
+import type { WordKey } from '../../shared/words'
 import { useUi } from './ui'
 
 interface Props {
   onClose(): void
   onChanged(): void
   onPasteLyrics(): void
+  /** A preview already made, e.g. from a file dropped on the window. */
+  initial?: ImportPreview | null
 }
 
-export function ImportDialog({ onClose, onChanged, onPasteLyrics }: Props) {
+const TOOL_WORD: Record<PictureTool, WordKey> = {
+  powerpoint: 'import.toolPowerpoint',
+  keynote: 'import.toolKeynote',
+  libreoffice: 'import.toolLibreoffice',
+  zamar: 'import.toolZamar',
+  pdf: 'import.toolPdf'
+}
+
+const TOOL_NAME: Record<PictureTool, string> = { powerpoint: 'PowerPoint', keynote: 'Keynote', libreoffice: 'LibreOffice', zamar: 'Zamar', pdf: 'PDF' }
+
+export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial }: Props) {
   const { t, pro } = useUi()
-  const [kind, setKind] = useState<ImportKind>('songs')
-  const [preview, setPreview] = useState<ImportPreview | null>(null)
+  const [kind, setKind] = useState<ImportPickKind>(initial?.kind ?? 'songs')
+  const [preview, setPreviewState] = useState<ImportPreview | null>(null)
   const [chosen, setChosen] = useState<Set<number>>(new Set())
   const [done, setDone] = useState<ImportBatch | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [batches, setBatches] = useState<ImportBatch[]>([])
+  const [asWords, setAsWords] = useState(true)
+  const [asPictures, setAsPictures] = useState(false)
+  const [tool, setTool] = useState<PictureTool | null>(null)
+  const [progress, setProgress] = useState<ImportProgress | null>(null)
+
+  function setPreview(p: ImportPreview | null) {
+    setPreviewState(p)
+    setProgress(null)
+    if (!p) return
+    if (p.kind !== 'presentation' && p.errors.length && !p.songs.length) setError(p.errors.join(' '))
+    setChosen(new Set(p.songs.filter((s) => s.status === 'new').map((s) => s.key)))
+    if (p.presentation) {
+      setAsWords(p.presentation.remembered.words && p.presentation.words.kind !== 'none')
+      setAsPictures(p.presentation.remembered.pictures && p.presentation.tools.length > 0)
+      setTool(p.presentation.tools[0] ?? null)
+    }
+  }
+
+  useEffect(() => {
+    if (initial) setPreview(initial)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initial])
+
+  useEffect(() => window.zamar.importer.onProgress(setProgress), [])
 
   useEffect(() => {
     void window.zamar.importer.batches().then(setBatches)
@@ -30,17 +67,14 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  async function pick(k: ImportKind) {
+  async function pick(k: ImportPickKind) {
     setKind(k)
     setError('')
     setDone(null)
     setBusy(true)
     try {
       const p = await window.zamar.importer.pick(k)
-      if (p) {
-        setPreview(p)
-        setChosen(new Set(p.songs.filter((s) => s.status === 'new').map((s) => s.key)))
-      }
+      if (p) setPreview(p)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -53,7 +87,11 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics }: Props) {
     setBusy(true)
     setError('')
     try {
-      const b = await window.zamar.importer.commit(preview.id, [...chosen])
+      const b = await window.zamar.importer.commit(
+        preview.id,
+        [...chosen],
+        preview.kind === 'presentation' ? { words: asWords, pictures: asPictures, tool: tool ?? undefined } : undefined
+      )
       setDone(b)
       setPreview(null)
       onChanged()
@@ -89,7 +127,7 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics }: Props) {
           <h1>{t('import.title')}</h1>
         </div>
 
-        <div className="cols4">
+        <div className="cols4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
           <button className={`card ${kind === 'songs' ? 'active' : ''}`} disabled={busy} onClick={() => void pick('songs')}>
             <div style={{ fontWeight: 600 }}>{t('import.songFiles')}</div>
             <div className="sub">{t('import.songFilesHint')}</div>
@@ -98,19 +136,32 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics }: Props) {
             <div style={{ fontWeight: 600 }}>{t('import.bibleFile')}</div>
             <div className="sub">{t('import.bibleFileHint')}</div>
           </button>
+          <button className={`card ${kind === 'presentation' ? 'active' : ''}`} disabled={busy} onClick={() => void pick('presentation')}>
+            <div style={{ fontWeight: 600 }}>{t('import.slides')}</div>
+            <div className="sub">{t('import.slidesHint')}</div>
+          </button>
           <button className="card" onClick={onPasteLyrics}>
             <div style={{ fontWeight: 600 }}>{t('import.paste')}</div>
             <div className="sub">{t('import.pasteHint')}</div>
           </button>
           {pro ? (
-            <div className="card" style={{ color: '#A9B0BD' }}>
-              <div style={{ fontWeight: 600 }}>{t('import.other')}</div>
-              <div className="sub">{t('import.otherHint')}</div>
-            </div>
+            <button className={`card ${kind === 'apps' ? 'active' : ''}`} disabled={busy} onClick={() => void pick('apps')} title={t('import.appsHelp')}>
+              <div style={{ fontWeight: 600 }}>{t('import.apps')}</div>
+              <div className="sub">{t('import.appsHint')}</div>
+            </button>
           ) : null}
         </div>
 
-        {busy ? <div className="hint">{t('import.reading')}</div> : null}
+        {kind === 'apps' && pro && !preview && !done ? <div className="hint">{t('import.appsHelp')}</div> : null}
+        {busy ? (
+          <div className="hint" role="status">
+            {progress && preview && progress.previewId === preview.id && progress.total
+              ? t('import.making', { done: progress.done, total: progress.total })
+              : preview?.kind === 'presentation'
+                ? t('import.working')
+                : t('import.reading')}
+          </div>
+        ) : null}
         {error ? <div className="error">{error}</div> : null}
 
         {preview && preview.kind === 'songs' && counts ? (
@@ -191,15 +242,40 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics }: Props) {
           )
         ) : null}
 
-        {preview && (preview.kind === 'bible' ? !!preview.bible : true) ? (
+        {preview && preview.kind === 'presentation' ? (
+          preview.presentation ? (
+            <PresentationChoice
+              preview={preview}
+              asWords={asWords}
+              asPictures={asPictures}
+              tool={tool}
+              busy={busy}
+              onWords={setAsWords}
+              onPictures={setAsPictures}
+              onTool={setTool}
+            />
+          ) : (
+            <div className="error">{preview.errors.join(' ')}</div>
+          )
+        ) : null}
+
+        {preview && (preview.kind === 'bible' ? !!preview.bible : preview.kind === 'presentation' ? !!preview.presentation : true) ? (
           <>
             <div className="notice">{t('import.rights')}</div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
               <button className="btn" onClick={() => setPreview(null)}>
                 {t('cancel')}
               </button>
-              <button className="btn primary" disabled={busy || (preview.kind === 'songs' && !chosen.size)} onClick={() => void commit()}>
-                {preview.kind === 'bible' ? t('import.commitBible') : t(chosen.size === 1 ? 'import.commitSong' : 'import.commitSongs', { n: chosen.size })}
+              <button
+                className="btn primary"
+                disabled={busy || (preview.kind === 'songs' && !chosen.size) || (preview.kind === 'presentation' && !asWords && !asPictures)}
+                onClick={() => void commit()}
+              >
+                {preview.kind === 'bible'
+                  ? t('import.commitBible')
+                  : preview.kind === 'presentation'
+                    ? t('import.commitSlides')
+                    : t(chosen.size === 1 ? 'import.commitSong' : 'import.commitSongs', { n: chosen.size })}
               </button>
             </div>
           </>
@@ -208,10 +284,15 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics }: Props) {
         {done ? (
           <div className="success">
             <div className="big">
-              {done.kind === 'bible'
-                ? t('import.added', { label: done.label })
-                : t(done.count === 1 ? 'import.addedSong' : 'import.addedSongs', { n: done.count })}
+              {done.kind === 'songs' ? t(done.count === 1 ? 'import.addedSong' : 'import.addedSongs', { n: done.count }) : t('import.added', { label: done.label })}
             </div>
+            {done.kind === 'presentation' ? (
+              <div style={{ color: '#C9D3CC' }}>
+                {done.tool && done.tool !== 'pdf' ? t(done.notes?.some((n) => n.startsWith('fallback:')) ? 'import.fellBack' : 'import.madeWith', { tool: TOOL_NAME[done.tool] }) + ' ' : ''}
+                {done.notes?.includes('song') ? t('import.findSong') + ' ' : ''}
+                {done.tool || !done.notes?.includes('song') ? t('import.findSlides') : ''}
+              </div>
+            ) : null}
             <div style={{ color: '#C9D3CC' }}>{t('import.undoHint')}</div>
             <div style={{ display: 'flex', gap: 10 }}>
               <button className="btn" onClick={() => void undo(done.id)}>
@@ -236,7 +317,7 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics }: Props) {
                 <div key={b.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 0' }}>
                   <span style={{ flex: 1 }} className="ellipsis">
                     {new Date(b.createdAt.replace(' ', 'T') + 'Z').toLocaleString()} · {b.label} ·{' '}
-                    {b.kind === 'bible' ? t('service.bible') : t('import.nSongs', { n: b.count })}
+                    {b.kind === 'bible' ? t('service.bible') : b.kind === 'presentation' ? t('import.nItems', { n: b.count }) : t('import.nSongs', { n: b.count })}
                   </span>
                   <button className="btn" onClick={() => void undo(b.id)}>
                     {t('import.undo')}
@@ -247,5 +328,106 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics }: Props) {
         ) : null}
       </div>
     </div>
+  )
+}
+
+function PresentationChoice(props: {
+  preview: ImportPreview
+  asWords: boolean
+  asPictures: boolean
+  tool: PictureTool | null
+  busy: boolean
+  onWords(v: boolean): void
+  onPictures(v: boolean): void
+  onTool(t: PictureTool): void
+}) {
+  const { t, pro } = useUi()
+  const p = props.preview.presentation!
+  const canWords = p.words.kind !== 'none'
+  const canPictures = p.tools.length > 0
+  const hasOffice = p.tools.some((x) => x === 'powerpoint' || x === 'keynote' || x === 'libreoffice')
+  const option = (on: boolean, disabled: boolean, set: (v: boolean) => void, title: string, hint: string, extra: React.ReactNode) => (
+    <div className={`card ${on && !disabled ? 'active' : ''}`} style={{ display: 'flex', flexDirection: 'column', gap: 8, opacity: disabled ? 0.7 : 1 }}>
+      <label style={{ display: 'flex', gap: 12, alignItems: 'flex-start', cursor: disabled ? 'default' : 'pointer' }}>
+        <input type="checkbox" checked={on && !disabled} disabled={disabled || props.busy} onChange={(e) => set(e.target.checked)} style={{ marginTop: 3, width: 18, height: 18 }} />
+        <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <span style={{ fontWeight: 700, fontSize: 15 }}>{title}</span>
+          <span className="sub" style={{ marginTop: 0 }}>
+            {hint}
+          </span>
+        </span>
+      </label>
+      <div style={{ paddingLeft: 30 }}>{extra}</div>
+    </div>
+  )
+  return (
+    <>
+      <div className="card" style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+        <span style={{ fontWeight: 600 }}>{props.preview.files[0]}</span>
+        {p.slides ? <span style={{ color: '#A9B0BD' }}>{t('import.slideCount', { n: p.slides })}</span> : null}
+        {p.hidden ? <span style={{ color: '#A9B0BD' }}>{t('import.hiddenSkipped', { n: p.hidden })}</span> : null}
+      </div>
+      <h2 className="h2" style={{ margin: 0 }}>
+        {t('import.howTitle')}
+      </h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 12 }}>
+        {option(
+          props.asPictures,
+          !canPictures,
+          props.onPictures,
+          t('import.asPictures'),
+          t('import.asPicturesHint'),
+          canPictures ? (
+            <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {p.tools.length > 1 || pro ? (
+                <span className="field" style={{ fontSize: 13 }}>
+                  {t('import.tool')}
+                  <select className="select" value={props.tool ?? ''} disabled={props.busy} onChange={(e) => props.onTool(e.target.value as PictureTool)}>
+                    {p.tools.map((x) => (
+                      <option key={x} value={x}>
+                        {t(TOOL_WORD[x])}
+                      </option>
+                    ))}
+                  </select>
+                </span>
+              ) : (
+                <span className="sub" style={{ marginTop: 0 }}>
+                  {t('import.tool')}: {t(TOOL_WORD[p.tools[0]])}
+                </span>
+              )}
+              {!hasOffice && p.tools.includes('zamar') ? (
+                <a href="https://www.libreoffice.org/download/download-libreoffice/" target="_blank" rel="noreferrer" style={{ fontSize: 12 }}>
+                  {t('import.getLibre')}
+                </a>
+              ) : null}
+            </span>
+          ) : (
+            <span className="sub" style={{ marginTop: 0, color: '#F7C77A' }}>
+              {t('import.noPictures')}
+            </span>
+          )
+        )}
+        {option(
+          props.asWords,
+          !canWords,
+          props.onWords,
+          t('import.asWords'),
+          t('import.asWordsHint'),
+          canWords ? (
+            <span style={{ fontSize: 13, color: '#C9D3CC' }}>
+              {p.words.kind === 'song' ? t('import.wordsSong', { title: p.words.title, parts: p.words.parts }) : t('import.wordsSlides', { n: p.words.parts })}
+              {p.words.sample.length ? (
+                <span style={{ display: 'block', marginTop: 6, color: '#A9B0BD', whiteSpace: 'pre-line', fontStyle: 'italic' }}>{p.words.sample.join('\n')}</span>
+              ) : null}
+            </span>
+          ) : (
+            <span className="sub" style={{ marginTop: 0, color: '#F7C77A' }}>
+              {t('import.noWords')}
+            </span>
+          )
+        )}
+      </div>
+      {!props.asWords && !props.asPictures ? <div className="hint">{t('import.atLeastOne')}</div> : null}
+    </>
   )
 }

@@ -34,6 +34,7 @@ export function FileDialog({ note, onClose }: { note: FileNote; onClose(): void 
       <p className="safetytext">{t('file.opened', { name: r.name, n: r.items })}</p>
       {r.songsAdded ? <div className="hint">{t('file.songsAdded', { n: r.songsAdded })}</div> : null}
       {r.mediaAdded ? <div className="hint">{t('file.mediaAdded', { n: r.mediaAdded })}</div> : null}
+      {r.slidesAdded ? <div className="hint">{t('file.slidesAdded', { n: r.slidesAdded })}</div> : null}
       {r.biblesMissing.length ? <div className="safetywarn">{t('file.biblesMissing', { bibles: r.biblesMissing.join(', ') })}</div> : null}
       {r.skipped.length ? <div className="safetywarn">{t('file.skipped', { titles: r.skipped.join(', ') })}</div> : null}
       {r.hasLook && look === 'offer' ? (

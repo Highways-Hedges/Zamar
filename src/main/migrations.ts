@@ -98,6 +98,41 @@ const MIGRATIONS: string[] = [
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   CREATE INDEX media_created ON media(created_at DESC);
+  `,
+  // 3: slide shows brought in from PowerPoint, Keynote and PDF.
+  // The 0.3 and 0.4 test builds each called their own change "2", so a library
+  // opened by either one may have only one of the two tables: make sure of both.
+  `
+  CREATE TABLE IF NOT EXISTS presentations (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    source TEXT NOT NULL DEFAULT '',
+    mode TEXT NOT NULL,
+    slides_json TEXT NOT NULL,
+    notes_json TEXT NOT NULL DEFAULT '[]',
+    search_text TEXT NOT NULL DEFAULT '',
+    import_batch_id INTEGER REFERENCES import_batches(id),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS presentations_title ON presentations(title COLLATE NOCASE);
+  CREATE TABLE IF NOT EXISTS media (
+    id INTEGER PRIMARY KEY,
+    file TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    name TEXT NOT NULL,
+    source TEXT NOT NULL DEFAULT 'file',
+    licence TEXT NOT NULL DEFAULT '',
+    credit TEXT NOT NULL DEFAULT '',
+    source_url TEXT NOT NULL DEFAULT '',
+    free_to_use INTEGER NOT NULL DEFAULT 0,
+    dim INTEGER NOT NULL DEFAULT 0,
+    loop INTEGER NOT NULL DEFAULT 0,
+    sound INTEGER NOT NULL DEFAULT 1,
+    show_credit INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS media_created ON media(created_at DESC);
   `
 ]
 

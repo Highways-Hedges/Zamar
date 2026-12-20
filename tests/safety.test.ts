@@ -6,6 +6,7 @@ import path from 'node:path'
 import { migrate } from '../src/main/migrations'
 import { saveSong, searchSongs } from '../src/main/songs'
 import { addMedia, storeBytes } from '../src/main/media'
+import { getPresentation, savePresentation } from '../src/main/presentations'
 import { addServiceItem, createService, listServices, serviceItems } from '../src/main/services'
 import { writeBibleFile } from '../src/main/bible-file'
 import { BibleStore } from '../src/main/bibles'
@@ -260,6 +261,36 @@ describe('service file', () => {
     expect(searchSongs(b.db, 'amazing').length).toBe(1)
     expect(listServices(b.db).length).toBe(3)
     bBibles.closeAll()
+  })
+
+  it('carries slide shows with their slide pictures, and leaves out ones that are not whole', () => {
+    const a = { dir: tmp(), db: db() }
+    const aMedia = path.join(a.dir, 'media')
+    fs.mkdirSync(aMedia)
+    const store = bibles(a.dir, 'kjv')
+    const slide1 = storeBytes(aMedia, new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 1]), 'png')
+    const slide2 = storeBytes(aMedia, new Uint8Array([0x89, 0x50, 0x4e, 0x47, 2, 2]), 'png')
+    const pictures = savePresentation(a.db, { title: 'Sermon', source: 'sermon.pptx', mode: 'pictures', slides: [{ label: '1', file: slide1 }, { label: '2', file: slide2 }], notes: ['hello', ''] })
+    const words = savePresentation(a.db, { title: 'Notices', source: 'notices.pptx', mode: 'words', slides: [{ label: '1', text: 'Welcome' }] })
+    const broken = savePresentation(a.db, { title: 'Broken', source: 'x.pptx', mode: 'pictures', slides: [{ label: '1', file: 'd'.repeat(32) + '.png' }] })
+    const svc = createService(a.db, 'Today')
+    for (const [id, title] of [[pictures, 'Sermon'], [words, 'Notices'], [broken, 'Broken']] as const) addServiceItem(a.db, svc.id, { kind: 'presentation', presentationId: id }, title)
+    const file = path.join(a.dir, 'today.zamar')
+    const packed = saveServiceFile({ db: a.db, bibles: store, mediaDir: aMedia, appVersion: '0.6.0', theme: DEFAULT_THEME, logo: DEFAULT_LOGO }, svc.id, file)
+    expect(packed.skipped).toEqual(['Broken'])
+    expect(listLost(a.db, aMedia, DEFAULT_THEME, DEFAULT_LOGO).map((l) => `${l.role}:${l.name}`)).toEqual(['slide:Broken · 1'])
+
+    const b = { dir: tmp(), db: db() }
+    const bMedia = path.join(b.dir, 'media')
+    fs.mkdirSync(bMedia)
+    const r = openServiceFile({ db: b.db, bibles: store, mediaDir: bMedia }, file)
+    expect(r).toMatchObject({ items: 2, slidesAdded: 2, skipped: [] })
+    const items = serviceItems(b.db, r.serviceId)
+    const first = items[0].ref as { kind: 'presentation'; presentationId: number }
+    expect(getPresentation(b.db, first.presentationId)).toMatchObject({ title: 'Sermon', mode: 'pictures', notes: ['hello', ''], slides: [{ file: slide1 }, { file: slide2 }] })
+    expect(fs.existsSync(path.join(bMedia, slide2))).toBe(true)
+    expect(openServiceFile({ db: b.db, bibles: store, mediaDir: bMedia }, file).slidesAdded).toBe(0)
+    store.closeAll()
   })
 
   it('refuses files that are not Zamar service files, and tampered pictures', () => {

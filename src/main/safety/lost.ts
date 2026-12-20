@@ -14,6 +14,24 @@ export function listLost(db: DatabaseSync, mediaDir: string, theme: Theme, logo:
   const out: LostFile[] = []
   const rows = db.prepare('SELECT id, file, kind, name FROM media ORDER BY id DESC').all() as { id: number; file: string; kind: string; name: string }[]
   for (const r of rows) if (gone(r.file)) out.push({ role: 'media', mediaId: r.id, name: r.name, file: r.file, kind: r.kind as MediaKind })
+  // slide pictures of slide shows brought in from PowerPoint, Keynote or PDF
+  let shows: { id: number; title: string; slides_json: string }[] = []
+  try {
+    shows = db.prepare('SELECT id, title, slides_json FROM presentations ORDER BY id DESC').all() as typeof shows
+  } catch {
+    // a library from before slide shows existed
+  }
+  for (const p of shows) {
+    let slides: { file?: string }[] = []
+    try {
+      slides = JSON.parse(p.slides_json)
+    } catch {
+      continue
+    }
+    slides.forEach((s, i) => {
+      if (s.file && gone(s.file)) out.push({ role: 'slide', mediaId: null, presentationId: p.id, name: `${p.title} · ${i + 1}`, file: s.file, kind: 'image' })
+    })
+  }
   const listed = new Set(out.map((l) => l.file))
   const look: [LostFile['role'], string | null, MediaKind][] = [
     ['background', theme.backgroundImage, 'image'],

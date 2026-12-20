@@ -12,6 +12,7 @@ import {
   SERVICE_FILE_FORMAT,
   SERVICE_FILE_VERSION,
   type PackedMedia,
+  type PackedPresentation,
   type PackedRef,
   type ServiceManifest
 } from '../../shared/safety'
@@ -19,6 +20,7 @@ import { mediaKindOf } from '../../shared/media'
 import type { BibleStore } from '../bibles'
 import { duplicateKey, getSong, saveSong } from '../songs'
 import { addMedia, getMedia, updateMedia } from '../media'
+import { getPresentation, savePresentation } from '../presentations'
 import * as services from '../services'
 import { MAX_ZIP_BYTES, writeZip, ZipReader, type ZipSource } from './zipfile'
 
@@ -52,6 +54,8 @@ export function packService(ctx: PackContext, serviceId: number): Packed {
   const songIndex = new Map<number, number>()
   const media: PackedMedia[] = []
   const mediaIndex = new Map<number, number>()
+  const presentations: PackedPresentation[] = []
+  const presentationIndex = new Map<number, number>()
   const files = new Set<string>()
   const skipped: string[] = []
   const items: ServiceManifest['items'] = []
@@ -95,6 +99,19 @@ export function packService(ctx: PackContext, serviceId: number): Packed {
         }
       }
       if (i !== undefined) packed = { kind: 'media', media: i }
+    } else if (ref.kind === 'presentation') {
+      let i = presentationIndex.get(ref.presentationId)
+      if (i === undefined) {
+        const p = getPresentation(ctx.db, ref.presentationId)
+        // A slide show travels only whole: every slide picture must still be here.
+        if (p && p.slides.every((s) => !s.file || has(s.file))) {
+          i = presentations.length
+          presentationIndex.set(ref.presentationId, i)
+          presentations.push({ title: p.title, source: p.source, mode: p.mode, slides: p.slides, notes: p.notes })
+          for (const s of p.slides) if (s.file) files.add(s.file)
+        }
+      }
+      if (i !== undefined) packed = { kind: 'presentation', presentation: i }
     }
     if (packed) items.push({ title: it.title, ref: packed })
     else skipped.push(it.title)
@@ -110,6 +127,7 @@ export function packService(ctx: PackContext, serviceId: number): Packed {
     items,
     songs,
     media,
+    presentations,
     theme: ctx.theme,
     logo: ctx.logo
   }
@@ -142,6 +160,7 @@ export interface Unpacked {
   songsAdded: number
   songsMatched: number
   mediaAdded: number
+  slidesAdded: number
   biblesMissing: string[]
   skipped: string[]
   look: { theme: Theme; logo: LogoSettings } | null
@@ -258,6 +277,31 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
       return row.id
     })
 
+    // slide shows
+    let slidesAdded = 0
+    const presentationIds = (Array.isArray(m.presentations) ? m.presentations : []).map((p) => {
+      if (!p || !Array.isArray(p.slides) || !p.slides.length) return null
+      const slides = p.slides.map((s, i) => {
+        const file = typeof s?.file === 'string' ? s.file : undefined
+        return file ? { label: str(s.label, 80) || String(i + 1), file } : { label: str(s?.label, 80) || String(i + 1), text: str(s?.text, 20_000) }
+      })
+      if (!slides.every((s) => !s.file || extractMedia(zip, ctx.mediaDir, s.file))) return null
+      const title = str(p.title, 300).trim() || 'Slides'
+      const json = JSON.stringify(slides)
+      const same = (ctx.db.prepare('SELECT id, slides_json FROM presentations WHERE title = ?').all(title) as { id: number; slides_json: string }[]).find(
+        (r) => JSON.stringify(JSON.parse(r.slides_json)) === json
+      )
+      if (same) return same.id
+      slidesAdded++
+      return savePresentation(ctx.db, {
+        title,
+        source: str(p.source, 300),
+        mode: p.mode === 'pictures' ? 'pictures' : 'words',
+        slides,
+        notes: Array.isArray(p.notes) ? p.notes.map((n) => str(n, 20_000)) : []
+      })
+    })
+
     // the list itself
     const taken = new Set(services.listServices(ctx.db).map((s) => s.name))
     const base = str(m.name, 120).trim() || 'Service'
@@ -273,6 +317,7 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
       let ref: (ItemRef & { parallelBibleId?: string }) | null = null
       if (r?.kind === 'song' && songIds[r.song] !== undefined) ref = { kind: 'song', songId: songIds[r.song] }
       else if (r?.kind === 'media' && mediaIds[r.media] != null) ref = { kind: 'media', mediaId: mediaIds[r.media]! }
+      else if (r?.kind === 'presentation' && presentationIds[r.presentation] != null) ref = { kind: 'presentation', presentationId: presentationIds[r.presentation]! }
       else if (r?.kind === 'bible' && r.ref && typeof r.ref.book === 'string') {
         const id = findBible(ctx.bibles, str(r.bibleId, 200), str(r.abbreviation, 40))
         if (!id) biblesMissing.add(str(r.name, 120) || str(r.abbreviation, 40) || str(r.bibleId, 200))
@@ -302,7 +347,7 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
       logo.file = file(logo.file)
       look = { theme, logo }
     }
-    return { serviceId: svc.id, name, items: count, songsAdded, songsMatched, mediaAdded, biblesMissing: [...biblesMissing], skipped, look }
+    return { serviceId: svc.id, name, items: count, songsAdded, songsMatched, mediaAdded, slidesAdded, biblesMissing: [...biblesMissing], skipped, look }
   } finally {
     zip.close()
   }

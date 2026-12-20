@@ -2,7 +2,7 @@
 // message on the big screen, the portable service file and lost-file finder.
 // Types and the logic that needs no computer access, so it can be tested.
 
-import type { ItemRef, Theme, LogoSettings, SongInput, MediaInfo } from './types'
+import type { ItemRef, Theme, LogoSettings, SongInput, MediaInfo, PresentationMode, PresentationSlide } from './types'
 import type { SafetyWordKey } from './words06'
 
 // ---------------------------------------------------------------- Sunday lock
@@ -203,7 +203,7 @@ export function runChecks(f: CheckFacts): CheckLine[] {
   if (f.backgroundMissing) out.push({ level: 'problem', key: 'check.backgroundGone', fix: 'lost' })
   if (f.logoMissing) out.push({ level: 'warn', key: 'check.logoGone', fix: 'lost' })
   // Lost files already named above (they are in today's list) are not counted twice.
-  const others = f.lostMedia - f.items.filter((it) => it.fileMissing && it.kind === 'media').length
+  const others = f.lostMedia - f.items.filter((it) => it.fileMissing).length
   if (others > 0) out.push({ level: 'warn', key: 'check.lostMedia', vars: { n: others }, fix: 'lost' })
   // the computer
   if (f.onBattery) out.push({ level: 'warn', key: 'check.battery' })
@@ -258,6 +258,16 @@ export type PackedRef =
   | { kind: 'song'; song: number }
   | { kind: 'bible'; bibleId: string; abbreviation: string; name: string; ref: Extract<ItemRef, { kind: 'bible' }>['ref']; parallel?: { bibleId: string; abbreviation: string; name: string } }
   | { kind: 'media'; media: number }
+  | { kind: 'presentation'; presentation: number }
+
+/** A slide show inside a service file. Its slide pictures are inside the file too. */
+export interface PackedPresentation {
+  title: string
+  source: string
+  mode: PresentationMode
+  slides: PresentationSlide[]
+  notes: string[]
+}
 
 export type PackedMedia = Omit<MediaInfo, 'id' | 'createdAt'>
 
@@ -271,6 +281,8 @@ export interface ServiceManifest {
   items: { title: string; ref: PackedRef }[]
   songs: SongInput[]
   media: PackedMedia[]
+  /** Slide shows from PowerPoint, Keynote or PDF (files from before these existed have none). */
+  presentations?: PackedPresentation[]
   /** The look in use when the file was saved. Its picture files are inside the file too. */
   theme?: Theme
   logo?: LogoSettings
@@ -303,6 +315,8 @@ export interface ServiceOpenResult {
   songsAdded: number
   songsMatched: number
   mediaAdded: number
+  /** Slide shows added. */
+  slidesAdded: number
   /** Bibles the list uses that are not on this computer. */
   biblesMissing: string[]
   skipped: string[]
@@ -316,8 +330,10 @@ export interface ServiceOpenResult {
 
 export interface LostFile {
   /** media = an entry in the picture list; the others are the look's own files. */
-  role: 'media' | 'background' | 'backgroundVideo' | 'logo'
+  role: 'media' | 'background' | 'backgroundVideo' | 'logo' | 'slide'
   mediaId: number | null
+  /** For a slide picture: the slide show it belongs to. */
+  presentationId?: number
   name: string
   file: string
   kind: 'image' | 'video' | 'audio'

@@ -137,6 +137,7 @@ export const SAFETY_WORDS = {
   'file.opened': { pro: '“{name}” opened with {n} items.', simple: '“{name}” is open ({n} on the list).' },
   'file.songsAdded': same('New songs added: {n}'),
   'file.mediaAdded': { pro: 'Media files added: {n}', simple: 'Pictures and videos added: {n}' },
+  'file.slidesAdded': { pro: 'Presentations added: {n}', simple: 'Slide shows added: {n}' },
   'file.biblesMissing': {
     pro: 'Not installed here: {bibles}. Import these Bibles to show those verses.',
     simple: 'These Bibles are not on this computer: {bibles}. Bring them in to show those verses.'

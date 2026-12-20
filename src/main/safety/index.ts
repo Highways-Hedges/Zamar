@@ -264,7 +264,7 @@ export function createSafety(deps: SafetyDeps): Safety {
     return { ...r, left: lost() }
   })
   h('safety:lost:replace', async (_e, item: LostFile): Promise<LostFile[]> => {
-    const target = lost().find((l) => l.file === item?.file && l.role === item?.role && l.mediaId === item?.mediaId)
+    const target = lost().find((l) => l.file === item?.file && l.role === item?.role && l.mediaId === item?.mediaId && l.presentationId === item?.presentationId)
     if (!target) return lost()
     const extensions = target.kind === 'image' ? IMAGE_EXTENSIONS : target.kind === 'video' ? VIDEO_EXTENSIONS : AUDIO_EXTENSIONS
     const res = await dialog.showOpenDialog(deps.window()!, {
@@ -278,6 +278,13 @@ export function createSafety(deps: SafetyDeps): Safety {
     else if (target.role === 'background') deps.setTheme({ ...deps.theme(), backgroundImage: file })
     else if (target.role === 'backgroundVideo') deps.setTheme({ ...deps.theme(), backgroundVideo: file })
     else if (target.role === 'logo') deps.setLogo({ ...deps.logo(), file })
+    else if (target.role === 'slide' && target.presentationId != null) {
+      const row = lib.db.prepare('SELECT slides_json FROM presentations WHERE id = ?').get(target.presentationId) as { slides_json: string } | undefined
+      if (row) {
+        const slides = (JSON.parse(row.slides_json) as { file?: string }[]).map((s) => (s.file === target.file ? { ...s, file } : s))
+        lib.db.prepare('UPDATE presentations SET slides_json = ? WHERE id = ?').run(JSON.stringify(slides), target.presentationId)
+      }
+    }
     relinked()
     return lost()
   })

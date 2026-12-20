@@ -57,6 +57,24 @@ const api: ZamarApi = {
     setProjector: (on) => call('displays:projector', on),
     onChange: (cb) => listen('displays:status', cb)
   },
+  transitions: {
+    get: () => call('transitions:get'),
+    set: (t) => call('transitions:set', t),
+    onChange: (cb) => listen('transitions:changed', cb),
+    slow: () => call('transitions:slow'),
+    onSlow: (cb) => listen('transitions:slow', cb),
+    retry: () => call('transitions:retry')
+  },
+  outputs: {
+    stage: () => call('outputs:stage'),
+    setStage: (patch) => call('outputs:setStage', patch),
+    stream: () => call('outputs:stream'),
+    setStream: (patch) => call('outputs:setStream', patch),
+    onStream: (cb) => listen('outputs:stream', cb),
+    copyStreamLink: (lan) => call('outputs:copyStreamLink', lan),
+    contrast: () => call('outputs:contrast'),
+    onContrast: (cb) => listen('outputs:contrast', cb)
+  },
   settings: {
     theme: () => call('settings:theme'),
     setTheme: (t) => call('settings:setTheme', t),

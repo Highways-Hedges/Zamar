@@ -4,7 +4,7 @@
 
 *Zamar* is the Hebrew word for making music in praise of God.
 
-> Zamar is in early testing (version 0.2). Try it alongside your current software before relying on it for a service.
+> Zamar is in early testing (version 0.5). Try it alongside your current software before relying on it for a service.
 
 ## Download
 
@@ -24,6 +24,10 @@ These warnings appear because test builds are not yet signed with a paid develop
 - **Safe on Sunday:** everything is saved the moment you change it, a backup is made every day, and if the computer or Zamar crashes, it reopens on the same slide.
 - **Import:** OpenLyrics (also OpenLP's song export), ChordPro, CCLI SongSelect files, Word (.docx), plain text, and Bibles in OSIS, Zefania, Beblia or USFM format. Pro mode adds songs from OpenLP (songs.sqlite and .osz service files), FreeShow (.show), EasyWorship 6 and 7 (Songs.db with SongWords.db) and ProPresenter 4 to 6. Every import shows a preview first and can be undone in one click.
 - **PowerPoint, Keynote and PDF:** drop a file on the window and choose "use the words" (a song with parts, or a slide show of words in your church's look) and/or "show the slides as they are" (each slide as a picture). Pictures are made by PowerPoint, Keynote or LibreOffice when installed, otherwise Zamar draws the slides itself. Everything works offline once brought in.
+- **Transitions and word effects:** 23 ways for one slide to give way to the next (Fade, Push, Wipe, Cube, Dissolve and more) and 25 ways for words to arrive (all at once, line by line or word by word). Words and background change separately, so a moving background keeps playing while the words change. Lines can wait for Next, which suits sermon points. If the computer cannot keep up, Zamar falls back to a plain fade by itself.
+- **Singers' screen:** a third screen facing the front shows the words now, the words coming next and the time.
+- **Livestream:** only the words, over a see-through background, as a caption at the bottom or in the middle. In OBS add a Browser source with the link from Settings (`http://127.0.0.1:4826/stream/`); a plain green, blue or black window is there for capture cards and keyers.
+- **Easy to read:** Zamar measures whether the words can be read on your background picture and darkens the picture just enough when they cannot. A safe bottom margin keeps words clear of heads in the room.
 
 ## Bibles and copyright
 

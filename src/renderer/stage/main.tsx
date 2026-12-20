@@ -1,0 +1,120 @@
+// The singers' screen: faces the people at the front. Big plain words of the
+// slide on the big screen, the start of the next one, and the time.
+
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import type { StageFrame } from '../../shared/types'
+import { word } from '../../shared/words'
+import '@fontsource-variable/inter'
+
+const AMBER = '#F2A33A'
+
+function Clock() {
+  const [now, setNow] = useState(new Date())
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return <>{now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</>
+}
+
+/** Text as large as fits its box. */
+function Fit({ text, max, color }: { text: string; max: number; color: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  const inner = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState(max)
+  const [tick, setTick] = useState(0)
+  useEffect(() => {
+    const onResize = () => setTick((t) => t + 1)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  useLayoutEffect(() => {
+    const b = box.current
+    const t = inner.current
+    if (!b || !t) return
+    const fit = () => {
+      let lo = 12
+      let hi = max
+      for (let i = 0; i < 12; i++) {
+        const mid = (lo + hi) / 2
+        t.style.fontSize = `${mid}px`
+        if (t.scrollHeight <= b.clientHeight && t.scrollWidth <= b.clientWidth) lo = mid
+        else hi = mid
+      }
+      return lo
+    }
+    // Keep each line on one line, as on the big screen, unless that makes the words too small to read.
+    t.style.whiteSpace = 'pre'
+    let best = fit()
+    if (best < max * 0.5) {
+      t.style.whiteSpace = 'pre-line'
+      best = fit()
+    }
+    t.style.fontSize = `${best}px`
+    setSize(best)
+  }, [text, max, tick])
+  return (
+    <div ref={box} style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', overflow: 'hidden' }}>
+      <div ref={inner} style={{ fontSize: size, lineHeight: 1.25, fontWeight: 600, color, width: '100%', overflowWrap: 'break-word' }}>
+        {text}
+      </div>
+    </div>
+  )
+}
+
+function Stage() {
+  const [f, setFrame] = useState<StageFrame | null>(null)
+  const [h, setH] = useState(window.innerHeight)
+  useEffect(() => {
+    const off = window.zamarStage.onFrame(setFrame)
+    window.zamarStage.ready()
+    const onResize = () => setH(window.innerHeight)
+    window.addEventListener('resize', onResize)
+    return () => {
+      off()
+      window.removeEventListener('resize', onResize)
+    }
+  }, [])
+  if (!f) return null
+  const u = h / 1080
+  const scale = f.settings.textSize / 100
+  // The people on stage are not the operator: they always get the plain words.
+  const t = (key: Parameters<typeof word>[1]) => word('simple', key)
+  const hidden = f.hidden === 'black' ? t('stage.hiddenBlack') : f.hidden === 'logo' ? t('stage.hiddenLogo') : f.hidden === 'clear' ? t('stage.hiddenClear') : ''
+  const current = f.current || (f.media ? `▶ ${f.media}` : '')
+  return (
+    <div style={{ height: '100%', boxSizing: 'border-box', padding: `${28 * u}px ${48 * u}px`, display: 'flex', flexDirection: 'column', gap: 16 * u, background: '#000', color: '#fff', fontFamily: '"Inter Variable", Inter, "Segoe UI", sans-serif' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 24 * u, fontSize: 34 * u, color: '#A9B0BD' }}>
+        <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          {f.title}
+          {f.label ? <span style={{ color: AMBER, fontWeight: 700 }}> · {f.label}</span> : null}
+        </span>
+        {f.total ? (
+          <span>
+            {f.index} / {f.total}
+          </span>
+        ) : null}
+        {f.settings.showClock ? (
+          <span style={{ color: '#fff', fontWeight: 700, fontSize: 44 * u }}>
+            <Clock />
+          </span>
+        ) : null}
+      </div>
+      {hidden ? <div style={{ fontSize: 30 * u, fontWeight: 700, color: '#101217', background: AMBER, padding: `${8 * u}px ${18 * u}px`, borderRadius: 8 * u, alignSelf: 'flex-start' }}>{hidden}</div> : null}
+      <div style={{ flex: 3, minHeight: 0, display: 'flex', opacity: hidden ? 0.55 : 1 }}>
+        {current ? <Fit text={current} max={96 * u * scale} color="#fff" /> : <div style={{ fontSize: 40 * u, color: '#6C7482', alignSelf: 'center' }}>{t('stage.nothing')}</div>}
+      </div>
+      {f.settings.showNext ? (
+        <div style={{ flex: 1.3, minHeight: 0, display: 'flex', flexDirection: 'column', borderTop: `${2 * u}px solid #333A48`, paddingTop: 12 * u }}>
+          <div style={{ fontSize: 26 * u, fontWeight: 700, color: AMBER, letterSpacing: 1 }}>
+            {f.next || f.nextLabel ? `${t('stage.next')}${f.nextLabel ? ' · ' + f.nextLabel : ''}` : f.total ? t('stage.last') : ''}
+          </div>
+          {f.next ? <Fit text={f.next} max={56 * u * scale} color="#C9CED8" /> : null}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(<Stage />)

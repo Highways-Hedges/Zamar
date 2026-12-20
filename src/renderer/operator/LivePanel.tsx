@@ -1,6 +1,9 @@
 import type { LiveState, Theme } from '../../shared/types'
 import { SlideView } from '../common/SlideView'
 import { useUi } from './ui'
+import { useContrast, useSlow, useTransitions } from './useExtras'
+import { buildSteps } from '../../shared/transitions/units'
+import { fallbackTransitions } from '../../shared/transitions'
 
 interface Props {
   live: LiveState
@@ -14,12 +17,18 @@ export function LivePanel({ live, theme, stage }: Props) {
   const next = live.item?.slides[live.index + 1]
   const bg = theme.backgroundImage ? window.zamar.settings.mediaUrl(theme.backgroundImage) : null
   const nextText = next ? (next.content.kind === 'song' ? next.content.text.split('\n')[0] : next.content.kind === 'bible' ? next.content.reference : next.content.kind === 'image' ? t('livepanel.picture') : '') : null
+  const [chosen] = useTransitions()
+  const slow = useSlow()
+  const contrast = useContrast()
+  const transitions = slow && chosen.fallback ? fallbackTransitions(chosen) : chosen
+  const lines = buildSteps(slide?.content, transitions.effect)
+  const waiting = !!lines && live.build !== undefined && live.build < lines
   const playing = slide && (slide.content.kind === 'video' || slide.content.kind === 'audio') ? slide.content : null
   return (
     <section>
       <h2 className="h2 live">{t('livepanel.title')}</h2>
       <div className="liveframe">
-        <SlideView slide={slide?.content ?? null} theme={theme} backgroundUrl={bg} black={live.black} clear={live.clear} logo={logoFrame} logoScreen={live.logo} stage={stage} fit media="mirror" paused={live.paused} restart={live.restart} />
+        <SlideView slide={slide?.content ?? null} theme={theme} backgroundUrl={bg} black={live.black} clear={live.clear} logo={logoFrame} logoScreen={live.logo} stage={stage} fit media="mirror" paused={live.paused} restart={live.restart} transitions={transitions} build={live.build} guardDim={contrast.guardDim} />
       </div>
       {playing ? (
         <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
@@ -31,14 +40,27 @@ export function LivePanel({ live, theme, stage }: Props) {
           </button>
         </div>
       ) : null}
+      {waiting ? (
+        <div className="hint" style={{ marginTop: 8, color: '#F7C77A' }}>
+          {t('trs.buildHint', { n: live.build ?? 1, total: lines })}
+        </div>
+      ) : null}
+      {slow && chosen.fallback ? (
+        <div className="hint" role="status" style={{ marginTop: 8, color: '#F7C77A' }}>
+          {t('trs.slowNote')}{' '}
+          <button className="linkbtn" onClick={() => void window.zamar.transitions.retry()}>
+            {t('trs.retry')}
+          </button>
+        </div>
+      ) : null}
       <div className="hint" style={{ marginTop: 8 }}>
         {next ? t('livepanel.next', { label: next.label, text: nextText ?? '' }) : live.item ? t('livepanel.last') : t('livepanel.nothing')}
       </div>
       <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-        <button className="btn big" disabled={!live.item || live.index === 0} onClick={() => void window.zamar.live.step(-1)}>
+        <button className="btn big" disabled={!live.item || (live.index === 0 && !(lines && (live.build ?? 1) > 1))} onClick={() => void window.zamar.live.step(-1)}>
           {t('livepanel.prev')}
         </button>
-        <button className="btn big primary" disabled={!next} onClick={() => void window.zamar.live.step(1)}>
+        <button className="btn big primary" disabled={!next && !waiting} onClick={() => void window.zamar.live.step(1)}>
           {t('livepanel.nextBtn')}
         </button>
       </div>

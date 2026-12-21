@@ -1,0 +1,28 @@
+/* Listening for Bible verses: the top-bar button, its sound meter and the suggestion cards. */
+
+.listen-btn { display: inline-flex; align-items: center; gap: 6px; }
+/* Green, not the orange used for what is on the big screen: listening never shows anything by itself. */
+.listen-btn.listening { background: #173326; border-color: var(--ok); color: var(--ok); font-weight: 600; }
+.listen-meter { width: 100%; min-width: 60px; height: 5px; border-radius: 3px; background: var(--line2); overflow: hidden; }
+.listen-meter > div { height: 100%; background: var(--ok); transition: width 80ms linear; }
+
+.listen-cards { flex: none; max-height: 48%; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border-top: 2px solid #24513b; background: #121a16; }
+.listen-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.listen-list { display: flex; flex-direction: column; gap: 8px; }
+.listen-card { padding: 10px; border-radius: 8px; background: var(--raised); border: 1px solid var(--line2); display: flex; flex-direction: column; gap: 6px; }
+.listen-card.quote { border-style: dashed; }
+.listen-card.used { opacity: 0.7; }
+.listen-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.listen-ref { font-weight: 700; font-size: 15px; }
+.listen-card.quote .listen-ref, .listen-card.relative .listen-ref { font-weight: 600; color: var(--chorus); }
+.listen-x { border: none; background: transparent; color: var(--faint); font-size: 18px; line-height: 1; padding: 0 4px; }
+.listen-x:hover { color: var(--text); }
+.listen-preview { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.listen-heard { font-size: 11px; color: var(--faint); font-style: italic; }
+.listen-actions { display: flex; gap: 6px; }
+.listen-actions .btn { padding: 6px 10px; font-size: 12px; }
+.listen-transcript { font-size: 12px; color: var(--faint); line-height: 1.4; border-top: 1px solid var(--line); padding-top: 6px; }
+.listen-download { display: flex; flex-direction: column; gap: 8px; }
+.listen-progress { height: 8px; border-radius: 4px; background: var(--line2); overflow: hidden; }
+.listen-progress > div { height: 100%; background: var(--ok); }
+.listen-settings { display: flex; flex-direction: column; gap: 10px; }

@@ -54,7 +54,7 @@ mac:
   extendInfo:
     NSAppleEventsUsageDescription: Zamar asks PowerPoint or Keynote to save your slides as pictures when you bring in a presentation.
     NSCameraUsageDescription: Zamar records the camera when you choose "Camera with words" for recording or streaming the service.
-    NSMicrophoneUsageDescription: Zamar records the sound of the service when you record it or show it online.
+    NSMicrophoneUsageDescription: Zamar uses the microphone to record or stream the service, and to listen for Bible verses the preacher mentions. Sound for listening stays on this computer and is never saved.
 dmg:
   artifactName: Zamar-${version}.${ext}
 linux:

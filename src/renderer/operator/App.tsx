@@ -23,6 +23,7 @@ import { LaterToolbar } from './later'
 import { can, onRolesChanged, refuseByRole, useRoles } from './later/roles'
 import { offerAddonFile } from './later/addons'
 import { SpanScreenNote } from './later/span'
+import { ListenCards } from './later/listen'
 
 const api = window.zamar
 
@@ -457,6 +458,16 @@ export function App() {
                 }}
               />
             )}
+            <ListenCards
+              onShow={async (ref) => {
+                const item = await select(ref)
+                if (item) void api.live.show(item, 0, null)
+              }}
+              onAdd={async (ref) => {
+                const item = await api.items.build(ref)
+                if (item && serviceId != null) setItems(await api.services.add(serviceId, ref, item.title))
+              }}
+            />
           </aside>
 
           <main className="center">

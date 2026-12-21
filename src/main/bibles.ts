@@ -149,6 +149,28 @@ export class BibleStore {
     }
   }
 
+  /** Book names and chapter and verse counts of one Bible, for spotting references in speech. */
+  parseOptions(id: string): ParseOptions | null {
+    const b = this.open.get(id)
+    return b ? this.options(b) : null
+  }
+
+  /** Verses with any of the words of a full-text query, best match first (for quoted verses heard). */
+  searchAny(id: string, match: string, limit = 20): Verse[] {
+    const b = this.open.get(id)
+    if (!b) return []
+    try {
+      return b.db
+        .prepare(
+          `SELECT v.book, v.chapter, v.verse, v.text FROM verses_fts f JOIN verses v ON v.id = f.rowid
+           WHERE verses_fts MATCH ? ORDER BY rank LIMIT ?`
+        )
+        .all(match, limit) as unknown as Verse[]
+    } catch {
+      return []
+    }
+  }
+
   remove(id: string): void {
     const b = this.open.get(id)
     if (!b || b.info.bundled) return

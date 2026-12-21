@@ -3,4 +3,7 @@
 
 import type { HelpTopic } from '../help'
 
-export const V2_HELP_TOPICS: HelpTopic[] = []
+export const V2_HELP_TOPICS: HelpTopic[] = [
+  // ---- preacher
+  { id: 'preacher', title: 'help.preacher.title', body: 'help.preacher.body', also: 'pastor sermon pulpit speaker minister phone remote verse verses list scripture send paste email timer clock', proOnly: true }
+]

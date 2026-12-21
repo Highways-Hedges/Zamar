@@ -19,6 +19,7 @@ import { CropDialog } from './CropDialog'
 import { HelpDialog } from './HelpDialog'
 import { SafetyPanel } from './safety/SafetyPanel'
 import { refuseIfLocked, useLock } from './safety/store'
+import { PreacherToast } from './v2/PreacherToast'
 
 const api = window.zamar
 
@@ -412,7 +413,7 @@ export function App() {
                 onImport={() => refuseIfLocked(lock) || setDialog('import')}
               />
             ) : tab === 'bible' ? (
-              <BiblePanel inputRef={bibleInput} version={libraryVersion} onPick={(ref) => void select(ref)} />
+              <BiblePanel inputRef={bibleInput} version={libraryVersion} onPick={(ref) => void select(ref)} onListChanged={setItems} />
             ) : (
               <MediaPanel
                 version={libraryVersion}
@@ -563,6 +564,7 @@ export function App() {
         ) : null}
         {dialog === 'settings' ? <SettingsDialog theme={theme} display={display} onTheme={setTheme} onClose={() => setDialog(null)} /> : null}
         {dialog === 'help' ? <HelpDialog onClose={() => setDialog(null)} /> : null}
+        <PreacherToast onOpen={() => setTab('bible')} />
         {dragging ? (
           <div className="overlay centered" style={{ pointerEvents: 'none', border: '3px dashed #F2A33A' }}>
             <div className="welcome" style={{ textAlign: 'center', fontSize: 20, fontWeight: 700 }}>

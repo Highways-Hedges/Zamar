@@ -1,0 +1,17 @@
+/* The preacher's verses (top of the Bible tab) and the note that pops up when they arrive. */
+.pv { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line2); border-radius: 10px; background: var(--raised); }
+.pv.slim { padding: 4px 10px; flex-direction: row; align-items: center; gap: 8px; }
+.pvhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pvhead .label { flex: 1; font-size: 13px; color: var(--text); }
+.pvdot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
+.pvrow { display: flex; align-items: center; gap: 6px; border-radius: 8px; border: 1px solid transparent; }
+.pvrow.asked { border-color: var(--live); background: var(--live-bg); }
+.pvrow .row { flex: 1; min-width: 0; padding: 6px 8px; }
+.pvrow .row span:first-child { font-weight: 600; }
+.pvrow .row .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.pvask { font-size: 12px; font-weight: 700; color: var(--live); }
+.pvx { background: none; border: none; color: var(--faint); font-size: 16px; padding: 4px 6px; }
+.pvx:hover { color: var(--bad); }
+.pvbtn { padding: 5px 9px; font-size: 12px; }
+.pvtoast { position: fixed; right: 18px; bottom: 48px; z-index: 31; display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--raised); border: 1px solid var(--live); box-shadow: 0 8px 30px rgba(0,0,0,.5); font-weight: 600; max-width: min(520px, calc(100% - 36px)); }
+.pvtoast .msg { flex: 1; }

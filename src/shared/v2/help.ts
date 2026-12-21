@@ -3,4 +3,9 @@
 
 import type { HelpTopic } from '../help'
 
-export const V2_HELP_TOPICS: HelpTopic[] = []
+export const V2_HELP_TOPICS: HelpTopic[] = [
+  // ---- pco
+  { id: 'pco', title: 'help.pco.title', body: 'help.pco.body', also: 'planning center pco services plan import token ccli order of service rundown', proOnly: true },
+  // ---- sync
+  { id: 'share', title: 'help.share.title', body: 'help.share.body', also: 'share sync dropbox onedrive google drive icloud network folder office second computer two computers', proOnly: true }
+]

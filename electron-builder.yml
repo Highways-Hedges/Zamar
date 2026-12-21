@@ -48,6 +48,7 @@ mac:
   gatekeeperAssess: false
   extendInfo:
     NSAppleEventsUsageDescription: Zamar asks PowerPoint or Keynote to save your slides as pictures when you bring in a presentation.
+    NSMicrophoneUsageDescription: Zamar listens to the preacher to suggest the Bible verses mentioned. Sound stays on this computer and is never saved.
 dmg:
   artifactName: Zamar-${version}.${ext}
 linux:

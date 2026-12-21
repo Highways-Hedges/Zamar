@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { BrowserState } from '../../shared/types'
-import { word, type UiMode, type WordKey } from '../../shared/words'
+import { setTranslation, word, type UiMode, type Word, type WordKey } from '../../shared/words'
 import '@fontsource-variable/inter'
 import '../operator/styles.css'
 
+// Words of the chosen language (English when none), handed over by the preload.
+setTranslation((window as unknown as { zamarBrowserWords?: Record<string, Partial<Word>> | null }).zamarBrowserWords ?? null)
 const mode: UiMode = new URLSearchParams(location.search).get('mode') === 'pro' ? 'pro' : 'simple'
 const t = (key: WordKey, vars?: Record<string, string | number>) => word(mode, key, vars)
 const api = window.zamarBrowser

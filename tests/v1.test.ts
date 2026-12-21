@@ -123,7 +123,8 @@ describe('languages', () => {
     expect(store.list().map((l) => l.code)).toEqual(['es'])
     expect(readLanguageList('nonsense')).toEqual([])
     // The list shipped in the repository is one Zamar can read.
-    expect(readLanguageList(fs.readFileSync(path.join(__dirname, '../languages/index.json'), 'utf8'))).toEqual([])
+    const shipped = fs.readFileSync(path.join(__dirname, '../languages/index.json'), 'utf8')
+    expect(readLanguageList(shipped)).toHaveLength(JSON.parse(shipped).languages.length)
   })
 
   it('knows which languages read right to left', () => {

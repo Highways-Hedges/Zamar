@@ -25,6 +25,8 @@ export function FileDialog({ note, onClose }: { note: FileNote; onClose(): void 
       <Modal title={t('file.savedTitle')} onClose={onClose}>
         <p className="safetytext">{t('file.saved', { n: r.items, file: r.file })}</p>
         {r.skipped.length ? <div className="safetywarn">{t('file.skipped', { titles: r.skipped.join(', ') })}</div> : null}
+        {r.fontsPacked?.length ? <div className="hint">{t('file.fontsPacked', { fonts: r.fontsPacked.join(', ') })}</div> : null}
+        {r.fontsNotAllowed?.length ? <div className="safetywarn">{t('file.fontsNotAllowed', { fonts: r.fontsNotAllowed.join(', ') })}</div> : null}
       </Modal>
     )
   }
@@ -35,6 +37,8 @@ export function FileDialog({ note, onClose }: { note: FileNote; onClose(): void 
       {r.songsAdded ? <div className="hint">{t('file.songsAdded', { n: r.songsAdded })}</div> : null}
       {r.mediaAdded ? <div className="hint">{t('file.mediaAdded', { n: r.mediaAdded })}</div> : null}
       {r.slidesAdded ? <div className="hint">{t('file.slidesAdded', { n: r.slidesAdded })}</div> : null}
+      {r.biblesFromFile?.length ? <div className="hint">{t('file.biblesFromFile', { bibles: r.biblesFromFile.join(', ') })}</div> : null}
+      {r.fontsAdded?.length ? <div className="hint">{t('file.fontsAdded', { fonts: r.fontsAdded.join(', ') })}</div> : null}
       {r.biblesMissing.length ? <div className="safetywarn">{t('file.biblesMissing', { bibles: r.biblesMissing.join(', ') })}</div> : null}
       {r.skipped.length ? <div className="safetywarn">{t('file.skipped', { titles: r.skipped.join(', ') })}</div> : null}
       {r.hasLook && look === 'offer' ? (

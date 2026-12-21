@@ -6,6 +6,8 @@ import type { LiveState, PresentItem, SlideContent } from '../shared/types'
 
 export class LiveController {
   state: LiveState = { item: null, index: 0, black: false, clear: false, logo: false, serviceItemId: null }
+  /** While rehearsing: what the big screen keeps showing. The operator moves `state` freely. */
+  private held: LiveState | null = null
   private listeners = new Set<(s: LiveState) => void>()
 
   /**
@@ -28,7 +30,7 @@ export class LiveController {
     try {
       const saved = JSON.parse(fs.readFileSync(this.file, 'utf8')) as LiveState
       if (saved && typeof saved.index === 'number') {
-        this.state = { item: saved.item ?? null, index: saved.index, black: !!saved.black, clear: !!saved.clear, logo: !!saved.logo, serviceItemId: saved.serviceItemId ?? null, paused: !!saved.paused, restart: 0, build: typeof saved.build === 'number' ? saved.build : undefined }
+        this.state = { item: saved.item ?? null, index: saved.index, black: !!saved.black, clear: !!saved.clear, logo: !!saved.logo, serviceItemId: saved.serviceItemId ?? null, paused: !!saved.paused, restart: 0, build: typeof saved.build === 'number' ? saved.build : undefined, noBackground: !!saved.noBackground }
         return !!saved.item
       }
     } catch {
@@ -51,7 +53,8 @@ export class LiveController {
   persist(): void {
     try {
       const tmp = this.file + '.tmp'
-      fs.writeFileSync(tmp, JSON.stringify(this.state))
+      // After a crash during a rehearsal, the big screen comes back on what it really showed.
+      fs.writeFileSync(tmp, JSON.stringify(this.held ?? this.state))
       fs.renameSync(tmp, this.file)
     } catch (e) {
       console.error('Could not save live state', e)
@@ -60,7 +63,41 @@ export class LiveController {
 
   show(item: PresentItem, index: number, serviceItemId: number | null): void {
     const i = Math.max(0, Math.min(index, item.slides.length - 1))
-    this.commit({ ...this.state, item, index: i, black: false, clear: false, logo: false, serviceItemId, paused: false, restart: (this.state.restart ?? 0) + 1, build: this.buildFor(item, i) })
+    const k = item.slides[i]?.content.kind
+    // A new picture or video brings the background back: the person clearly wants it seen.
+    const noBackground = k === 'image' || k === 'video' ? false : this.state.noBackground
+    this.commit({ ...this.state, item, index: i, black: false, clear: false, logo: false, serviceItemId, paused: false, restart: (this.state.restart ?? 0) + 1, build: this.buildFor(item, i), noBackground })
+  }
+
+  /** What the big screen and the other outputs show: the held state while rehearsing. */
+  onAir(): LiveState {
+    return this.held ?? this.state
+  }
+
+  get rehearsing(): boolean {
+    return this.held !== null
+  }
+
+  /**
+   * Start or end a rehearsal. Starting keeps the big screen as it is and lets the
+   * operator move freely; ending brings the operator back to what the room sees.
+   */
+  setRehearse(on: boolean): void {
+    if (on && !this.held) {
+      this.held = { ...this.state, rehearse: false }
+      const h = this.held
+      const onAir = { title: h.item?.title ?? '', label: h.item?.slides[h.index]?.label ?? '', hidden: h.black ? 'black' : h.logo ? 'logo' : h.clear ? 'clear' : '' } as const
+      this.commit({ ...this.state, rehearse: true, onAir })
+    } else if (!on && this.held) {
+      const back = { ...this.held, rehearse: false, onAir: undefined }
+      this.held = null
+      this.commit(back)
+    }
+  }
+
+  /** Hide or show only the background picture or video. */
+  setNoBackground(on: boolean): void {
+    this.commit({ ...this.state, noBackground: on })
   }
 
   go(index: number, whole = false): void {

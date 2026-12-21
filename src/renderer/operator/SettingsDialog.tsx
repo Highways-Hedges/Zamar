@@ -6,6 +6,7 @@ import { SlideView } from '../common/SlideView'
 import { LogoSettingsSection } from './LogoSettings'
 import { V1Settings } from './V1Settings'
 import { TransitionSettingsSection } from './TransitionSettings'
+import { LooksSection } from './v1a/LooksSection'
 import { OutputsSettingsSection, ReadabilitySection } from './OutputsSettings'
 import { useUi } from './ui'
 
@@ -102,6 +103,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
             </label>
 
             <LogoSettingsSection />
+            <LooksSection theme={theme} onSet={(p) => void set(p)} onTheme={onTheme} />
 
             <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('settings.text')}</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>

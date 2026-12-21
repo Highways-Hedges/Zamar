@@ -55,6 +55,8 @@ export interface Banner {
   place: 'top' | 'bottom'
   /** When to take it off by itself, or null to leave it until hidden. */
   until: number | null
+  /** 'stage' = only the singers' screen sees it, not the room. Left out = everyone. */
+  to?: 'all' | 'stage'
 }
 
 /** A timer only the person at the computer sees (and the singers' screen), e.g. for the sermon. */
@@ -121,10 +123,15 @@ export function cleanOverlay(raw: unknown): OverlayState {
     countdown: c && Number.isFinite(c.endsAt) ? { endsAt: Number(c.endsAt), label: String(c.label ?? '').slice(0, 80), place: c.place === 'corner' ? 'corner' : 'full' } : null,
     banner:
       b && String(b.text ?? '').trim()
-        ? { text: String(b.text).trim().slice(0, 240), place: b.place === 'top' ? 'top' : 'bottom', until: b.until != null && Number.isFinite(b.until) ? Number(b.until) : null }
+        ? { text: String(b.text).trim().slice(0, 240), place: b.place === 'top' ? 'top' : 'bottom', until: b.until != null && Number.isFinite(b.until) ? Number(b.until) : null, ...(b.to === 'stage' ? { to: 'stage' as const } : {}) }
         : null,
     timer: t && Number.isFinite(t.startedAt) && Number.isFinite(t.length) ? { startedAt: Number(t.startedAt), length: Math.max(0, Number(t.length)) } : null
   }
+}
+
+/** What the room sees: a message meant only for the singers' screen is left out. */
+export function roomOverlay(o: OverlayState): OverlayState {
+  return o.banner?.to === 'stage' ? { ...o, banner: null } : o
 }
 
 // ---------------------------------------------------------------- check before the service
@@ -259,6 +266,8 @@ export type PackedRef =
   | { kind: 'bible'; bibleId: string; abbreviation: string; name: string; ref: Extract<ItemRef, { kind: 'bible' }>['ref']; parallel?: { bibleId: string; abbreviation: string; name: string } }
   | { kind: 'media'; media: number }
   | { kind: 'presentation'; presentation: number }
+  /** Words typed into the list, or a blank slide: they travel inside the file as they are. */
+  | { kind: 'text'; title: string; slides: string[] }
 
 /** A slide show inside a service file. Its slide pictures are inside the file too. */
 export interface PackedPresentation {

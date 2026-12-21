@@ -8,6 +8,7 @@ import { V1Settings } from './V1Settings'
 import { TransitionSettingsSection } from './TransitionSettings'
 import { OutputsSettingsSection, ReadabilitySection } from './OutputsSettings'
 import { useUi } from './ui'
+import { SystemSettings, UpdateNote } from './system/SystemSettings'
 
 interface Props {
   theme: Theme
@@ -74,6 +75,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
             {t('done')}
           </button>
         </div>
+        <UpdateNote />
         <div className="split">
           <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h2 style={{ margin: 0, fontSize: 15 }}>{t('settings.which')}</h2>
@@ -261,6 +263,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
             )}
             {pro ? <OutputsSettingsSection display={display} /> : null}
             <PictureKeysSection />
+            <SystemSettings />
             <div className="hint">Zamar {version}</div>
           </section>
           <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

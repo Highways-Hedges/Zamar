@@ -1,3 +1,4 @@
+import type { SystemApi } from './system'
 import type { VerseChunk, Verse } from './bible'
 import type { ParsedRef } from './reference'
 import type { UiMode } from './words'
@@ -664,6 +665,8 @@ export interface ZamarApi {
     openLibrary(): Promise<void>
     recovered(): Promise<boolean>
   }
+  /** Shortcuts, moving the folder, backups and the new-version note (src/shared/system.ts). */
+  system: SystemApi
 }
 
 export interface ProjectorApi {

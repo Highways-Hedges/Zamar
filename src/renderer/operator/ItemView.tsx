@@ -120,7 +120,7 @@ export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAdd
             )}
           </>
         ) : null}
-        <button className="btn" onClick={onAddToService}>
+        <button className="btn" data-tour="add" onClick={onAddToService}>
           {t('item.add')}
         </button>
       </div>

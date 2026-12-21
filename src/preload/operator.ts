@@ -182,6 +182,31 @@ const api: ZamarApi = {
     libraryPath: () => call('app:libraryPath'),
     openLibrary: () => call('app:openLibrary'),
     recovered: () => call('app:recovered')
+  },
+  system: {
+    shortcuts: {
+      get: () => call('system:shortcuts:get'),
+      set: (c) => call('system:shortcuts:set', c),
+      onChange: (cb) => listen('system:shortcuts', cb)
+    },
+    library: {
+      info: () => call('system:library:info'),
+      move: () => call('system:library:setFolder'),
+      onProgress: (cb) => listen('system:library:progress', cb),
+      removeOld: () => call('system:library:removeOld'),
+      forgetNote: () => call('system:library:forgetNote')
+    },
+    backups: {
+      list: () => call('system:backups:list'),
+      restore: (file) => call('system:backups:restore', file)
+    },
+    updates: {
+      get: () => call('system:updates:get'),
+      setOn: (on) => call('system:updates:setOn', on),
+      dismiss: () => call('system:updates:dismiss'),
+      open: () => call('system:updates:open'),
+      onChange: (cb) => listen('system:updates', cb)
+    }
   }
 }
 

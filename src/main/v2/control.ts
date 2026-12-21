@@ -55,21 +55,15 @@ export function setupControl(p: V2Parts): V2Feature {
     if (isMain(e.sender) && typeof text === 'string' && text.length <= 2000) clipboard.writeText(text)
   })
 
-  // Web MIDI: only the main window may use it, and never system-exclusive messages
-  // (those can reprogram a device). Every other permission keeps Electron's usual answer.
+  // Web MIDI: only the main window may use it. Electron asks for 'midiSysex' even when the page
+  // asks for plain MIDI (sysex: false), so both are allowed for the main window only; Zamar never
+  // sends anything to a device, it only listens. Every other permission keeps Electron's usual answer.
   try {
     const ses = session.defaultSession
     const operatorPage = (wc: WebContents | null | undefined) => !!wc && (isMain(wc) || /\/operator\/index\.html/.test(wc.getURL()))
-    ses.setPermissionRequestHandler((wc, permission, cb) => {
-      if (permission === 'midiSysex') return cb(false)
-      if (permission === 'midi') return cb(operatorPage(wc))
-      cb(true)
-    })
-    ses.setPermissionCheckHandler((wc, permission) => {
-      if (permission === 'midiSysex') return false
-      if (permission === 'midi') return operatorPage(wc)
-      return true
-    })
+    const isMidi = (permission: string) => permission === 'midi' || permission === 'midiSysex'
+    ses.setPermissionRequestHandler((wc, permission, cb) => cb(isMidi(permission) ? operatorPage(wc) : true))
+    ses.setPermissionCheckHandler((wc, permission) => (isMidi(permission) ? operatorPage(wc) : true))
   } catch (e) {
     console.error('Zamar: MIDI permission could not be set', e)
   }

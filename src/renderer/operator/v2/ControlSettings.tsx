@@ -95,7 +95,6 @@ export function ControlSettings() {
   const link = (button: string) => buttonUrl('127.0.0.1', st.http.port, button, s.key)
   const lanHost = st.http.addresses.find((a) => a !== '127.0.0.1')
   const mapOf = (b: ControlButton) => s.midi.maps.find((m) => m.button === b)
-  const ago = st.last ? Math.max(0, Math.round((Date.now() - st.last.at) / 1000)) : 0
   const midiOn = s.midi.on
   const httpOn = s.http.on
 
@@ -264,7 +263,7 @@ export function ControlSettings() {
       ) : null}
       {st.last ? (
         <div className="hint" role="status">
-          {t('control.last', { what: st.last.what, from: t(`control.from.${st.last.from}` as WordKey) })} · {ago}s
+          {t('control.last', { what: st.last.what, from: t(`control.from.${st.last.from}` as WordKey) })}
         </div>
       ) : null}
     </>

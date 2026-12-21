@@ -8,6 +8,8 @@ import { useContrast, useSlow, useTransitions } from './useExtras'
 import { buildSteps } from '../../shared/transitions/units'
 import { fallbackTransitions } from '../../shared/transitions'
 import type { SpanStatus } from '../../shared/later/span-tiles'
+import { roomOverlay } from '../../shared/safety'
+import { slideWithoutBackground, withoutBackground } from '../../shared/v1a'
 
 interface Props {
   live: LiveState
@@ -17,13 +19,17 @@ interface Props {
   span?: SpanStatus
 }
 
-export function LivePanel({ live, theme, stage: slideStage, span }: Props) {
+export function LivePanel({ live, theme: usual, stage: slideStage, span }: Props) {
   const wide = span?.joined ? span : null
   const stage = wide ? wide.canvas : slideStage
   const box = wide?.words[0]
   const { t, logoFrame } = useUi()
   const overlay = useOverlay()
+  // The item's own saved look, without its picture when only the background is cleared.
+  const own = live.item?.theme ?? usual
+  const theme = live.noBackground ? withoutBackground(own) : own
   const slide = live.item?.slides[live.index]
+  const content = slide ? (live.noBackground ? slideWithoutBackground(slide.content) : slide.content) : null
   const next = live.item?.slides[live.index + 1]
   const bg = theme.backgroundImage ? window.zamar.settings.mediaUrl(theme.backgroundImage) : null
   const nextText = next ? (next.content.kind === 'song' ? next.content.text.split('\n')[0] : next.content.kind === 'bible' ? next.content.reference : next.content.kind === 'image' ? t('livepanel.picture') : '') : null
@@ -36,16 +42,16 @@ export function LivePanel({ live, theme, stage: slideStage, span }: Props) {
   const playing = slide && (slide.content.kind === 'video' || slide.content.kind === 'audio') ? slide.content : null
   return (
     <section>
-      <h2 className="h2 live">{t('livepanel.title')}</h2>
+      <h2 className="h2 live">{live.rehearse ? t('rehearse.panelTitle') : t('livepanel.title')}</h2>
       <div className="liveframe" style={{ position: 'relative' }}>
-        <SlideView slide={slide?.content ?? null} theme={theme} backgroundUrl={bg} black={live.black} clear={live.clear} logo={logoFrame} logoScreen={live.logo} stage={stage} fit media="mirror" paused={live.paused} restart={live.restart} transitions={transitions} build={live.build} guardDim={contrast.guardDim} wordsBoxes={wide?.words} />
+        <SlideView slide={content} theme={theme} backgroundUrl={bg} black={live.black} clear={live.clear} logo={logoFrame} logoScreen={live.logo} stage={stage} fit media="mirror" paused={live.paused} restart={live.restart} transitions={transitions} build={live.build} guardDim={contrast.guardDim} wordsBoxes={wide?.words} />
         {/* Countdown and message, as the room sees them. */}
         {wide && box ? (
           <div style={{ position: 'absolute', left: `${(box.x / stage.width) * 100}%`, top: `${(box.y / stage.height) * 100}%`, width: `${(box.width / stage.width) * 100}%`, height: `${(box.height / stage.height) * 100}%` }}>
-            <StageOverlay overlay={overlay} stage={box} hidden={live.black} />
+            <StageOverlay overlay={roomOverlay(overlay)} stage={box} hidden={live.black} />
           </div>
         ) : (
-          <StageOverlay overlay={overlay} stage={stage} hidden={live.black} />
+          <StageOverlay overlay={roomOverlay(overlay)} stage={stage} hidden={live.black} />
         )}
       </div>
       {playing ? (

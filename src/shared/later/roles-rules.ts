@@ -162,6 +162,23 @@ export const ROLE_TABLE: Record<string, Need> = {
   'safety:lost:list': 'open',
   'safety:lost:search': 'planner',
   'safety:lost:replace': 'planner',
+  // ---- version 1 leftovers for running the service (src/main/v1a.ts)
+  'v1a:songTags': 'open',
+  'looks:list': 'open',
+  // Switching to a saved look on Sunday is running the service; making or changing looks is preparing.
+  'looks:apply': 'operator',
+  'looks:saveCurrent': 'planner',
+  'looks:saveOver': 'planner',
+  'looks:rename': 'planner',
+  'looks:remove': 'planner',
+  'live:rehearse': 'operator',
+  'live:noBackground': 'operator',
+  // "Fix for today only" is the same kind of small, deliberate fix as safety:fixWords.
+  'live:fixToday': 'operator',
+  'live:unfixToday': 'operator',
+  'services:addText': 'planner',
+  'services:editText': 'planner',
+  'services:useLook': 'planner',
   // ---- permissions and campuses themselves
   'roles:state': 'open',
   'roles:signIn': 'open',

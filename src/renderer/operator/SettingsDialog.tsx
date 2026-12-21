@@ -8,6 +8,7 @@ import { V1Settings } from './V1Settings'
 import { LaterSettings } from './later'
 import { AddonLooks } from './later/addons'
 import { TransitionSettingsSection } from './TransitionSettings'
+import { LooksSection } from './v1a/LooksSection'
 import { OutputsSettingsSection, ReadabilitySection } from './OutputsSettings'
 import { useUi } from './ui'
 import { Need, RolesSettingsNote } from './later/roles'
@@ -108,6 +109,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
             <Need action="settings:setLogo">
               <LogoSettingsSection />
             </Need>
+            <LooksSection theme={theme} onSet={(p) => void set(p)} onTheme={onTheme} />
 
             <Need action="settings:setTheme">
             <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('settings.text')}</h2>

@@ -24,6 +24,9 @@ import { can, onRolesChanged, refuseByRole, useRoles } from './later/roles'
 import { offerAddonFile } from './later/addons'
 import { SpanScreenNote } from './later/span'
 import { ListenCards } from './later/listen'
+import { TextSlideDialog } from './v1a/TextSlideDialog'
+import { ItemExtras, LookSwitch } from './v1a/ItemExtras'
+import type { TextItemRef } from '../../shared/v1a'
 
 const api = window.zamar
 
@@ -47,6 +50,8 @@ export function App() {
   const [dialog, setDialog] = useState<'import' | 'settings' | 'finder' | 'crop' | 'help' | null>(null)
   const [media, setMedia] = useState<MediaInfo | null>(null)
   const [mediaNote, setMediaNote] = useState('')
+  // Typing an announcement: a new one (itemId null) or one already in the list.
+  const [textDialog, setTextDialog] = useState<{ itemId: number | null; ref: TextItemRef | null } | null>(null)
   const [libraryVersion, setLibraryVersion] = useState(0)
   const [recovered, setRecovered] = useState(false)
   const [logo, setLogo] = useState<LogoSettings>(DEFAULT_LOGO)
@@ -175,6 +180,22 @@ export function App() {
     [selected]
   )
 
+  /** Add typed words (or a blank slide) after the picked item, or change them; show = put on the big screen now. */
+  const saveText = useCallback(
+    async (ref: TextItemRef, show: boolean, itemId: number | null) => {
+      if (serviceId == null) return
+      const before = new Set(items.map((x) => x.id))
+      const list =
+        itemId !== null ? await api.v1a.services.editText(itemId, ref) : await api.v1a.services.addText(serviceId, ref, selected?.serviceItemId ?? live.serviceItemId ?? null)
+      setItems(list)
+      const it = itemId !== null ? list.find((x) => x.id === itemId) : list.find((x) => !before.has(x.id))
+      if (!it) return
+      const built = await select(it.ref, it.id)
+      if (show && built) void api.live.show(built, 0, it.id)
+    },
+    [serviceId, items, selected, live.serviceItemId, select]
+  )
+
   const chooseMode = useCallback((m: UiMode) => {
     setMode(m)
     void api.settings.setMode(m)
@@ -241,6 +262,10 @@ export function App() {
         case 'C':
           void api.live.setClear(!live.clear)
           break
+        case 'g':
+        case 'G':
+          void api.v1a.setNoBackground(!live.noBackground)
+          break
         case 'Escape':
           void api.live.setClear(true)
           break
@@ -250,7 +275,7 @@ export function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [editor, dialog, mode, live.black, live.clear, live.item, toggleLogoScreen])
+  }, [editor, dialog, mode, live.black, live.clear, live.noBackground, live.item, toggleLogoScreen])
 
   // Drop a PowerPoint (or song) file anywhere on the window to bring it in.
   useEffect(() => {
@@ -309,8 +334,19 @@ export function App() {
       ? t('live.logo')
       : live.item && liveSlide
         ? t('live.summary', { title: live.item.title, label: liveSlide.label, n: live.index + 1, total: live.item.slides.length }) +
-          (live.clear ? t('live.cleared') : '')
+          (live.clear ? t('live.cleared') : '') +
+          (live.noBackground ? t('nobg.cleared') : '')
         : t('live.nothing')
+  const air = live.onAir
+  const rehearseShown = !air
+    ? ''
+    : air.hidden === 'black'
+      ? t('live.black')
+      : air.hidden === 'logo'
+        ? t('live.logo')
+        : air.title
+          ? `${air.title}${air.label ? ' · ' + air.label : ''}`
+          : t('rehearse.nothingShown')
   const topButton = (label: string, hint: string, key: string, on: boolean, onClick: () => void) => (
     <div className="topbtn">
       <button className={`btn ${on ? 'on' : ''}`} aria-pressed={on} title={hint} onClick={onClick}>
@@ -328,7 +364,11 @@ export function App() {
           <div className="brand">
             <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
               <rect x="1" y="1" width="24" height="24" rx="6" fill="#F2A33A" />
-              <path d="M8 8h10L8 18h10" stroke="#101217" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              {/* The Zamar "Z of light" (build/icon.svg) */}
+              <svg x="4.5" y="4.5" width="17" height="17" viewBox="0 0 100 100">
+                <path fill="#101217" d="M18 18H82V32H18Z M18 68H82V82H18Z M72 32H82L38 68H22Z" />
+                <path fill="#101217" opacity="0.35" d="M64 32H72L28 68H18Z" />
+              </svg>
             </svg>
             Zamar
           </div>
@@ -362,6 +402,7 @@ export function App() {
               {can('services:create', roles) ? <option value="new">{t('header.newService')}</option> : null}
             </select>
           </label>
+          <LookSwitch onTheme={setTheme} />
           <div className={`livebar ${(live.item || live.logo) && !live.black ? '' : 'idle'}`} role="status" aria-live="polite">
             <span className="livetag">{t('header.liveTag')}</span>
             <span className="ellipsis">{liveSummary}</span>
@@ -392,15 +433,27 @@ export function App() {
             <button className="helpbtn" title={t('help.key')} onClick={() => setDialog('help')}>
               {t('help.button')}
             </button>
+            <button className={`btn ${live.rehearse ? 'on' : ''}`} aria-pressed={!!live.rehearse} title={t('rehearse.hint')} style={{ padding: '4px 10px', fontSize: 12 }} onClick={() => void api.v1a.setRehearse(!live.rehearse)}>
+              {live.rehearse ? t('rehearse.stop') : t('rehearse.button')}
+            </button>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
             <LaterToolbar />
             {topButton(t('header.black'), t('header.blackHint'), 'B', live.black, () => void api.live.setBlack(!live.black))}
             {topButton(t('header.clear'), t('header.clearHint'), 'C', live.clear, () => void api.live.setClear(!live.clear))}
+            {topButton(t('nobg.button'), t('nobg.hint'), 'G', !!live.noBackground, () => void api.v1a.setNoBackground(!live.noBackground))}
             {topButton(t('header.logo'), logo.file ? t('header.logoHint') : t('logo.needFirst'), 'L', live.logo, toggleLogoScreen)}
           </div>
         </header>
 
+        {live.rehearse ? (
+          <div className="banner" role="status" style={{ background: '#3B2A07', borderColor: '#F2A33A', fontWeight: 600 }}>
+            <span style={{ flex: 1 }}>{t('rehearse.banner', { shown: rehearseShown })}</span>
+            <button className="btn primary" onClick={() => void api.v1a.setRehearse(false)}>
+              {t('rehearse.stop')}
+            </button>
+          </div>
+        ) : null}
         {recovered ? (
           <div className="banner" role="alert">
             <span style={{ flex: 1 }}>{t('recovered')}</span>
@@ -483,6 +536,22 @@ export function App() {
                 setSelected(null)
                 setLibraryVersion((v) => v + 1)
               }}
+              extra={
+                selected ? (
+                  <ItemExtras
+                    ref_={selected.item.ref}
+                    serviceItemId={selected.serviceItemId}
+                    onEditText={() => selected.item.ref.kind === 'text' && setTextDialog({ itemId: selected.serviceItemId, ref: selected.item.ref })}
+                    onUseLook={async (lookId) => {
+                      if (selected.serviceItemId === null) return
+                      const list = await api.v1a.services.useLook(selected.serviceItemId, lookId)
+                      setItems(list)
+                      const it = list.find((x) => x.id === selected.serviceItemId)
+                      if (it) void select(it.ref, it.id)
+                    }}
+                  />
+                ) : null
+              }
               onAddToService={async () => {
                 if (!selected || serviceId == null) return
                 setItems(await api.services.add(serviceId, selected.item.ref, selected.item.title))
@@ -517,6 +586,8 @@ export function App() {
               }}
               onMove={async (id, d) => setItems(await api.services.move(id, d))}
               onRemove={async (id) => setItems(await api.services.removeItem(id))}
+              onAddText={() => setTextDialog({ itemId: null, ref: null })}
+              onAddBlank={() => void saveText({ kind: 'text', title: '', slides: [''] }, false, null)}
             />
             <LivePanel live={live} theme={theme} stage={display?.stage ?? { width: 1920, height: 1080 }} span={display?.span} />
             <SafetyPanel
@@ -541,6 +612,7 @@ export function App() {
             <>
               <span>{t('foot.black')}</span>
               <span>{t('foot.clear')}</span>
+              <span>{t('foot.nobg')}</span>
               <span>{t('foot.logo')}</span>
               <span>{t('foot.find')}</span>
               <span>{t('foot.bible')}</span>
@@ -606,6 +678,19 @@ export function App() {
         ) : null}
         {dialog === 'settings' ? <SettingsDialog theme={theme} display={display} onTheme={setTheme} onClose={() => setDialog(null)} /> : null}
         {dialog === 'help' ? <HelpDialog onClose={() => setDialog(null)} /> : null}
+        {textDialog ? (
+          <TextSlideDialog
+            initial={textDialog.ref}
+            theme={theme}
+            stage={display?.stage ?? { width: 1920, height: 1080 }}
+            onClose={() => setTextDialog(null)}
+            onSave={(ref, show) => {
+              const id = textDialog.itemId
+              setTextDialog(null)
+              void saveText(ref, show, id)
+            }}
+          />
+        ) : null}
         {dragging ? (
           <div className="overlay centered" style={{ pointerEvents: 'none', border: '3px dashed #F2A33A' }}>
             <div className="welcome" style={{ textAlign: 'center', fontSize: 20, fontWeight: 700 }}>

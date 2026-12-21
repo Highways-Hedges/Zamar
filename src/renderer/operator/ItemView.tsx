@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { LiveState, MediaInfo, MediaPatch, Theme } from '../../shared/types'
 import { SlideView } from '../common/SlideView'
 import type { Selected } from './App'
@@ -24,13 +24,15 @@ interface Props {
   /** A presentation was renamed. */
   onChanged(): void
   onDeleted(): void
+  /** More buttons beside the title (typed words, the item's own look). */
+  extra?: ReactNode
 }
 
 function sameRef(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b)
 }
 
-export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAddToService, onChanged, onDeleted, media, onMediaChange, onCrop, onUseBackground, onRemoveMedia, note }: Props) {
+export function ItemView({ selected, theme: usual, stage, live, onGoLive, onEdit, onAddToService, onChanged, onDeleted, media, onMediaChange, onCrop, onUseBackground, onRemoveMedia, note, extra }: Props) {
   const { t, logoFrame } = useUi()
   const [confirmRemove, setConfirmRemove] = useState(false)
   const [renaming, setRenaming] = useState<string | null>(null)
@@ -49,6 +51,8 @@ export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAdd
     )
   }
   const { item } = selected
+  // An item with its own saved look shows in that look.
+  const theme = item.theme ?? usual
   const isLiveItem = !!live.item && sameRef(live.item.ref, item.ref)
   const bg = theme.backgroundImage ? window.zamar.settings.mediaUrl(theme.backgroundImage) : null
   const order = item.slides.reduce<string[]>((acc, s) => {
@@ -123,6 +127,7 @@ export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAdd
             )}
           </Need>
         ) : null}
+        {extra}
         <Need action="services:add">
           <button className="btn" onClick={onAddToService}>
             {t('item.add')}

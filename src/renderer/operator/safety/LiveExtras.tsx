@@ -32,6 +32,23 @@ export function LiveExtras({ live }: { live: LiveState }) {
     else setFailed(true)
   }
 
+  // Fixed "just for today": the song stays as it is (src/main/v1a.ts).
+  const todayKey = `zamar.fixedToday.${new Date().toDateString()}`
+  const fixedToday = (): string[] => {
+    try {
+      return JSON.parse(localStorage.getItem(todayKey) ?? '[]') as string[]
+    } catch {
+      return []
+    }
+  }
+  async function saveToday() {
+    const ok = await window.zamar.v1a.fixToday(text)
+    if (!ok) return setFailed(true)
+    localStorage.setItem(todayKey, JSON.stringify([...fixedToday(), text.trim()].slice(-100)))
+    setEditing(false)
+  }
+  const isFixedToday = words !== null && fixedToday().includes(words.trim())
+
   const left = overlay.timer ? overlay.timer.startedAt + overlay.timer.length - now : 0
   return (
     <>
@@ -47,7 +64,10 @@ export function LiveExtras({ live }: { live: LiveState }) {
           ) : null}
           {overlay.banner ? (
             <div className="overchip">
-              <span className="ellipsis">{t('over.showing', { text: overlay.banner.text })}</span>
+              <span className="ellipsis">
+                {overlay.banner.to === 'stage' ? `${t('over.stageOnly')} ` : ''}
+                {t('over.showing', { text: overlay.banner.text })}
+              </span>
               <button className="linkbtn" onClick={() => void api.overlay.setBanner(null)}>
                 {t('over.hide')}
               </button>
@@ -85,11 +105,16 @@ export function LiveExtras({ live }: { live: LiveState }) {
                 {t('fix.cannot')}
               </div>
             ) : (
-              <div className="hint">{t('fix.hint')}</div>
+              <div className="hint">
+                {t('fix.hint')} {t('fix.todayHint')}
+              </div>
             )}
             <div className="safetyrow">
               <button className="btn primary" disabled={!text.trim() || text.trim() === words.trim()} onClick={() => void save()}>
-                {t('fix.save')}
+                {t('fix.always')}
+              </button>
+              <button className="btn" title={t('fix.todayHint')} disabled={!text.trim() || text.trim() === words.trim()} onClick={() => void saveToday()}>
+                {t('fix.today')}
               </button>
               <button className="btn" onClick={() => setEditing(false)}>
                 {t('cancel')}
@@ -97,6 +122,15 @@ export function LiveExtras({ live }: { live: LiveState }) {
             </div>
           </div>
         ) : (
+          <>
+          {isFixedToday ? (
+            <div className="hint" style={{ color: '#F7C77A' }}>
+              {t('fix.fixedToday')} ·{' '}
+              <button className="linkbtn" onClick={() => void window.zamar.v1a.unfixToday()}>
+                {t('fix.undoToday')}
+              </button>
+            </div>
+          ) : null}
           <button
             className="linkbtn fixbtn"
             title={t('fix.hint')}
@@ -108,6 +142,7 @@ export function LiveExtras({ live }: { live: LiveState }) {
           >
             ✎ {t('fix.button')}
           </button>
+          </>
         )
       ) : null}
     </>

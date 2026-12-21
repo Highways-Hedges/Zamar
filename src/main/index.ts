@@ -717,7 +717,8 @@ async function start(): Promise<void> {
     projector.send()
     extras.send()
     broadcast('live:state', s)
-    songUse?.liveChanged(s)
+    // Song history counts what the room sees, never a rehearsal.
+    songUse?.liveChanged(live.onAir())
   })
 
   registerIpc()

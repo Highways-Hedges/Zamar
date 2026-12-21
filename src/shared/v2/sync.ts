@@ -55,6 +55,8 @@ export type SharedItemRef =
   | { kind: 'bible'; bibleId: string; ref: ParsedRef; parallelBibleId?: string }
   | { kind: 'media'; media: string }
   | { kind: 'presentation'; presentation: string }
+  /** A typed slide or announcement: self-contained, so it travels whole. */
+  | { kind: 'text'; title: string; slides: string[] }
 
 export interface SharedService extends RecordBase {
   kind: 'service'
@@ -202,6 +204,8 @@ function validRef(r: unknown): r is SharedItemRef {
       return isStr(x.media) && UUID.test(x.media)
     case 'presentation':
       return isStr(x.presentation) && UUID.test(x.presentation)
+    case 'text':
+      return isStr(x.title, 200) && Array.isArray(x.slides) && x.slides.length > 0 && x.slides.length <= 50 && x.slides.every((t) => isStr(t, 2000))
     case 'bible': {
       const ref = x.ref as Record<string, unknown> | undefined
       return isStr(x.bibleId, 200) && !!ref && isStr(ref.book, 10) && isNum(ref.chapter)

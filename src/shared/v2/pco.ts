@@ -76,6 +76,8 @@ export type PcoItemAction =
   | 'song-nowords'
   /** Show Bible verses. */
   | 'bible'
+  /** A typed slide with the item's title and notes (e.g. announcements). */
+  | 'text'
   /** Leave out. */
   | 'skip'
 

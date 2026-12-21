@@ -14,6 +14,7 @@
 import type { DatabaseSync } from 'node:sqlite'
 import fs from 'node:fs'
 import path from 'node:path'
+import { cleanTextRef } from '../../shared/v1a'
 import { createHash, randomBytes } from 'node:crypto'
 import type { ItemRef } from '../../shared/types'
 import {
@@ -416,6 +417,7 @@ export class ShareEngine {
         else if (ref.kind === 'media') out = (u => (u ? { kind: 'media' as const, media: u } : null))(uuidOf('media', ref.mediaId))
         else if (ref.kind === 'presentation') out = (u => (u ? { kind: 'presentation' as const, presentation: u } : null))(uuidOf('presentations', ref.presentationId))
         else if (ref.kind === 'bible') out = { kind: 'bible', bibleId: ref.bibleId, ref: ref.ref, ...(ref.parallelBibleId ? { parallelBibleId: ref.parallelBibleId } : {}) }
+        else if (ref.kind === 'text') out = { kind: 'text', title: ref.title, slides: ref.slides }
         if (out) items.push({ title: row.title, ref: out })
       }
       return { ...base, kind: 'service', name: s.name, date: s.date, items }
@@ -619,6 +621,7 @@ export class ShareEngine {
         const parallel = r.parallelBibleId && (!this.o.bibles || this.o.bibles.has(r.parallelBibleId)) ? r.parallelBibleId : undefined
         ref = { kind: 'bible', bibleId, ref: r.ref, ...(parallel ? { parallelBibleId: parallel } : {}) }
       }
+      else if (r.kind === 'text') ref = cleanTextRef(r)
       if (ref) items.push({ title: it.title, ref })
       else missing++
     }

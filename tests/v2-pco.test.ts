@@ -168,7 +168,7 @@ describe('bringing in a plan', () => {
       'O Come All Ye Faithful': 'song-match',
       'Joy To The World': 'song-new',
       'Scripture Reading': 'bible',
-      Announcements: 'skip',
+      Announcements: 'text',
       'Christmas Countdown Video': 'skip',
       'Light Has Come': 'song-nowords',
       'Sermon: Isaiah 9:6-7 – Wonderful Counselor': 'bible',
@@ -179,7 +179,7 @@ describe('bringing in a plan', () => {
     expect(p.items[0].skip).toBe('header')
     expect(p.items[6].skip).toBe('media')
     expect(p.items[4].verses?.[0].label).toBe('Luke 2:1–14')
-    expect(p.items.filter((i) => i.chosen)).toHaveLength(7)
+    expect(p.items.filter((i) => i.chosen)).toHaveLength(8)
     // No Bible on this computer: readings are listed but left out.
     const noBible = buildPreview({ id: 'p2', db: d, plan, serviceTypeName: '', items, bible: null, previousServiceId: null })
     expect(noBible.items[4]).toMatchObject({ action: 'skip', skip: 'nobible' })
@@ -197,6 +197,7 @@ describe('bringing in a plan', () => {
       'O Come All Ye Faithful',
       'Joy To The World',
       'Luke 2:1–14',
+      'Announcements',
       'Light Has Come',
       'Isaiah 9:6–7',
       'Silent Night'
@@ -206,6 +207,7 @@ describe('bringing in a plan', () => {
     const joy = joyRef.kind === 'song' ? getSong(d, joyRef.songId)! : null
     expect(joy).toMatchObject({ author: 'Isaac Watts', copyright: 'Public Domain', ccli: '29143', arrangement: 'V1 V2 V3' })
     expect(buildSongSlides(joy!.lyrics, joy!.arrangement, 2).length).toBeGreaterThan(3)
+    expect(list[4].ref).toMatchObject({ kind: 'text', title: 'Announcements', slides: ['Announcements\nCarol service next week'] })
     expect(list[3].ref).toMatchObject({ kind: 'bible', bibleId: 'web', ref: { book: 'LUK', chapter: 2, verseStart: 1, verseEnd: 14 } })
     // New songs are one batch that Undo can remove.
     const batch = d.prepare("SELECT label, count FROM import_batches WHERE kind = 'songs'").get() as { label: string; count: number }
@@ -218,7 +220,7 @@ describe('bringing in a plan', () => {
     expect(again.items.filter((i) => i.action === 'song-new' || i.action === 'song-nowords')).toHaveLength(0)
     const r2 = commitPreview(d, again, items, again.items.filter((i) => i.chosen && i.title !== 'Silent Night').map((i) => i.key))
     expect(r2).toMatchObject({ serviceId: r.serviceId, replaced: true, newSongs: 0 })
-    expect(serviceItems(d, r.serviceId)).toHaveLength(6)
+    expect(serviceItems(d, r.serviceId)).toHaveLength(7)
     expect((d.prepare('SELECT COUNT(*) AS n FROM songs').get() as { n: number }).n).toBe(songsBefore)
     expect(listServices(d).filter((s) => s.name.startsWith('Sunday 27 Dec'))).toHaveLength(1)
   })

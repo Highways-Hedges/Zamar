@@ -136,6 +136,8 @@ export function PcoImport({ onDone, onShowList }: Props) {
         return { text: t('pco.actNew', { sections: i.sections ?? '' }), color: 'var(--ok)' }
       case 'song-nowords':
         return { text: t('pco.actNoWords'), color: '#F7C77A' }
+      case 'text':
+        return { text: t('pco.actText'), color: 'var(--ok)' }
       case 'bible':
         return { text: t('pco.actBible', { refs: (i.verses ?? []).map((v) => v.label).join('; ') }), color: 'var(--ok)' }
       default:

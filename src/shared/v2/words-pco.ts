@@ -78,9 +78,10 @@ export const PCO_WORDS = {
     simple: 'Adds the song name only: Planning Center has no words for it'
   },
   'pco.actBible': same('Bible: {refs}'),
+  'pco.actText': { pro: 'Text slide with the item title and notes', simple: 'A slide with this title and its notes' },
   'pco.skipHeader': { pro: 'Skipped: section header', simple: 'Left out: a heading in the plan' },
   'pco.skipMedia': { pro: 'Skipped: media item (add the video or picture in Zamar)', simple: 'Left out: a video or picture (add it yourself)' },
-  'pco.skipItem': { pro: 'Skipped: not a song and no scripture reference found', simple: 'Left out: not a song or a Bible reading' },
+  'pco.skipItem': { pro: 'Skipped: not a song, scripture or plain item', simple: 'Left out: not a song, Bible reading or note' },
   'pco.skipNobible': { pro: 'Skipped: no Bible translation installed', simple: 'Left out: there is no Bible on this computer' },
   'pco.skipEmpty': same('Left out: empty'),
   'pco.commit': { pro: 'Import {n} items', simple: 'Bring in {n} items' },

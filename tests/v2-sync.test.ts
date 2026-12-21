@@ -193,6 +193,18 @@ describe('two computers, one shared folder', () => {
     expect(listServices(office.db).find((s) => s.id === svc.id)?.name).toBe('Christmas Sunday')
   })
 
+  it('carries typed slides inside a list', async () => {
+    const folder = tmp()
+    const office = computer(folder, 'office', ['web'])
+    const church = computer(folder, 'church', ['web'])
+    const svc = createService(office.db, 'Announcements')
+    addServiceItem(office.db, svc.id, { kind: 'text', title: 'Welcome', slides: ['Welcome!', 'Coffee after the service'] }, 'Welcome')
+    await office.engine.round()
+    await church.engine.round()
+    const list = listServices(church.db).find((s) => s.name === 'Announcements')!
+    expect(serviceItems(church.db, list.id)[0].ref).toMatchObject({ kind: 'text', title: 'Welcome', slides: ['Welcome!', 'Coffee after the service'] })
+  })
+
   it('merges cloud "conflicted copy" files by time and tidies them away', async () => {
     const folder = tmp()
     const a = computer(folder, 'a')

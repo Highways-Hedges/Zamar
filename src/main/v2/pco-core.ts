@@ -1,6 +1,7 @@
 // Planning Center: talking to the API and turning a plan into a Zamar list.
 // No Electron here, so the tests can drive it with a fake fetch.
 
+import { cleanTextRef } from '../../shared/v1a'
 import type { DatabaseSync } from 'node:sqlite'
 import type { ParsedRef } from '../../shared/reference'
 import type { ItemRef } from '../../shared/types'
@@ -148,6 +149,25 @@ export function librarySongKeys(db: DatabaseSync): LibrarySongKey[] {
   return db.prepare('SELECT id, title, author, ccli FROM songs ORDER BY updated_at DESC').all() as unknown as LibrarySongKey[]
 }
 
+/** Planning Center notes may hold simple HTML: keep the words, one paragraph per line. */
+export function textOfNotes(description: string): string {
+  return (description || '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li)>/gi, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/[ \t]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{2,}/g, '\n')
+    .trim()
+    .slice(0, 1500)
+}
+
 export function buildPreview(args: {
   id: string
   db: DatabaseSync
@@ -173,6 +193,9 @@ export function buildPreview(args: {
       if (!bible) return { ...base, action: 'skip', skip: 'nobible', chosen: false }
       return { ...base, action: 'bible', verses: refs.map((r) => ({ label: bible.label(r.ref), ref: r.ref })), chosen: true }
     }
+    // A plain item (welcome, announcements, offering) becomes a typed slide. Ticked only when
+    // the plan has notes for it, so an item that is just a cue ("Prayer") is not shown by surprise.
+    if (it.itemType === 'item' && it.title) return { ...base, action: 'text', chosen: !!textOfNotes(it.description) }
     const skip = it.itemType === 'header' ? 'header' : it.itemType === 'media' ? 'media' : it.title ? 'item' : 'empty'
     return { ...base, action: 'skip', skip, chosen: false }
   })
@@ -246,6 +269,9 @@ export function commitPreview(db: DatabaseSync, preview: PcoPreview, items: PcoP
         )
         if (!src.lyrics) needWords.push(song.title)
         add({ kind: 'song', songId: song.id }, song.title)
+      } else if (r.action === 'text' && src) {
+        const notes = textOfNotes(src.description)
+        add(cleanTextRef({ kind: 'text', title: src.title, slides: [notes ? `${src.title}\n${notes}` : src.title] }), src.title)
       } else if (r.action === 'bible' && preview.bibleId) {
         for (const v of r.verses ?? []) add({ kind: 'bible', bibleId: preview.bibleId, ref: v.ref }, v.label)
       }

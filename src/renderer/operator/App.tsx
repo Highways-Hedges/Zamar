@@ -89,7 +89,17 @@ export function App() {
     const remembered = preferId ?? Number(localStorage.getItem('zamar.service'))
     const id = list.find((s) => s.id === remembered)?.id ?? list[0].id
     setServiceId(id)
+    return id
   }
+
+  // Version 2: songs or lists changed from outside this window (another computer
+  // through the shared folder, or Planning Center). Reload them; the big screen keeps what it shows.
+  async function reloadLists(preferId?: number) {
+    setLibraryVersion((v) => v + 1)
+    const id = await loadServices(preferId)
+    setItems(await api.services.items(id))
+  }
+  useEffect(() => api.v2.sync.onChanged(() => void reloadLists()), [])
 
   useEffect(() => {
     if (serviceId == null) return
@@ -533,6 +543,7 @@ export function App() {
               setDropped(null)
             }}
             onChanged={() => setLibraryVersion((v) => v + 1)}
+            onShowService={(id) => void reloadLists(id)}
             onPasteLyrics={() => {
               setDialog(null)
               setEditor({ songId: null })

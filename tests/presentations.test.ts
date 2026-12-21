@@ -40,7 +40,8 @@ describe('libraries opened by a test build', () => {
     for (const made of ['presentations', 'media']) {
       const d = new DatabaseSync(':memory:')
       d.exec(`CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL); CREATE TABLE ${made} (id INTEGER PRIMARY KEY, title TEXT, created_at TEXT); PRAGMA user_version = 2`)
-      migrate(d)
+      // Up to change 3: later changes expect the real tables this fake library lacks.
+      migrate(d, undefined, 3)
       const tables = (d.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map((r) => r.name)
       expect(tables).toContain('presentations')
       expect(tables).toContain('media')

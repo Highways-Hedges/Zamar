@@ -26,5 +26,9 @@ export const V2_HELP_TOPICS: HelpTopic[] = [
     body: 'help.ndi.body',
     also: 'ndi camera webcam capture card hdmi video background behind words vmix obs tricaster switcher network send receive input output key alpha',
     proOnly: true
-  }
+  },
+  // ---- pco
+  { id: 'pco', title: 'help.pco.title', body: 'help.pco.body', also: 'planning center pco services plan import token ccli order of service rundown', proOnly: true },
+  // ---- sync
+  { id: 'share', title: 'help.share.title', body: 'help.share.body', also: 'share sync dropbox onedrive google drive icloud network folder office second computer two computers', proOnly: true }
 ]

@@ -6,6 +6,11 @@
 import { V1_WORDS } from './words-v1'
 import { SAFETY_WORDS } from './words06'
 import { WORDS_05 } from './words05'
+import { V1B_IMPORT_WORDS } from './words-v1b-import'
+import { V1B_EDITOR_WORDS } from './words-v1b-editor'
+import { V1B_SYSTEM_WORDS } from './words-v1b-system'
+import { V1B_EFFECTS_WORDS } from './words-v1b-effects'
+import { V1B_SAFETY_WORDS } from './words-v1b-safety'
 
 export type UiMode = 'simple' | 'pro'
 
@@ -519,6 +524,11 @@ export const WORDS = {
   'web.tooBig': { pro: 'That file is too large (over 60 MB).', simple: 'That file is too big.' },
   'web.pictureName': same('Picture from the web'),
   ...V1_WORDS,
+  ...V1B_IMPORT_WORDS,
+  ...V1B_EDITOR_WORDS,
+  ...V1B_SYSTEM_WORDS,
+  ...V1B_EFFECTS_WORDS,
+  ...V1B_SAFETY_WORDS,
   ...SAFETY_WORDS
 } satisfies Record<string, Word>
 

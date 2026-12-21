@@ -46,6 +46,7 @@ import { deletePresentation, renamePresentation, searchPresentations } from './p
 import * as services from './services'
 import { word, type UiMode, type WordKey } from '../shared/words'
 import { setupV1, type V1 } from './v1'
+import { setupV1b } from './v1b'
 import { createSafety, type Safety } from './safety'
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'zamar-media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
@@ -58,6 +59,7 @@ let live: LiveController
 let projector: ProjectorManager
 /** Transitions, the singers' screen, the livestream caption and the contrast guard. */
 let extras: Extras
+let v1b: { stop(): void } | undefined
 let importer: Importer
 let operator: BrowserWindow | null = null
 let webFinder: WebFinder
@@ -694,7 +696,9 @@ async function start(): Promise<void> {
   })
 
   registerIpc()
-  v1 = setupV1({ lib, bibles, live, theme, logo, t, broadcast, window: () => (operator && !operator.isDestroyed() ? operator : null) })
+  const v1Parts = { lib, bibles, live, theme, logo, t, broadcast, window: () => (operator && !operator.isDestroyed() ? operator : null) }
+  v1 = setupV1(v1Parts)
+  v1b = setupV1b(v1Parts)
   buildMenu()
   createOperator()
   if (operator) safety.guardClose(operator)
@@ -727,6 +731,7 @@ app.on('before-quit', (e) => {
   if (e.defaultPrevented) return
   try {
     v1?.stop()
+    v1b?.stop()
     projector?.destroy()
     safety?.stop()
     void extras?.destroy()

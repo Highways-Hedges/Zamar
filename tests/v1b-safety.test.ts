@@ -274,7 +274,7 @@ describe('check before the service: videos and fonts', () => {
   })
 
   it('warns about a font that is not on this computer', () => {
-    const fonts = [
+    const fonts: { css: string; installed: Record<string, boolean> }[] = [
       { css: '"Fancy", Arial, sans-serif', installed: { Fancy: false, Arial: true } },
       { css: '"Gone"', installed: { Gone: false } },
       { css: 'sans-serif', installed: {} }

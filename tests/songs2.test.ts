@@ -20,7 +20,11 @@ import {
 } from '../src/shared/chords'
 import { buildSongSlides, cleanPastedLyrics, firstLine, splitInto } from '../src/shared/song'
 import { replaceSlideText } from '../src/shared/safety'
-import { agoParts, cleanSongExtras, periodRange, reportCsv } from '../src/shared/song-usage'
+import { agoParts, cleanSongExtras, periodRange, reportCsv, songOnAir } from '../src/shared/song-usage'
+import { LiveController } from '../src/main/live'
+import os from 'node:os'
+import path from 'node:path'
+import fs from 'node:fs'
 import { parseChordPro } from '../src/main/importers/songs'
 
 function db(): DatabaseSync {
@@ -259,5 +263,37 @@ describe('song history and the CCLI report', () => {
     expect(agoParts('2026-06-21 09:00', now).key).toBe('use.months')
     expect(periodRange('quarter', now)).toEqual({ from: '2026-09-22', to: '2026-12-21' })
     expect(periodRange('lastYear', now)).toEqual({ from: '2025-01-01', to: '2025-12-31' })
+  })
+})
+
+describe('rehearsing never counts', () => {
+  const song = (id: number) => ({ ref: { kind: 'song', songId: id }, title: 'S', subtitle: '', slides: [{ label: 'V1', content: { kind: 'song' as const, text: 'x' } }] })
+
+  it('counts what the room sees, and nothing while practising', () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'zamar-')), 'live.json')
+    const live = new LiveController(file)
+    const counted: number[] = []
+    let last = ''
+    live.onChange(() => {
+      const r = songOnAir(live.onAir(), last, true)
+      if (r.key !== undefined) last = r.key
+      if (r.songId !== null) counted.push(r.songId)
+    })
+    live.show(song(1) as never, 0, null)
+    live.setRehearse(true)
+    live.show(song(2) as never, 0, null)
+    live.show(song(3) as never, 0, null)
+    live.setRehearse(false)
+    live.show(song(4) as never, 0, null)
+    expect(counted).toEqual([1, 4])
+  })
+
+  it('ignores a state marked as rehearsal, a blank screen and a screen that is off', () => {
+    const s = { item: { ref: { kind: 'song', songId: 7 } }, black: false, logo: false }
+    expect(songOnAir({ ...s, rehearse: true }, '', true).songId).toBeNull()
+    expect(songOnAir({ ...s, black: true }, '', true).songId).toBeNull()
+    expect(songOnAir(s, '', false).songId).toBeNull()
+    expect(songOnAir(s, '', true)).toEqual({ songId: 7, key: '7' })
+    expect(songOnAir(s, '7', true).songId).toBeNull()
   })
 })

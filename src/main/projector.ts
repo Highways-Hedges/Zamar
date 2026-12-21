@@ -18,7 +18,26 @@ export interface ProjectorDeps {
   onStatus(s: DisplayStatus): void
 }
 
+/**
+ * Something that shows the big screen in place of the one window, e.g. several
+ * screens joined into one wide picture (src/main/later/span.ts). The single-screen
+ * path below stays exactly as it was whenever no takeover is active.
+ */
+export interface ProjectorTakeover {
+  /** True when it should show the big screen now (asked at every reconcile). */
+  active(): boolean
+  /** Open, move or close its windows; `wantOn` is the person's on/off switch. */
+  reconcile(wantOn: boolean): void
+  send(): void
+  owns(contentsId: number): boolean
+  ready(contentsId: number): void
+  /** The status, adjusted for what it shows. */
+  status(base: DisplayStatus): DisplayStatus
+  close(): void
+}
+
 export class ProjectorManager {
+  private takeover: ProjectorTakeover | null = null
   private win: BrowserWindow | null = null
   private ready = false
   private activeId: number | null = null
@@ -52,7 +71,35 @@ export class ProjectorManager {
     return all.find((d) => d.id !== primary) ?? (TEST_WINDOWED ? all[0] : null)
   }
 
+  /** Hand the big screen to (or take it back from) a takeover. */
+  setTakeover(t: ProjectorTakeover | null): void {
+    this.takeover?.close()
+    this.takeover = t
+  }
+
+  /** Is a takeover showing the big screen right now? */
+  private takenOver(): boolean {
+    try {
+      return !!this.takeover?.active()
+    } catch {
+      // A broken takeover must never stop the big screen: fall back to the one window.
+      return false
+    }
+  }
+
   status(): DisplayStatus {
+    const base = this.ownStatus()
+    if (this.takenOver()) {
+      try {
+        return this.takeover!.status(base)
+      } catch {
+        return base
+      }
+    }
+    return base
+  }
+
+  private ownStatus(): DisplayStatus {
     const t = this.target()
     const size = t ? t.size : { width: 1920, height: 1080 }
     return {
@@ -72,8 +119,21 @@ export class ProjectorManager {
 
   /** Make the window match what the user wants and what screens exist. */
   reconcile(): void {
-    const t = this.target()
     const want = this.deps.wantOn()
+    if (this.takenOver()) {
+      this.closeWindow()
+      try {
+        this.takeover!.reconcile(want)
+        this.deps.onStatus(this.status())
+        return
+      } catch {
+        // Fall through to the one window.
+        this.takeover!.close()
+      }
+    } else {
+      this.takeover?.close()
+    }
+    const t = this.target()
     // Only open on a separate screen: on a single screen the operator would be covered.
     const onlyPrimary = TEST_WINDOWED ? !t : t ? t.id === screen.getPrimaryDisplay().id && screen.getAllDisplays().length === 1 : true
     if (!want || !t || onlyPrimary) {
@@ -157,12 +217,21 @@ export class ProjectorManager {
     this.activeId = null
   }
 
-  markReady(): void {
+  /** A big-screen page finished loading; `contentsId` says which (a takeover may have several). */
+  markReady(contentsId?: number): void {
+    if (contentsId !== undefined && this.takeover?.owns(contentsId)) {
+      this.takeover.ready(contentsId)
+      return
+    }
     this.ready = true
     this.send()
   }
 
   send(): void {
+    if (this.takenOver()) {
+      this.takeover!.send()
+      return
+    }
     if (this.win && !this.win.isDestroyed() && this.ready) this.win.webContents.send('projector:frame', this.deps.frame())
   }
 
@@ -178,10 +247,12 @@ export class ProjectorManager {
   }
 
   isProjectorContents(id: number): boolean {
+    if (this.takeover?.owns(id)) return true
     return !!this.win && !this.win.isDestroyed() && this.win.webContents.id === id
   }
 
   destroy(): void {
+    this.takeover?.close()
     this.closeWindow()
   }
 }

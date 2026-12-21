@@ -538,7 +538,7 @@ function registerIpc(): void {
   h('app:openLibrary', () => void shell.openPath(lib.root))
   h('app:recovered', () => recovered)
   // projector page
-  ipcMain.on('projector:ready', (e) => projector.isProjectorContents(e.sender.id) && projector.markReady())
+  ipcMain.on('projector:ready', (e) => projector.isProjectorContents(e.sender.id) && projector.markReady(e.sender.id))
   extras.registerIpc((id) => projector.isProjectorContents(id), h)
 }
 

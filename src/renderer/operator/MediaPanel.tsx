@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { MediaInfo } from '../../shared/types'
 import { mediaUrl } from '../../shared/media'
 import { useUi } from './ui'
+import { Need } from './later/roles'
 import { StarterOffer } from './v2/StarterOffer'
 
 interface Props {
@@ -64,15 +65,17 @@ export function MediaPanel({ version, selectedId, onPick, onFind, onAdded }: Pro
       {!items.length ? <div className="hint">{q ? t('media.none') : t('media.empty')}</div> : null}
       {/* Version 2: the free starter pack of backgrounds. */}
       <StarterOffer empty={!items.length && !q} version={version} onAdded={onAdded} />
-      <button
-        className="dashed"
-        onClick={async () => {
-          const added = await window.zamar.media.pick()
-          if (added.length) onAdded(added)
-        }}
-      >
-        {t('media.add')}
-      </button>
+      <Need action="media:pick">
+        <button
+          className="dashed"
+          onClick={async () => {
+            const added = await window.zamar.media.pick()
+            if (added.length) onAdded(added)
+          }}
+        >
+          {t('media.add')}
+        </button>
+      </Need>
     </div>
   )
 }

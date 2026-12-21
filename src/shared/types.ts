@@ -5,6 +5,7 @@ import type { RemoteApi } from './remote'
 import type { LanguageApi, LookApi } from './languages'
 import type { OverlayState, SafetyApi } from './safety'
 import type { TransitionSettings } from './transitions/types'
+import type { SpanFrame, SpanStatus } from './later/span-tiles'
 import type { V2Api } from './v2/api'
 import type { TestPatternId } from './v2/backrow'
 import type { CameraFrame, CameraState } from './v2/ndi'
@@ -381,6 +382,8 @@ export interface ProjectorFrame {
   guardDim?: number
   /** Livestream only: how the caption is drawn. */
   stream?: StreamLook
+  /** Joined screens only: this window's part of the wide picture (src/shared/later/span-tiles.ts). */
+  span?: SpanFrame
   /** Version 2: a test pattern drawn over everything on the big screen while setting up. */
   testPattern?: TestPatternId | null
   /** Version 2: a live camera behind the words (big screen only). */
@@ -496,6 +499,8 @@ export interface DisplayStatus {
   activeId: number | null
   projectorOn: boolean
   stage: StageSize
+  /** Set while several screens are joined into one wide picture. */
+  span?: SpanStatus
 }
 
 export interface Service {
@@ -591,7 +596,15 @@ export interface ImportBatch {
   notes?: string[]
 }
 
+/** The later features (src/shared/later and friends): each wraps this in its own typed calls. */
+export interface LaterBridge {
+  /** Channels start with listen:, record:, roles:, addons: or span:. */
+  call<T = unknown>(channel: string, ...args: unknown[]): Promise<T>
+  on<T = unknown>(channel: string, cb: (v: T) => void): () => void
+}
+
 export interface ZamarApi {
+  later: LaterBridge
   songs: {
     search(q: string): Promise<SongSummary[]>
     get(id: number): Promise<Song | null>

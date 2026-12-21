@@ -6,11 +6,14 @@ import { KEY_PAGES } from './PictureFinder'
 import { SlideView } from '../common/SlideView'
 import { LogoSettingsSection } from './LogoSettings'
 import { V1Settings } from './V1Settings'
+import { LaterSettings } from './later'
+import { AddonLooks } from './later/addons'
 import { V2Settings } from './V2Settings'
 import { TransitionSettingsSection } from './TransitionSettings'
 import { LooksSection } from './v1a/LooksSection'
 import { OutputsSettingsSection, ReadabilitySection } from './OutputsSettings'
 import { useUi } from './ui'
+import { Need, RolesSettingsNote } from './later/roles'
 import { BackrowCheck } from './v2/BackrowCheck'
 import { TestPatternsButton } from './v2/TestPatterns'
 
@@ -81,6 +84,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
         </div>
         <div className="split">
           <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <RolesSettingsNote />
             <h2 style={{ margin: 0, fontSize: 15 }}>{t('settings.which')}</h2>
             <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
               {display?.displays.map((d, i) => {
@@ -108,9 +112,12 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
             {/* Version 2: test patterns for setting up the big screen. */}
             <TestPatternsButton display={display} />
 
-            <LogoSettingsSection />
+            <Need action="settings:setLogo">
+              <LogoSettingsSection />
+            </Need>
             <LooksSection theme={theme} onSet={(p) => void set(p)} onTheme={onTheme} />
 
+            <Need action="settings:setTheme">
             <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('settings.text')}</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
               <label className="field">
@@ -223,11 +230,14 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
               </label>
             ) : null}
             <div className="hint">{t('settings.backgroundTip')}</div>
+            <AddonLooks theme={theme} onTheme={onTheme} />
             <ReadabilitySection theme={theme} set={(patch) => void set(patch)} />
             <TransitionSettingsSection theme={theme} stage={stage} backgroundUrl={bg} />
+            </Need>
             <SongExtrasSection />
             {pro ? (
               <>
+                <Need action="settings:setTheme">
                 <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
                   <span className="hint" style={{ width: 90 }}>
                     {t('settings.songs')}
@@ -257,21 +267,30 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
                     style={{ accentColor: '#F2A33A' }}
                   />
                 </label>
+                </Need>
                 <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('settings.library')}</h2>
                 <div className="hint">
                   {t('settings.libraryHint')} <span style={{ color: '#E7E9EE' }}>{library}</span>
                 </div>
                 <div>
-                  <button className="btn" onClick={() => void window.zamar.app.openLibrary()}>
-                    {t('settings.openLibrary')}
-                  </button>
+                  <Need action="app:openLibrary">
+                    <button className="btn" onClick={() => void window.zamar.app.openLibrary()}>
+                      {t('settings.openLibrary')}
+                    </button>
+                  </Need>
                 </div>
               </>
             ) : (
               <div className="hint">{t('settings.moreInPro')}</div>
             )}
-            {pro ? <OutputsSettingsSection display={display} /> : null}
-            <PictureKeysSection />
+            {pro ? (
+              <Need action="outputs:setStage">
+                <OutputsSettingsSection display={display} />
+              </Need>
+            ) : null}
+            <Need action="finder:setKeys">
+              <PictureKeysSection />
+            </Need>
             <div className="hint">Zamar {version}</div>
           </section>
           <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -318,6 +337,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
             </div>
             <div className="hint">{t('settings.previewHint')}</div>
             <V1Settings />
+            <LaterSettings />
             <V2Settings />
           </section>
         </div>

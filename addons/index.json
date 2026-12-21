@@ -1,0 +1,20 @@
+{
+  "zamarAddons": 1,
+  "addons": [
+    {
+      "id": "org.zamar.example-looks",
+      "name": "Example looks",
+      "description": "Three simple slide looks and two background pictures, to show how add-ons work. Free to use and change.",
+      "author": "Zamar contributors",
+      "version": "1.0.0",
+      "size": 85595,
+      "url": "example-looks.zamaraddon",
+      "sha256": "b30aef34c211135d547c2eb3be74a452c7bd3ad42c959e338bb543401ba85c5c",
+      "minZamar": "1.0.0",
+      "counts": {
+        "looks": 3,
+        "backgrounds": 2
+      }
+    }
+  ]
+}

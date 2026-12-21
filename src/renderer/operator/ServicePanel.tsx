@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ServiceItem } from '../../shared/types'
 import { isBlankText } from '../../shared/v1a'
 import { useUi } from './ui'
+import { Need } from './later/roles'
 
 interface Props {
   items: ServiceItem[]
@@ -85,6 +86,7 @@ export function ServicePanel({ items, selectedId, liveId, onPick, onMove, onRemo
                   {kind(it)}
                 </span>
               </button>
+              <Need action="services:move">
               <button className="iconbtn" aria-label={t('service.up', { title: it.title })} disabled={i === 0} onClick={() => onMove(it.id, -1)}>
                 ↑
               </button>
@@ -94,6 +96,7 @@ export function ServicePanel({ items, selectedId, liveId, onPick, onMove, onRemo
               <button className="iconbtn" aria-label={t('service.remove', { title: it.title })} onClick={() => onRemove(it.id)}>
                 ✕
               </button>
+              </Need>
             </div>
             {dragId !== null && dropAt === items.length && i === items.length - 1 ? line : null}
           </div>

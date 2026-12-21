@@ -1,0 +1,28 @@
+/* Recording and streaming. Red is used only here: orange already means "on the big screen". */
+.recwrap { position: relative; }
+.recbtn { display: inline-flex; align-items: center; gap: 7px; font-variant-numeric: tabular-nums; }
+.recdot { width: 10px; height: 10px; border-radius: 50%; background: #e5484d; flex: none; }
+.recbtn.going { background: #d92d34; border-color: #ff6b6b; color: #fff; font-weight: 700; }
+.recbtn.going .recdot { background: #fff; animation: recpulse 1.2s ease-in-out infinite; }
+.recbtn.trying { background: #5a2a14; border-color: #f2a33a; color: #ffd9a0; }
+.recbtn.trying .recdot { background: #f2a33a; animation: recpulse 0.6s ease-in-out infinite; }
+@keyframes recpulse { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .recbtn .recdot { animation: none !important; } }
+.recsize { font-variant-numeric: tabular-nums; }
+.recpop { position: absolute; top: calc(100% + 6px); left: 0; max-width: calc(100vw - 24px); z-index: 50; width: 280px; display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--raised); border: 1px solid var(--line2); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); font-size: 13px; text-align: left; }
+.recwrap.atright .recpop { left: auto; right: 0; }
+.recpop.warn { border-color: #b0583a; }
+.recpopbtns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.recstop { background: #d92d34; border-color: #ff6b6b; color: #fff; font-weight: 700; }
+.recset { display: flex; flex-direction: column; gap: 10px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.recchoices { display: flex; gap: 8px; flex-wrap: wrap; }
+.recchoice { flex: 1 1 200px; display: flex; gap: 8px; align-items: flex-start; padding: 10px; border: 1px solid var(--line2); border-radius: 8px; background: var(--field); cursor: pointer; }
+.recchoice.sel { border-color: var(--sel-line); background: var(--sel-bg); }
+.recchoice span { display: flex; flex-direction: column; gap: 2px; }
+.recmeter { height: 10px; border-radius: 5px; background: var(--field); border: 1px solid var(--line2); overflow: hidden; }
+.recmeter > div { height: 100%; background: linear-gradient(90deg, #3fae6a 0%, #3fae6a 65%, #e8c547 80%, #e5484d 95%); transition: width 80ms linear; }
+.reccam { width: 240px; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; object-fit: cover; }
+.recrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.recpath { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; color: var(--muted); }
+.recprogress { height: 6px; border-radius: 3px; background: var(--field); overflow: hidden; flex: 1 1 160px; }
+.recprogress > div { height: 100%; background: var(--link); }

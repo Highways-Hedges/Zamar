@@ -1,12 +1,32 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { ItemRef, Service, ServiceItem } from '../shared/types'
 
+/** With several campuses, each computer sees only its own campus's lists (src/main/later/roles.ts). */
+export interface ServiceScope {
+  /** The campus new lists belong to. */
+  campusId: string
+  /** Does a list with this campus belong here? */
+  keep(campusId: string | null): boolean
+}
+
+let scope: ServiceScope | null = null
+
+export function setServiceScope(s: ServiceScope | null): void {
+  scope = s
+}
+
 export function listServices(db: DatabaseSync): Service[] {
-  return db.prepare('SELECT id, name, date FROM services ORDER BY date DESC, id DESC').all() as unknown as Service[]
+  const s = scope
+  if (!s) return db.prepare('SELECT id, name, date FROM services ORDER BY date DESC, id DESC').all() as unknown as Service[]
+  const rows = db
+    .prepare('SELECT s.id, s.name, s.date, c.campus_id FROM services s LEFT JOIN service_campus c ON c.service_id = s.id ORDER BY s.date DESC, s.id DESC')
+    .all() as unknown as (Service & { campus_id: string | null })[]
+  return rows.filter((r) => s.keep(r.campus_id)).map(({ campus_id: _c, ...rest }) => rest)
 }
 
 export function createService(db: DatabaseSync, name: string): Service {
   const res = db.prepare('INSERT INTO services(name) VALUES (?)').run(name.trim() || 'Service')
+  if (scope) db.prepare('INSERT OR REPLACE INTO service_campus(service_id, campus_id) VALUES (?, ?)').run(Number(res.lastInsertRowid), scope.campusId)
   return db.prepare('SELECT id, name, date FROM services WHERE id = ?').get(Number(res.lastInsertRowid)) as unknown as Service
 }
 

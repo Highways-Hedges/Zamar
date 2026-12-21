@@ -9,6 +9,7 @@ import type { RemoteSettings } from '../shared/remote'
 import { setTranslation, type Translate } from '../shared/words'
 import { blankLanguageFile, type LanguageAdded, type LanguageCurrent, type Look } from '../shared/languages'
 import { LanguageStore, onlineLanguages } from './languages'
+import { gatedHandle } from './later/gate'
 import type { BibleStore } from './bibles'
 import { getSetting, setSetting, type Library } from './library'
 import type { LiveController } from './live'
@@ -51,9 +52,9 @@ export function setupV1(p: V1Parts): V1 {
   p.live.onChange(() => remote.push())
   void remote.resume()
 
-  ipcMain.handle('remote:status', () => remote.status())
-  ipcMain.handle('remote:setOn', (_e, on: boolean) => remote.setOn(!!on))
-  ipcMain.handle('remote:newCode', () => remote.newCode())
+  gatedHandle('remote:status', () => remote.status())
+  gatedHandle('remote:setOn', (_e, on: boolean) => remote.setOn(!!on))
+  gatedHandle('remote:newCode', () => remote.newCode())
   ipcMain.on('remote:service', (_e, id: unknown) => {
     serviceId = typeof id === 'number' ? id : null
     remote.push()
@@ -61,8 +62,8 @@ export function setupV1(p: V1Parts): V1 {
 
   // ---- the window's look
   const look = (): Look => (getSetting<string>(p.lib, 'ui.look', 'dark') === 'contrast' ? 'contrast' : 'dark')
-  ipcMain.handle('look:get', () => look())
-  ipcMain.handle('look:set', (_e, l: Look) => {
+  gatedHandle('look:get', () => look())
+  gatedHandle('look:set', (_e, l: Look) => {
     setSetting(p.lib, 'ui.look', l === 'contrast' ? 'contrast' : 'dark')
     return look()
   })
@@ -80,15 +81,15 @@ export function setupV1(p: V1Parts): V1 {
   ipcMain.on('language:current', (e) => {
     e.returnValue = current
   })
-  ipcMain.handle('language:list', () => languages.list())
-  ipcMain.handle('language:choose', (_e, code: string) => {
+  gatedHandle('language:list', () => languages.list())
+  gatedHandle('language:choose', (_e, code: string) => {
     const next = typeof code === 'string' ? code : ''
     setSetting(p.lib, 'ui.language', next)
     useLanguage(next)
     remote.pushWords()
     p.window()?.webContents.reload()
   })
-  ipcMain.handle('language:add', async (): Promise<LanguageAdded | null> => {
+  gatedHandle('language:add', async (): Promise<LanguageAdded | null> => {
     const win = p.window()
     if (!win) return null
     const res = await dialog.showOpenDialog(win, { title: p.t('lang.add'), properties: ['openFile'], filters: [{ name: p.t('lang.fileKind'), extensions: ['json'] }] })
@@ -103,8 +104,8 @@ export function setupV1(p: V1Parts): V1 {
   })
   // Only this part of languages uses the internet, and only when the person asks.
   const netFetch = (url: string) => net.fetch(url, { cache: 'no-store' })
-  ipcMain.handle('language:online', () => onlineLanguages(netFetch))
-  ipcMain.handle('language:download', async (_e, code: string): Promise<LanguageAdded> => {
+  gatedHandle('language:online', () => onlineLanguages(netFetch))
+  gatedHandle('language:download', async (_e, code: string): Promise<LanguageAdded> => {
     try {
       const check = await languages.download(netFetch, code)
       return { ok: true, info: check.info, problems: check.problems.length }
@@ -113,7 +114,7 @@ export function setupV1(p: V1Parts): V1 {
       return { ok: false }
     }
   })
-  ipcMain.handle('language:saveBlank', async () => {
+  gatedHandle('language:saveBlank', async () => {
     const win = p.window()
     if (!win) return false
     const res = await dialog.showSaveDialog(win, { title: p.t('lang.saveBlank'), defaultPath: `${p.t('lang.blankName')}.json`, filters: [{ name: p.t('lang.fileKind'), extensions: ['json'] }] })
@@ -121,7 +122,7 @@ export function setupV1(p: V1Parts): V1 {
     fs.writeFileSync(res.filePath, blankLanguageFile())
     return true
   })
-  ipcMain.handle('language:remove', (_e, code: string) => {
+  gatedHandle('language:remove', (_e, code: string) => {
     if (current && current.code.toLowerCase() === String(code).toLowerCase()) return
     languages.remove(String(code))
   })

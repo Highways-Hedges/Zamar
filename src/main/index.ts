@@ -46,6 +46,9 @@ import { deletePresentation, renamePresentation, searchPresentations } from './p
 import * as services from './services'
 import { word, type UiMode, type WordKey } from '../shared/words'
 import { setupV1, type V1 } from './v1'
+import { setupLater } from './later'
+import { openAddonFromOutside } from './later/addons'
+import type { LaterFeature } from './later/parts'
 import { setupV2, type V2 } from './v2'
 import { cleanSteps } from '../shared/chords'
 import { setupSongUse } from './song-usage'
@@ -74,6 +77,7 @@ let openEarly: string | null = null
 let recovered = false
 let runningMarker = ''
 let v1: V1 | null = null
+let later: LaterFeature | null = null
 let v2: V2 | null = null
 let songUse: ReturnType<typeof setupSongUse> | null = null
 /** Typed slides, saved looks, rehearse, tags, clear background, fix for today (src/main/v1a.ts). */
@@ -558,7 +562,7 @@ function registerIpc(): void {
   h('app:openLibrary', () => void shell.openPath(lib.root))
   h('app:recovered', () => recovered)
   // projector page
-  ipcMain.on('projector:ready', (e) => projector.isProjectorContents(e.sender.id) && projector.markReady())
+  ipcMain.on('projector:ready', (e) => projector.isProjectorContents(e.sender.id) && projector.markReady(e.sender.id))
   extras.registerIpc((id) => projector.isProjectorContents(id), h)
 }
 
@@ -768,6 +772,25 @@ async function start(): Promise<void> {
     loadPage,
     refreshLive
   })
+  later = setupLater({
+    lib,
+    bibles,
+    live,
+    projector,
+    extras,
+    theme,
+    logo,
+    frame,
+    t,
+    handle: safety.handle,
+    broadcast,
+    window: () => (operator && !operator.isDestroyed() ? operator : null),
+    lookChanged: () => {
+      themeChanged()
+      logoChanged()
+    },
+    loadPage: (win, page, query) => loadPage(win, page as Parameters<typeof loadPage>[1], query)
+  })
   buildMenu()
   createOperator()
   if (operator) safety.guardClose(operator)
@@ -779,6 +802,7 @@ async function start(): Promise<void> {
 
 app.on('open-file', (e, file) => {
   e.preventDefault()
+  if (openAddonFromOutside(file)) return
   if (safety) safety.openFromOutside(file)
   else openEarly = file
 })
@@ -800,6 +824,7 @@ app.on('before-quit', (e) => {
   if (e.defaultPrevented) return
   try {
     v1?.stop()
+    later?.stop()
     v2?.stop()
     projector?.destroy()
     safety?.stop()

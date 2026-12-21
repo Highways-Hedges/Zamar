@@ -1,7 +1,8 @@
 // Version 2 "starter" feature: main-process side. Wired up from src/main/v2.ts.
 // The free starter pack (resources/starter) and ready-made countdowns.
 
-import { app, ipcMain } from 'electron'
+import { gatedHandle } from '../later/gate'
+import { app } from 'electron'
 import path from 'node:path'
 import type { V2Feature, V2Parts } from '../v2'
 import { countdownEnd, STARTER_COUNTDOWNS } from '../../shared/v2/starter'
@@ -15,11 +16,11 @@ export function starterDir(): string {
 export function setupStarter(p: V2Parts): V2Feature {
   const dir = starterDir()
   const mediaDir = p.lib.mediaDir
-  ipcMain.handle('v2:starter:status', () => packStatus(p.lib.db, dir, mediaDir))
-  ipcMain.handle('v2:starter:add', () => addPack(p.lib.db, dir, mediaDir))
-  ipcMain.handle('v2:starter:addOne', (_e, file: string) => addPack(p.lib.db, dir, mediaDir, [String(file)]).items[0] ?? null)
-  ipcMain.handle('v2:starter:files', () => storePack(dir, mediaDir))
-  ipcMain.handle('v2:starter:countdown', (_e, lookId: string, minutes: number, label: string) => {
+  gatedHandle('v2:starter:status', () => packStatus(p.lib.db, dir, mediaDir))
+  gatedHandle('v2:starter:add', () => addPack(p.lib.db, dir, mediaDir))
+  gatedHandle('v2:starter:addOne', (_e, file: string) => addPack(p.lib.db, dir, mediaDir, [String(file)]).items[0] ?? null)
+  gatedHandle('v2:starter:files', () => storePack(dir, mediaDir))
+  gatedHandle('v2:starter:countdown', (_e, lookId: string, minutes: number, label: string) => {
     const look = STARTER_COUNTDOWNS.find((l) => l.id === lookId) ?? STARTER_COUNTDOWNS[STARTER_COUNTDOWNS.length - 1]
     let background: string | undefined
     try {

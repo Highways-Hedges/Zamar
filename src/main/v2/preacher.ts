@@ -2,6 +2,7 @@
 // The preacher's own phone remote (a separate small server, own PIN and key)
 // and the sermon verse list, kept per service in the library settings.
 
+import { gatedHandle } from '../later/gate'
 import { ipcMain } from 'electron'
 import type { ParsedRef } from '../../shared/reference'
 import type { PreacherSettingsSaved } from '../../shared/v2/preacher'
@@ -114,27 +115,27 @@ export function setupPreacher(p: V2Parts): V2Feature {
     safe(sendVerses)()
   })
 
-  ipcMain.handle('v2:preacher:status', () => manager.status())
-  ipcMain.handle('v2:preacher:setOn', (_e, on: unknown) => manager.setOn(!!on))
-  ipcMain.handle('v2:preacher:newCode', () => manager.newCode())
-  ipcMain.handle('v2:preacher:setAllowSlides', (_e, on: unknown) => manager.setAllowSlides(!!on))
-  ipcMain.handle('v2:preacher:verses', () => verses.state(serviceId()))
-  ipcMain.handle('v2:preacher:addText', (_e, text: unknown) => {
+  gatedHandle('v2:preacher:status', () => manager.status())
+  gatedHandle('v2:preacher:setOn', (_e, on: unknown) => manager.setOn(!!on))
+  gatedHandle('v2:preacher:newCode', () => manager.newCode())
+  gatedHandle('v2:preacher:setAllowSlides', (_e, on: unknown) => manager.setAllowSlides(!!on))
+  gatedHandle('v2:preacher:verses', () => verses.state(serviceId()))
+  gatedHandle('v2:preacher:addText', (_e, text: unknown) => {
     const r = verses.add(serviceId(), typeof text === 'string' ? text : '', 'operator', exists)
     sendVerses()
     return r
   })
-  ipcMain.handle('v2:preacher:remove', (_e, id: unknown) => {
+  gatedHandle('v2:preacher:remove', (_e, id: unknown) => {
     verses.remove(serviceId(), String(id))
     sendVerses()
     return verses.state(serviceId())
   })
-  ipcMain.handle('v2:preacher:clear', () => {
+  gatedHandle('v2:preacher:clear', () => {
     verses.clear(serviceId())
     sendVerses()
     return verses.state(serviceId())
   })
-  ipcMain.handle('v2:preacher:dismissAsk', () => {
+  gatedHandle('v2:preacher:dismissAsk', () => {
     verses.dismissAsk()
     sendVerses()
     return verses.state(serviceId())

@@ -10,6 +10,7 @@
 // Camera behind the words: the big screen's frame carries which camera to show;
 // the big screen opens it and says whether it worked.
 
+import { gatedHandle } from '../later/gate'
 import { addPermissionRule } from './permissions'
 import { app, BrowserWindow, ipcMain, shell, type NativeImage } from 'electron'
 import fs from 'node:fs'
@@ -382,28 +383,28 @@ export function setupNdi(p: V2Parts): V2Feature {
 
   // ---- the main window's requests
 
-  ipcMain.handle('v2:ndi:status', () => {
+  gatedHandle('v2:ndi:status', () => {
     if (runtime === 'missing' || runtime === 'unknown') find()
     return status()
   })
-  ipcMain.handle('v2:ndi:setOut', (_e, patch: Partial<NdiOutSettings>) => {
+  gatedHandle('v2:ndi:setOut', (_e, patch: Partial<NdiOutSettings>) => {
     out = cleanNdiOut({ ...out, ...(patch && typeof patch === 'object' ? patch : {}) })
     setSetting(lib, 'v2.ndi.out', out)
     apply()
     return status()
   })
-  ipcMain.handle('v2:ndi:recheck', () => {
+  gatedHandle('v2:ndi:recheck', () => {
     runtime = 'unknown'
     error = ''
     find()
     apply()
     return status()
   })
-  ipcMain.handle('v2:ndi:setCamera', (_e, patch: Partial<CameraSettings>) => {
+  gatedHandle('v2:ndi:setCamera', (_e, patch: Partial<CameraSettings>) => {
     setCamera(patch && typeof patch === 'object' ? patch : {})
     return status()
   })
-  ipcMain.handle('v2:ndi:download', () => void shell.openExternal(NDI_DOWNLOAD_URL))
+  gatedHandle('v2:ndi:download', () => void shell.openExternal(NDI_DOWNLOAD_URL))
 
   // Start what was left on last time, once Zamar's windows are up.
   if (out.slides || out.words) app.whenReady().then(() => setTimeout(apply, 1500))

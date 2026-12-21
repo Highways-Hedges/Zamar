@@ -18,7 +18,8 @@ export default defineConfig({
           operator: resolve(__dirname, 'src/preload/operator.ts'),
           projector: resolve(__dirname, 'src/preload/projector.ts'),
           browser: resolve(__dirname, 'src/preload/browser.ts'),
-          stage: resolve(__dirname, 'src/preload/stage.ts')
+          stage: resolve(__dirname, 'src/preload/stage.ts'),
+          record: resolve(__dirname, 'src/preload/record.ts')
         }
       }
     }
@@ -34,7 +35,8 @@ export default defineConfig({
           convert: resolve(__dirname, 'src/renderer/convert/index.html'),
           browser: resolve(__dirname, 'src/renderer/browser/index.html'),
           stage: resolve(__dirname, 'src/renderer/stage/index.html'),
-          stream: resolve(__dirname, 'src/renderer/stream/index.html')
+          stream: resolve(__dirname, 'src/renderer/stream/index.html'),
+          record: resolve(__dirname, 'src/renderer/record/index.html')
         }
       }
     }

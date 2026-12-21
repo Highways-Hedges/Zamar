@@ -1,6 +1,7 @@
 // Version 2 "control" feature: main-process side. Wired up from src/main/v2.ts.
 // Stream Deck / Companion over the web, OSC, and MIDI presses from the main window.
 
+import { gatedHandle } from '../later/gate'
 import { addPermissionRule } from './permissions'
 import { clipboard, ipcMain, type WebContents } from 'electron'
 import { getSetting, setSetting } from '../library'
@@ -41,18 +42,18 @@ export function setupControl(p: V2Parts): V2Feature {
   // Settings. Changing them goes through the Sunday lock ("set…" is refused while locked) so a
   // Stream Deck that works at 9:55 cannot be broken by a stray click; running actions never is.
   const isMain = (wc: WebContents) => wc === p.window()?.webContents
-  ipcMain.handle('v2:control:status', () => manager.status())
+  gatedHandle('v2:control:status', () => manager.status())
   p.safety.handle('v2:control:set', (e, patch: ControlPatch) => (isMain(e.sender) ? manager.set(patch) : manager.status()))
   p.safety.handle('v2:control:setNewKey', (e) => (isMain(e.sender) ? manager.newKey() : manager.status()))
   p.safety.handle('v2:control:setLearn', (e, button: unknown, trigger: MidiTrigger | null) => {
     if (!isMain(e.sender) || !isControlButton(button)) return manager.status()
     return manager.learn(button, trigger)
   })
-  ipcMain.handle('v2:control:midi', (e, button: unknown) => {
+  gatedHandle('v2:control:midi', (e, button: unknown) => {
     if (isMain(e.sender) && isControlButton(button)) manager.midi(button)
   })
 
-  ipcMain.handle('v2:control:copy', (e, text: unknown) => {
+  gatedHandle('v2:control:copy', (e, text: unknown) => {
     if (isMain(e.sender) && typeof text === 'string' && text.length <= 2000) clipboard.writeText(text)
   })
 

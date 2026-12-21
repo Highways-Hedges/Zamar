@@ -13,6 +13,14 @@ export function PreacherToast({ onOpen }: { onOpen(): void }) {
 
   useEffect(() => window.zamar.v2.preacher.onEvent(setEv), [])
 
+  // The request was dealt with in the Bible tab (shown, removed or "Not now"): the note goes too.
+  useEffect(() => {
+    if (ev?.kind !== 'ask') return
+    return window.zamar.v2.preacher.onVerses((st) => {
+      if (st.askedId !== ev.id) setEv(null)
+    })
+  }, [ev])
+
   useEffect(() => {
     if (!ev) return
     // A request stays longer than "verses arrived".

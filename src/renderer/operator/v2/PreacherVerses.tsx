@@ -151,17 +151,6 @@ export function PreacherVerses({ bibleId, second, bibleName, onPick, onListChang
           {t('preacher.verses.title')} ({verses.length})
         </span>
         {on && phones ? <span className="pvdot" title={t('preacher.verses.connected')} /> : null}
-        <button className="btn pvbtn" onClick={() => void addAll()} disabled={st.serviceId == null || !bibleId}>
-          {t('preacher.verses.addAll')}
-        </button>
-        <button
-          className="btn pvbtn danger"
-          onClick={() => {
-            if (confirm(t('preacher.verses.clearAsk', { n: verses.length }))) void api.clear().then(setSt)
-          }}
-        >
-          {t('preacher.verses.clear')}
-        </button>
       </div>
       {note ? <div className="saved">{note}</div> : null}
       <div className="list" style={{ gap: 2 }}>
@@ -169,27 +158,43 @@ export function PreacherVerses({ bibleId, second, bibleName, onPick, onListChang
           <div key={v.id} className={`pvrow ${st.askedId === v.id ? 'asked' : ''}`}>
             <button className="row" title={t('preacher.verses.pickHint')} onClick={() => onPick(v.ref, v.label)}>
               <span>{v.label}</span>
-              {st.askedId === v.id ? <span className="pvask">{t('preacher.verses.asks')}</span> : v.from === 'operator' ? <span className="sub">{t('preacher.verses.fromYou')}</span> : null}
+              {v.from === 'operator' ? <span className="sub">{t('preacher.verses.fromYou')}</span> : null}
             </button>
-            {st.askedId === v.id ? (
-              <button className="btn pvbtn" onClick={() => void api.dismissAsk().then(setSt)}>
-                {t('preacher.verses.dismiss')}
-              </button>
-            ) : null}
-            <button className="btn on pvbtn" title={t('preacher.verses.showHint', { bible: bibleName })} onClick={() => void show(v)} disabled={!bibleId}>
+            <button className="btn pvbtn" title={t('preacher.verses.showHint', { bible: bibleName })} onClick={() => void show(v)} disabled={!bibleId}>
               {t('preacher.verses.show')}
             </button>
             <button className="pvx" aria-label={`${t('preacher.verses.remove')} ${v.label}`} title={t('preacher.verses.remove')} onClick={() => void api.remove(v.id).then(setSt)}>
               ×
             </button>
+            {st.askedId === v.id ? (
+              <div className="pvasked">
+                <span className="pvask">{t('preacher.verses.asks')}</span>
+                <button className="linkbtn" onClick={() => void api.dismissAsk().then(setSt)}>
+                  {t('preacher.verses.dismiss')}
+                </button>
+              </div>
+            ) : null}
           </div>
         ))}
       </div>
-      {!open ? (
-        <button className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => setOpen(true)}>
-          {t('preacher.verses.paste')}
+      <div className="pvfoot">
+        <button className="btn pvbtn" onClick={() => void addAll()} disabled={st.serviceId == null || !bibleId}>
+          {t('preacher.verses.addAll')}
         </button>
-      ) : null}
+        {!open ? (
+          <button className="linkbtn" onClick={() => setOpen(true)}>
+            {t('preacher.verses.paste')}
+          </button>
+        ) : null}
+        <button
+          className="linkbtn pvclear"
+          onClick={() => {
+            if (confirm(t('preacher.verses.clearAsk', { n: verses.length }))) void api.clear().then(setSt)
+          }}
+        >
+          {t('preacher.verses.clear')}
+        </button>
+      </div>
       {box}
       {resultLine}
     </section>

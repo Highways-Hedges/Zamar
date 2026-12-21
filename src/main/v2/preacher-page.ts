@@ -55,7 +55,10 @@ input{width:100%;padding:14px;border-radius:12px;background:var(--field);border:
 #pin{text-align:center;letter-spacing:8px;font-size:30px}
 .verse{display:flex;gap:8px;align-items:stretch}
 .verse .ask{flex:1;text-align:left;padding:12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
-.verse .ask b{display:block;font-size:20px}
+.verse .ask b{display:block;font-size:21px}
+.verse .ask .prev{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;color:var(--muted)}
+.verse .ask .state{display:block;font-size:14px;font-weight:700;color:var(--muted);margin-top:4px}
+.verse.asked .ask .state{color:var(--live)}
 .verse.asked .ask{border-color:var(--live);background:#221a10}
 .verse .x{width:56px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:22px}
 .bad{color:var(--bad)}
@@ -235,8 +238,8 @@ const JS = `
       var row=el('div','verse'+(it.asked?' asked':''));
       var b=el('button','ask');
       b.appendChild(el('b',null,it.label));
-      if(it.text)b.appendChild(el('span','small',it.text));
-      b.appendChild(el('span','small',' '+(it.asked?w('preacher.phone.asked'):w('preacher.phone.ask'))));
+      if(it.text)b.appendChild(el('span','prev',it.text));
+      b.appendChild(el('span','state',it.asked?w('preacher.phone.asked'):w('preacher.phone.ask')));
       b.onclick=function(){if(navigator.vibrate)navigator.vibrate(15);send({do:'ask',id:it.id}).catch(function(){})};
       var x=el('button','x','\\u00d7');x.setAttribute('aria-label',w('preacher.phone.remove')+' '+it.label);
       x.onclick=function(){if(confirm(w('preacher.phone.removeAsk').replace('{label}',it.label)))send({do:'remove',id:it.id}).catch(function(){})};

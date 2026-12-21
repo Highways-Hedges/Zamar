@@ -3,4 +3,13 @@
 
 import type { HelpTopic } from '../help'
 
-export const V2_HELP_TOPICS: HelpTopic[] = []
+export const V2_HELP_TOPICS: HelpTopic[] = [
+  // ---- ndi
+  {
+    id: 'ndi',
+    title: 'help.ndi.title',
+    body: 'help.ndi.body',
+    also: 'ndi camera webcam capture card hdmi video background behind words vmix obs tricaster switcher network send receive input output key alpha',
+    proOnly: true
+  }
+]

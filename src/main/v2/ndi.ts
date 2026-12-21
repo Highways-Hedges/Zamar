@@ -82,6 +82,8 @@ class OffscreenSource {
       width: WIDTH,
       height: HEIGHT,
       useContentSize: true,
+      // A hidden window must not shrink to fit a small laptop screen.
+      enableLargerThanScreen: true,
       frame: false,
       skipTaskbar: true,
       transparent: this.d.alpha,
@@ -97,6 +99,7 @@ class OffscreenSource {
       }
     })
     this.win = win
+    win.setContentSize(WIDTH, HEIGHT)
     const wc = win.webContents
     // The room hears the big screen's sound; this copy stays silent.
     wc.setAudioMuted(true)

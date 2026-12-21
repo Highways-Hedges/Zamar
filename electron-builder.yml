@@ -8,12 +8,19 @@ files:
   - out/**/*
   - package.json
   - '!**/*.map'
+  # koffi (used only to reach an installed NDI runtime): keep only the binaries Zamar can run.
+  - '!node_modules/koffi/{src,vendor,doc}/**'
+  - '!node_modules/koffi/build/koffi/{freebsd,openbsd,musl,android}_*/**'
+  - '!node_modules/koffi/build/koffi/linux_{armhf,ia32,loong64,riscv64d}/**'
 extraResources:
   - from: resources/bibles
     to: bibles
     filter:
       - '*.zbible'
 asar: true
+# Native code must live outside the archive.
+asarUnpack:
+  - node_modules/koffi/**
 # Double-clicking a service file opens it in Zamar.
 fileAssociations:
   - ext: zamar
@@ -23,6 +30,8 @@ fileAssociations:
 artifactName: ${productName}-${version}-${os}-${arch}.${ext}
 win:
   icon: build/icon.png
+  files:
+    - '!node_modules/koffi/build/koffi/{darwin,linux}_*/**'
   target:
     - target: nsis
       arch: [x64, arm64]
@@ -38,6 +47,10 @@ nsis:
   artifactName: Zamar-Setup-${version}.${ext}
 mac:
   icon: build/icon.png
+  files:
+    - '!node_modules/koffi/build/koffi/{win32,linux}_*/**'
+  # koffi ships one binary per Mac processor; both go into the universal app unchanged.
+  x64ArchFiles: '**/node_modules/koffi/build/koffi/darwin_*/koffi.node'
   category: public.app-category.productivity
   target:
     - target: dmg
@@ -52,6 +65,8 @@ dmg:
   artifactName: Zamar-${version}.${ext}
 linux:
   icon: build/icon.png
+  files:
+    - '!node_modules/koffi/build/koffi/{win32,darwin}_*/**'
   target: [AppImage]
   category: Office
 publish: null

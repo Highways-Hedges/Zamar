@@ -6,6 +6,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
 typedef struct {
   const char *p_ndi_name;
@@ -58,6 +59,17 @@ void NDIlib_send_send_video_v2(void *p, const NDIlib_video_frame_v2_t *f) {
   for (size_t i = 0; i < n; i++) sum = sum * 31 + f->p_data[i];
   last_sum = sum;
   memcpy(last_first, f->p_data, 4);
+  /* For checks in the real app: one line per frame, if asked. */
+  const char *log = getenv("FAKE_NDI_LOG");
+  if (log) {
+    FILE *fp = fopen(log, "a");
+    if (fp) {
+      size_t mid = ((size_t)f->yres / 2) * (size_t)f->line_stride_in_bytes + (size_t)f->xres * 2;
+      fprintf(fp, "%s %d %d %c%c%c%c %d alpha_mid=%d\n", s->name, f->xres, f->yres, f->FourCC & 255, (f->FourCC >> 8) & 255,
+              (f->FourCC >> 16) & 255, (f->FourCC >> 24) & 255, s->frames, f->p_data[mid + 3]);
+      fclose(fp);
+    }
+  }
 }
 int NDIlib_send_get_no_connections(void *p, uint32_t timeout) { (void)p; (void)timeout; return 2; }
 

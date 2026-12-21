@@ -52,6 +52,8 @@ interface Props {
   band?: boolean
   /** Told when a transition could not keep up on this computer. */
   onStutter?: () => void
+  /** Version 2: a live camera behind the words, in place of the background picture (big screen only). */
+  camera?: { stream: MediaStream; dim: number } | null
 }
 
 /**
@@ -104,7 +106,8 @@ function FixedSlide({
   layout = 'full',
   bare = null,
   band = false,
-  onStutter
+  onStutter,
+  camera = null
 }: Props) {
   const scale = displayWidth ? displayWidth / stage.width : 1
   const unit = stage.height / 1080
@@ -192,6 +195,16 @@ function FixedSlide({
         ) : null}
       </div>
     )
+  } else if (camera) {
+    // The camera stands in for the background picture; the darkening keeps the words readable.
+    const camDim = Math.max(dim, camera.dim)
+    backKey = 'camera'
+    back = (
+      <div style={{ ...FILL, background: theme.background }}>
+        <CameraVideo stream={camera.stream} />
+        {camDim ? <div style={{ ...FILL, background: `rgba(0,0,0,${camDim / 100})`, transition: animate ? 'background 400ms' : undefined }} /> : null}
+      </div>
+    )
   } else {
     backKey = `theme|${theme.background}|${backgroundUrl ?? ''}|${theme.backgroundVideo ?? ''}`
     back = (
@@ -255,6 +268,18 @@ function FixedSlide({
       </div>
     </div>
   )
+}
+
+/** A live camera picture, filling the screen, without sound. */
+function CameraVideo({ stream }: { stream: MediaStream }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const v = ref.current
+    if (!v) return
+    v.srcObject = stream
+    void v.play().catch(() => undefined)
+  }, [stream])
+  return <video ref={ref} muted autoPlay playsInline style={{ ...FILL, objectFit: 'cover' }} />
 }
 
 function CornerLogo({ url, box, lift }: { url: string; box: LogoBox; lift: number }) {

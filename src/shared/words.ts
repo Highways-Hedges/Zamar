@@ -6,6 +6,7 @@
 import { V1_WORDS } from './words-v1'
 import { SAFETY_WORDS } from './words06'
 import { WORDS_05 } from './words05'
+import { V2_WORDS } from './words-v2'
 
 export type UiMode = 'simple' | 'pro'
 
@@ -519,7 +520,8 @@ export const WORDS = {
   'web.tooBig': { pro: 'That file is too large (over 60 MB).', simple: 'That file is too big.' },
   'web.pictureName': same('Picture from the web'),
   ...V1_WORDS,
-  ...SAFETY_WORDS
+  ...SAFETY_WORDS,
+  ...V2_WORDS
 } satisfies Record<string, Word>
 
 export type WordKey = keyof typeof WORDS

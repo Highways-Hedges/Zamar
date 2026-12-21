@@ -5,6 +5,7 @@ import type { RemoteApi } from './remote'
 import type { LanguageApi, LookApi } from './languages'
 import type { OverlayState, SafetyApi } from './safety'
 import type { TransitionSettings } from './transitions/types'
+import type { V2Api } from './v2/api'
 
 export interface Song {
   id: number
@@ -664,6 +665,8 @@ export interface ZamarApi {
     openLibrary(): Promise<void>
     recovered(): Promise<boolean>
   }
+  /** Version 2 integrations (src/shared/v2). */
+  v2: V2Api
 }
 
 export interface ProjectorApi {

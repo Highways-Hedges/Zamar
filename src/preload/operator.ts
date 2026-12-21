@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
 import type { ZamarApi } from '../shared/types'
 import { mediaUrl } from '../shared/media'
+import { v2Api } from './v2'
 
 const call = (ch: string, ...args: unknown[]) => ipcRenderer.invoke(ch, ...args)
 function listen<T>(ch: string, cb: (v: T) => void): () => void {
@@ -182,7 +183,8 @@ const api: ZamarApi = {
     libraryPath: () => call('app:libraryPath'),
     openLibrary: () => call('app:openLibrary'),
     recovered: () => call('app:recovered')
-  }
+  },
+  v2: v2Api
 }
 
 contextBridge.exposeInMainWorld('zamar', api)

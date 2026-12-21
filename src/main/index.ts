@@ -46,6 +46,7 @@ import { deletePresentation, renamePresentation, searchPresentations } from './p
 import * as services from './services'
 import { word, type UiMode, type WordKey } from '../shared/words'
 import { setupV1, type V1 } from './v1'
+import { setupV2, type V2 } from './v2'
 import { createSafety, type Safety } from './safety'
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'zamar-media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
@@ -67,6 +68,7 @@ let openEarly: string | null = null
 let recovered = false
 let runningMarker = ''
 let v1: V1 | null = null
+let v2: V2 | null = null
 
 function loadPage(win: BrowserWindow | WebContentsView, page: 'operator' | 'projector' | 'browser' | 'convert' | 'stage' | 'stream', query: Record<string, string> = {}): void {
   const dev = process.env.ELECTRON_RENDERER_URL
@@ -366,6 +368,7 @@ function registerIpc(): void {
     const mode: UiMode = m === 'pro' ? 'pro' : 'simple'
     setSetting(lib, 'ui.mode', mode)
     v1?.wordsChanged()
+    v2?.wordsChanged()
     return mode
   })
   // pictures, videos and sound
@@ -695,6 +698,23 @@ async function start(): Promise<void> {
 
   registerIpc()
   v1 = setupV1({ lib, bibles, live, theme, logo, t, broadcast, window: () => (operator && !operator.isDestroyed() ? operator : null) })
+  v2 = setupV2({
+    lib,
+    bibles,
+    live,
+    projector,
+    extras,
+    safety,
+    theme,
+    logo,
+    frame,
+    mode: () => uiMode() ?? 'simple',
+    t,
+    broadcast,
+    window: () => (operator && !operator.isDestroyed() ? operator : null),
+    loadPage,
+    refreshLive
+  })
   buildMenu()
   createOperator()
   if (operator) safety.guardClose(operator)
@@ -727,6 +747,7 @@ app.on('before-quit', (e) => {
   if (e.defaultPrevented) return
   try {
     v1?.stop()
+    v2?.stop()
     projector?.destroy()
     safety?.stop()
     void extras?.destroy()

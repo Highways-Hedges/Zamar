@@ -71,7 +71,7 @@ export function packService(ctx: PackContext, serviceId: number): Packed {
         if (s) {
           i = songs.length
           songIndex.set(ref.songId, i)
-          songs.push({ title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: s.tags, lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide })
+          songs.push({ title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: s.tags, lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide, lyrics2: s.lyrics2, key: s.key, transpose: s.transpose })
         }
       }
       if (i !== undefined) packed = { kind: 'song', song: i }
@@ -242,7 +242,11 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
         tags: str(s?.tags, 300),
         lyrics: str(s?.lyrics),
         arrangement: str(s?.arrangement, 500),
-        linesPerSlide: Math.max(0, Math.min(12, Math.round(Number(s?.linesPerSlide) || 0)))
+        linesPerSlide: Math.max(0, Math.min(12, Math.round(Number(s?.linesPerSlide) || 0))),
+        // Added in version 2; older files simply have none.
+        lyrics2: str(s?.lyrics2),
+        key: str(s?.key, 8),
+        transpose: Math.round(Number(s?.transpose) || 0)
       }
       const existing = findSong(ctx.db, song)
       if (existing !== null) {

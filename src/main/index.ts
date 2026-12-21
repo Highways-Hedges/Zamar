@@ -46,6 +46,9 @@ import { deletePresentation, renamePresentation, searchPresentations } from './p
 import * as services from './services'
 import { word, type UiMode, type WordKey } from '../shared/words'
 import { setupV1, type V1 } from './v1'
+import { cleanSteps } from '../shared/chords'
+import { setupSongUse } from './song-usage'
+import { serviceOfItem } from './song-usage-db'
 import { createSafety, type Safety } from './safety'
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'zamar-media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
@@ -67,6 +70,7 @@ let openEarly: string | null = null
 let recovered = false
 let runningMarker = ''
 let v1: V1 | null = null
+let songUse: ReturnType<typeof setupSongUse> | null = null
 
 function loadPage(win: BrowserWindow | WebContentsView, page: 'operator' | 'projector' | 'browser' | 'convert' | 'stage' | 'stream', query: Record<string, string> = {}): void {
   const dev = process.env.ELECTRON_RENDERER_URL
@@ -266,6 +270,14 @@ function registerIpc(): void {
   })
   h('songs:remove', (_e, id: number) => deleteSong(lib.db, id))
   h('songs:history', (_e, id: number) => songHistory(lib.db, id))
+  // The band's key: a small change made during the service, so it is allowed while locked (like fixing a typo).
+  h('songs:moveKey', (_e, id: number, steps: number) => {
+    const song = getSong(lib.db, Number(id))
+    if (!song) return null
+    const saved = saveSong(lib.db, { ...song, transpose: cleanSteps(song.transpose + Number(steps || 0)) })
+    if (live.state.item?.ref.kind === 'song' && live.state.item.ref.songId === saved.id) refreshLive()
+    return saved
+  })
   h('songs:restore', (_e, versionId: number) => {
     const s = restoreVersion(lib.db, versionId)
     refreshLive()
@@ -691,9 +703,20 @@ async function start(): Promise<void> {
     projector.send()
     extras.send()
     broadcast('live:state', s)
+    songUse?.liveChanged(s)
   })
 
   registerIpc()
+  songUse = setupSongUse({
+    lib,
+    projectorOn: () => projector.status().projectorOn,
+    serviceOf: (itemId) => serviceOfItem(lib.db, itemId),
+    window: () => (operator && !operator.isDestroyed() ? operator : null),
+    handle: (channel, fn) => safety.handle(channel, fn as never),
+    broadcast,
+    changed: refreshLive,
+    t
+  })
   v1 = setupV1({ lib, bibles, live, theme, logo, t, broadcast, window: () => (operator && !operator.isDestroyed() ? operator : null) })
   buildMenu()
   createOperator()

@@ -77,6 +77,27 @@ export function ItemView({ selected, theme: usual, stage, live, onGoLive, onEdit
                 </span>
               ))}
             </div>
+            {item.key ? (
+              // The band's key, changeable during the service (also while locked).
+              <div style={{ display: 'flex', gap: 4, alignItems: 'center' }} title={t('live2.keyHint')}>
+                {[-1, 1].map((d) => (
+                  <button
+                    key={d}
+                    className="btn"
+                    style={{ order: d, padding: '6px 9px' }}
+                    aria-label={d < 0 ? t('editor2.down') : t('editor2.up')}
+                    onClick={async () => {
+                      if (item.ref.kind !== 'song') return
+                      await window.zamar.songs.moveKey(item.ref.songId, d)
+                      onChanged()
+                    }}
+                  >
+                    {d < 0 ? '−' : '+'}
+                  </button>
+                ))}
+                <span style={{ order: 0, fontWeight: 700, fontSize: 13, padding: '0 4px' }}>{t('live2.key', { key: item.key })}</span>
+              </div>
+            ) : null}
             <button className="btn" onClick={() => item.ref.kind === 'song' && onEdit(item.ref.songId)}>
               {t('item.edit')}
             </button>

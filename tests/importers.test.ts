@@ -1,3 +1,4 @@
+import { plainLyrics } from '../src/shared/chords'
 import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -23,7 +24,9 @@ describe('song importers', () => {
     const s = parseChordPro(fx('song.cho'))
     expect(s.title).toBe('Holy, Holy, Holy')
     expect(s.author).toBe('Reginald Heber')
-    expect(s.lyrics).toBe(
+    // Chords stay in the words for the band; without them the words are unchanged.
+    expect(s.lyrics).toContain('[D]Holy, holy, [Bm]holy! Lord God Al[G]mighty!')
+    expect(plainLyrics(s.lyrics)).toBe(
       '[Verse 1]\nHoly, holy, holy! Lord God Almighty!\nEarly in the morning our song shall rise to Thee;\n\n[Chorus]\nHoly, holy, holy! Merciful and mighty!\nGod in three Persons, blessèd Trinity!\n\n[Verse 2]\nHoly, holy, holy! All the saints adore Thee,'
     )
   })

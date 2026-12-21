@@ -285,7 +285,7 @@ export class Importer {
       for (const s of chosen) {
         saveSong(
           this.db,
-          { title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: '', lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide ?? 2 },
+          { title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: '', lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide ?? 2, key: s.key },
           batchId
         )
       }
@@ -343,7 +343,7 @@ export class Importer {
       if (wantWords && words) {
         if (words.kind === 'song') {
           const s = words.song
-          saveSong(this.db, { title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: '', lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide ?? 2 }, batchId)
+          saveSong(this.db, { title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: '', lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide ?? 2, key: s.key }, batchId)
           notes.push('song')
         } else {
           savePresentation(this.db, { title, source: label, mode: 'words', slides: words.slides.map((x) => ({ label: x.label, text: x.text })), notes: notesOf }, batchId)

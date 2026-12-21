@@ -193,6 +193,17 @@ describe('two computers, one shared folder', () => {
     expect(listServices(office.db).find((s) => s.id === svc.id)?.name).toBe('Christmas Sunday')
   })
 
+  it('carries second-language words, the key and the chord shift', async () => {
+    const folder = tmp()
+    const office = computer(folder, 'office', ['web'])
+    const church = computer(folder, 'church', ['web'])
+    saveSong(office.db, { ...base, title: 'Cuán Grande', lyrics: '[Verse 1]\nHow great', lyrics2: '[Verse 1]\nCuán grande', key: 'Bb', transpose: 2 })
+    await office.engine.round()
+    await church.engine.round()
+    const row = church.db.prepare("SELECT lyrics2, song_key, transpose FROM songs WHERE title = 'Cuán Grande'").get()
+    expect(row).toEqual({ lyrics2: '[Verse 1]\nCuán grande', song_key: 'Bb', transpose: 2 })
+  })
+
   it('carries typed slides inside a list', async () => {
     const folder = tmp()
     const office = computer(folder, 'office', ['web'])

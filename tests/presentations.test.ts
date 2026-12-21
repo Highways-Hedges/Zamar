@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { zipSync, strToU8 } from 'fflate'
-import { migrate } from '../src/main/migrations'
+import { MIGRATIONS, migrate, registerFunctions } from '../src/main/migrations'
 import { readPptx } from '../src/main/importers/pptx'
 import { deckWords, docxText, parseDocxSong } from '../src/main/importers/deck-words'
 import { slideHtml } from '../src/main/importers/deck-html'
@@ -39,9 +39,10 @@ describe('libraries opened by a test build', () => {
   it('gains the missing table whichever test build made it', () => {
     for (const made of ['presentations', 'media']) {
       const d = new DatabaseSync(':memory:')
-      d.exec(`CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL); CREATE TABLE ${made} (id INTEGER PRIMARY KEY, title TEXT, created_at TEXT); PRAGMA user_version = 2`)
-      // Up to change 3: later changes expect the real tables this fake library lacks.
-      migrate(d, undefined, 3)
+      registerFunctions(d)
+      d.exec(MIGRATIONS[0])
+      d.exec(`CREATE TABLE ${made} (id INTEGER PRIMARY KEY, title TEXT, created_at TEXT); PRAGMA user_version = 2`)
+      migrate(d)
       const tables = (d.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map((r) => r.name)
       expect(tables).toContain('presentations')
       expect(tables).toContain('media')

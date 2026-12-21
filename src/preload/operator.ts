@@ -17,7 +17,20 @@ const api: ZamarApi = {
     save: (s) => call('songs:save', s),
     remove: (id) => call('songs:remove', id),
     history: (id) => call('songs:history', id),
-    restore: (v) => call('songs:restore', v)
+    restore: (v) => call('songs:restore', v),
+    moveKey: (id, steps) => call('songs:moveKey', id, steps)
+  },
+  songUse: {
+    report: (from, to) => call('songUse:report', from, to),
+    forSong: (id) => call('songUse:forSong', id),
+    remove: (id) => call('songUse:remove', id),
+    add: (id, date) => call('songUse:add', id, date),
+    saveCsv: (from, to) => call('songUse:exportCsv', from, to),
+    copy: (from, to) => call('songUse:copy', from, to),
+    openCcli: () => call('songUse:openCcli'),
+    settings: () => call('songUse:settings'),
+    setSettings: (p) => call('songUse:setSettings', p),
+    onChanged: (cb) => listen('songUse:changed', () => cb())
   },
   bibles: {
     list: () => call('bibles:list'),

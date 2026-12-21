@@ -4,6 +4,7 @@
 
 import type { ItemRef, Theme, LogoSettings, SongInput, MediaInfo, PresentationMode, PresentationSlide } from './types'
 import type { SafetyWordKey } from './words06'
+import { keepChords, stripChords } from './chords'
 
 // ---------------------------------------------------------------- Sunday lock
 
@@ -254,10 +255,22 @@ export function replaceSlideText(lyrics: string, oldText: string, newText: strin
   const lines = lyrics.replace(/\r\n?/g, '\n').split('\n')
   const out: string[] = []
   let found = false
+  // Lines may carry the band's chords ([G]Amazing grace): compare the words only,
+  // and keep the chords on every line whose words did not change.
+  const words = (l: string | undefined) => (l === undefined ? '\u0000' : stripChords(l).trim())
   for (let i = 0; i < lines.length; ) {
-    if (want.every((w, k) => (lines[i + k] ?? '\u0000').trim() === w)) {
-      out.push(...fresh)
-      i += want.length
+    // Lines with only chords are not on the slide: step over them while matching.
+    const at: number[] = []
+    let j = i
+    for (const w of want) {
+      while (j < lines.length && lines[j].trim() && !words(lines[j])) j++
+      if (words(lines[j]) !== w) break
+      at.push(j++)
+    }
+    if (at.length === want.length && at[0] === i) {
+      const old = lines.slice(i, j).join('\n')
+      out.push(...keepChords(old, fresh.join('\n')).split('\n'))
+      i = j
       found = true
     } else out.push(lines[i++])
   }

@@ -1,3 +1,4 @@
+import { SongExtrasSection } from './SongsV2'
 import { useEffect, useState } from 'react'
 import type { DisplayStatus, PictureKeys, Theme } from '../../shared/types'
 import { DEFAULT_THEME, EMPTY_KEYS } from '../../shared/types'
@@ -224,6 +225,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
             <div className="hint">{t('settings.backgroundTip')}</div>
             <ReadabilitySection theme={theme} set={(patch) => void set(patch)} />
             <TransitionSettingsSection theme={theme} stage={stage} backgroundUrl={bg} />
+            <SongExtrasSection />
             {pro ? (
               <>
                 <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>

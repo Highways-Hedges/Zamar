@@ -11,6 +11,7 @@ import { ItemView } from './ItemView'
 import { ServicePanel } from './ServicePanel'
 import { LivePanel } from './LivePanel'
 import { SongEditor, type EditorTarget } from './SongEditor'
+import { SongReport } from './SongsV2'
 import { ImportDialog } from './ImportDialog'
 import { SettingsDialog } from './SettingsDialog'
 import { MediaPanel } from './MediaPanel'
@@ -44,7 +45,7 @@ export function App() {
   const [serviceId, setServiceId] = useState<number | null>(null)
   const [items, setItems] = useState<ServiceItem[]>([])
   const [editor, setEditor] = useState<EditorTarget | null>(null)
-  const [dialog, setDialog] = useState<'import' | 'settings' | 'finder' | 'crop' | 'help' | null>(null)
+  const [dialog, setDialog] = useState<'import' | 'settings' | 'finder' | 'crop' | 'help' | 'songReport' | null>(null)
   const [media, setMedia] = useState<MediaInfo | null>(null)
   const [mediaNote, setMediaNote] = useState('')
   // Typing an announcement: a new one (itemId null) or one already in the list.
@@ -59,6 +60,9 @@ export function App() {
   const lock = useLock()
   const songSearch = useRef<HTMLInputElement>(null)
   const bibleInput = useRef<HTMLInputElement>(null)
+
+  // A song was just shown in a service: "last sung" in the song list changes.
+  useEffect(() => api.songUse.onChanged(() => setLibraryVersion((v) => v + 1)), [])
 
   useEffect(() => {
     void api.settings.theme().then(setTheme)
@@ -468,6 +472,7 @@ export function App() {
                 selectedSongId={selected?.item.ref.kind === 'song' ? selected.item.ref.songId : null}
                 onPick={(id) => void select({ kind: 'song', songId: id })}
                 onNew={() => refuseIfLocked(lock) || setEditor({ songId: null })}
+                onReport={() => setDialog('songReport')}
               />
             ) : tab === 'slides' ? (
               <SlidesPanel
@@ -604,6 +609,16 @@ export function App() {
               wanted.current = null
               setSelected(null)
               setLibraryVersion((v) => v + 1)
+            }}
+          />
+        ) : null}
+        {dialog === 'songReport' ? (
+          <SongReport
+            onClose={() => setDialog(null)}
+            onEdit={(songId) => {
+              if (refuseIfLocked(lock)) return
+              setDialog(null)
+              setEditor({ songId })
             }}
           />
         ) : null}

@@ -1,6 +1,7 @@
 // Song importers: OpenLyrics XML, ChordPro, CCLI SongSelect (.txt and .usr), plain text.
 
 import { cleanPastedLyrics, parseHeader, parseSections, sectionsToText, type Section } from '../../shared/song'
+import { hasChords, stripChords } from '../../shared/chords'
 import { baseName, decodeEntities, emptySong, tidySpaces, type ParsedSong } from './common'
 
 // ---------------------------------------------------------------- OpenLyrics
@@ -114,6 +115,10 @@ export function parseChordPro(text: string, fileName = ''): ParsedSong {
         case 'ccli_number':
           song.ccli = val
           break
+        case 'key':
+          // The key the chords are written in, for the band.
+          song.key = val.slice(0, 8)
+          break
         case 'start_of_chorus':
         case 'soc':
           out.push('', `[${val || 'Chorus'}]`)
@@ -148,7 +153,8 @@ export function parseChordPro(text: string, fileName = ''): ParsedSong {
       }
       continue
     }
-    const lyric = raw.replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim()
+    // Chords stay in the words for the band ([G]Amazing grace); a line of chords alone is not words.
+    const lyric = stripChords(raw).replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim()
     if (!lyric) {
       if (!inChorus) out.push('')
       continue
@@ -157,7 +163,7 @@ export function parseChordPro(text: string, fileName = ''): ParsedSong {
       out.push('', `[${pendingLabel}]`)
       pendingLabel = null
     }
-    out.push(lyric)
+    out.push(hasChords(raw) ? raw.replace(/\s+/g, ' ').trim() : lyric)
   }
   song.author = authors.join(', ')
   song.lyrics = sectionsToText(parseSections(out.join('\n')))

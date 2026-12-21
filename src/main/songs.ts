@@ -1,6 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { Song, SongInput, SongSummary, SongVersion } from '../shared/types'
 import { firstLine } from '../shared/song'
+import { cleanSteps, plainLyrics } from '../shared/chords'
 import { countTags, hasTags, parseSongQuery, splitTags } from '../shared/v1a'
 
 interface SongRow {
@@ -14,6 +15,9 @@ interface SongRow {
   arrangement: string
   lines_per_slide: number
   updated_at: string
+  lyrics2: string
+  song_key: string
+  transpose: number
 }
 
 function toSong(r: SongRow): Song {
@@ -27,7 +31,10 @@ function toSong(r: SongRow): Song {
     lyrics: r.lyrics,
     arrangement: r.arrangement,
     linesPerSlide: r.lines_per_slide,
-    updatedAt: r.updated_at
+    updatedAt: r.updated_at,
+    lyrics2: r.lyrics2 ?? '',
+    key: r.song_key ?? '',
+    transpose: r.transpose ?? 0
   }
 }
 
@@ -77,15 +84,34 @@ export function searchSongs(db: DatabaseSync, q: string, limit = 300): SongSumma
   }
   if (tags.length) rows = rows.filter((r) => hasTags(r.tags, tags)).slice(0, limit)
   const tokens = query ? fold(words).split(/[^\p{L}\p{N}]+/u).filter(Boolean) : []
+  const last = lastUsedFor(db, rows.map((r) => r.id))
   return rows.map((r) => {
     const summary: SongSummary = { id: r.id, title: r.title, author: r.author, firstLine: firstLine(r.lyrics) }
+    const used = last.get(r.id)
+    if (used) summary.lastUsed = used
     if (tokens.length && !tokens.every((t) => fold(r.title).includes(t))) {
-      const line = r.lyrics.split('\n').find((l) => !l.startsWith('[') && tokens.some((t) => fold(l).includes(t)))
+      const all = plainLyrics(r.lyrics2 ? `${r.lyrics}\n${r.lyrics2}` : r.lyrics)
+      const line = all.split('\n').find((l) => !l.startsWith('[') && tokens.some((t) => fold(l).includes(t)))
       if (line) summary.match = line.trim()
     }
     if (r.tags) summary.tags = splitTags(r.tags)
     return summary
   })
+}
+
+/** When each of these songs was last shown in a service. */
+function lastUsedFor(db: DatabaseSync, ids: number[]): Map<number, string> {
+  const out = new Map<number, string>()
+  if (!ids.length) return out
+  try {
+    const rows = db
+      .prepare(`SELECT song_id, MAX(used_at) AS used FROM song_usage WHERE song_id IN (${ids.map(() => '?').join(',')}) GROUP BY song_id`)
+      .all(...ids) as { song_id: number; used: string }[]
+    for (const r of rows) out.set(r.song_id, r.used)
+  } catch {
+    // an older library without song history
+  }
+  return out
 }
 
 /** Every tag used on a song, with how many songs carry it. */
@@ -101,8 +127,8 @@ export function getSong(db: DatabaseSync, id: number): Song | null {
 
 function snapshot(db: DatabaseSync, id: number): void {
   db.prepare(
-    `INSERT INTO song_versions(song_id, title, author, copyright, ccli, tags, lyrics, arrangement, lines_per_slide)
-     SELECT id, title, author, copyright, ccli, tags, lyrics, arrangement, lines_per_slide FROM songs WHERE id = ?`
+    `INSERT INTO song_versions(song_id, title, author, copyright, ccli, tags, lyrics, arrangement, lines_per_slide, lyrics2, song_key, transpose)
+     SELECT id, title, author, copyright, ccli, tags, lyrics, arrangement, lines_per_slide, lyrics2, song_key, transpose FROM songs WHERE id = ?`
   ).run(id)
   // Keep the 50 most recent versions per song.
   db.prepare(
@@ -114,9 +140,14 @@ function snapshot(db: DatabaseSync, id: number): void {
 export function saveSong(db: DatabaseSync, s: SongInput, importBatchId: number | null = null): Song {
   const title = s.title.trim() || firstLine(s.lyrics) || 'Untitled song'
   const lps = Number.isFinite(s.linesPerSlide) ? Math.max(0, Math.min(12, Math.round(s.linesPerSlide))) : 2
+  const cleanKey = (k: string | undefined) => (k ?? '').trim().slice(0, 8)
   if (s.id) {
     const existing = getSong(db, s.id)
     if (existing) {
+      // Fields left out keep what the song has, so an older caller never wipes them.
+      const lyrics2 = s.lyrics2 ?? existing.lyrics2
+      const key = s.key === undefined ? existing.key : cleanKey(s.key)
+      const transpose = s.transpose === undefined ? existing.transpose : cleanSteps(s.transpose)
       const changed =
         existing.title !== title ||
         existing.lyrics !== s.lyrics ||
@@ -125,7 +156,10 @@ export function saveSong(db: DatabaseSync, s: SongInput, importBatchId: number |
         existing.ccli !== s.ccli ||
         existing.tags !== s.tags ||
         existing.arrangement !== s.arrangement ||
-        existing.linesPerSlide !== lps
+        existing.linesPerSlide !== lps ||
+        existing.lyrics2 !== lyrics2 ||
+        existing.key !== key ||
+        existing.transpose !== transpose
       if (!changed) return existing
       // One history entry per editing burst: skip if the last snapshot is under a minute old.
       const last = db
@@ -134,17 +168,17 @@ export function saveSong(db: DatabaseSync, s: SongInput, importBatchId: number |
       if (!last || last.age > 60) snapshot(db, s.id)
       db.prepare(
         `UPDATE songs SET title=?, author=?, copyright=?, ccli=?, tags=?, lyrics=?, arrangement=?, lines_per_slide=?,
-         updated_at=datetime('now') WHERE id=?`
-      ).run(title, s.author, s.copyright, s.ccli, s.tags, s.lyrics, s.arrangement, lps, s.id)
+         lyrics2=?, song_key=?, transpose=?, updated_at=datetime('now') WHERE id=?`
+      ).run(title, s.author, s.copyright, s.ccli, s.tags, s.lyrics, s.arrangement, lps, lyrics2, key, transpose, s.id)
       return getSong(db, s.id)!
     }
   }
   const res = db
     .prepare(
-      `INSERT INTO songs(title, author, copyright, ccli, tags, lyrics, arrangement, lines_per_slide, import_batch_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO songs(title, author, copyright, ccli, tags, lyrics, arrangement, lines_per_slide, import_batch_id, lyrics2, song_key, transpose)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-    .run(title, s.author, s.copyright, s.ccli, s.tags, s.lyrics, s.arrangement, lps, importBatchId)
+    .run(title, s.author, s.copyright, s.ccli, s.tags, s.lyrics, s.arrangement, lps, importBatchId, s.lyrics2 ?? '', cleanKey(s.key), cleanSteps(s.transpose ?? 0))
   return getSong(db, Number(res.lastInsertRowid))!
 }
 
@@ -168,8 +202,8 @@ export function restoreVersion(db: DatabaseSync, versionId: number): Song {
   snapshot(db, v.song_id)
   db.prepare(
     `UPDATE songs SET title=?, author=?, copyright=?, ccli=?, tags=?, lyrics=?, arrangement=?, lines_per_slide=?,
-     updated_at=datetime('now') WHERE id=?`
-  ).run(v.title, v.author, v.copyright, v.ccli, v.tags, v.lyrics, v.arrangement, v.lines_per_slide, v.song_id)
+     lyrics2=?, song_key=?, transpose=?, updated_at=datetime('now') WHERE id=?`
+  ).run(v.title, v.author, v.copyright, v.ccli, v.tags, v.lyrics, v.arrangement, v.lines_per_slide, v.lyrics2 ?? '', v.song_key ?? '', v.transpose ?? 0, v.song_id)
   return getSong(db, v.song_id)!
 }
 

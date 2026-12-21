@@ -396,7 +396,10 @@ export class ShareEngine {
         tags: String(r.tags),
         lyrics: String(r.lyrics),
         arrangement: String(r.arrangement),
-        linesPerSlide: Number(r.lines_per_slide)
+        linesPerSlide: Number(r.lines_per_slide),
+        lyrics2: String(r.lyrics2 ?? ''),
+        songKey: String(r.song_key ?? ''),
+        transpose: Number(r.transpose ?? 0)
       }
     }
     if (kind === 'service') {
@@ -583,12 +586,12 @@ export class ShareEngine {
     if (id != null) {
       this.snapshot(id)
       this.db
-        .prepare('UPDATE songs SET title=?, author=?, copyright=?, ccli=?, tags=?, lyrics=?, arrangement=?, lines_per_slide=?, updated_at=? WHERE id=?')
-        .run(s.title, s.author, s.copyright, s.ccli, s.tags, s.lyrics, s.arrangement, s.linesPerSlide, s.updatedAt, id)
+        .prepare('UPDATE songs SET title=?, author=?, copyright=?, ccli=?, tags=?, lyrics=?, arrangement=?, lines_per_slide=?, lyrics2=?, song_key=?, transpose=?, updated_at=? WHERE id=?')
+        .run(s.title, s.author, s.copyright, s.ccli, s.tags, s.lyrics, s.arrangement, s.linesPerSlide, s.lyrics2 ?? '', s.songKey ?? '', Math.trunc(s.transpose ?? 0), s.updatedAt, id)
     } else {
       this.db
-        .prepare('INSERT INTO songs(title, author, copyright, ccli, tags, lyrics, arrangement, lines_per_slide, uuid, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .run(s.title, s.author, s.copyright, s.ccli, s.tags, s.lyrics, s.arrangement, s.linesPerSlide, s.uuid, s.updatedAt)
+        .prepare('INSERT INTO songs(title, author, copyright, ccli, tags, lyrics, arrangement, lines_per_slide, lyrics2, song_key, transpose, uuid, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(s.title, s.author, s.copyright, s.ccli, s.tags, s.lyrics, s.arrangement, s.linesPerSlide, s.lyrics2 ?? '', s.songKey ?? '', Math.trunc(s.transpose ?? 0), s.uuid, s.updatedAt)
     }
     this.db.prepare('DELETE FROM deleted_records WHERE kind = ? AND uuid = ?').run('song', s.uuid)
     return 'applied'

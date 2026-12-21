@@ -48,6 +48,12 @@ export interface SharedSong extends RecordBase {
   lyrics: string
   arrangement: string
   linesPerSlide: number
+  /** Version 2 songs (optional: files from before them lack these). Second-language words. */
+  lyrics2?: string
+  /** The key the chords are written in. */
+  songKey?: string
+  /** Semitones to move the chords. */
+  transpose?: number
 }
 
 export type SharedItemRef =
@@ -226,6 +232,7 @@ export function validateRecord(kind: ShareKind, uuid: string, v: unknown): Share
   switch (kind) {
     case 'song':
       if (![r.title, r.author, r.copyright, r.ccli, r.tags, r.arrangement].every((x) => isStr(x, 2000)) || !isStr(r.lyrics, 500_000) || !isNum(r.linesPerSlide)) return null
+      if ((r.lyrics2 !== undefined && !isStr(r.lyrics2, 500_000)) || (r.songKey !== undefined && !isStr(r.songKey, 10)) || (r.transpose !== undefined && !isNum(r.transpose))) return null
       return r as unknown as SharedSong
     case 'service':
       if (!isStr(r.name, 500) || !isStr(r.date, 40) || !Array.isArray(r.items) || r.items.length > 2000) return null

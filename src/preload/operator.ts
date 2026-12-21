@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
 import type { ZamarApi } from '../shared/types'
 import { mediaUrl } from '../shared/media'
+import { v2Api } from './v2'
 
 /** The later features talk to the main process only on their own channels. */
 const LATER_CHANNEL = /^(listen|record|roles|addons|span):[\w:.-]+$/
@@ -226,7 +227,8 @@ const api: ZamarApi = {
     libraryPath: () => call('app:libraryPath'),
     openLibrary: () => call('app:openLibrary'),
     recovered: () => call('app:recovered')
-  }
+  },
+  v2: v2Api
 }
 
 contextBridge.exposeInMainWorld('zamar', api)

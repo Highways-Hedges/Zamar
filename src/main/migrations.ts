@@ -188,6 +188,94 @@ export const MIGRATIONS: string[] = [
   CREATE INDEX song_usage_song ON song_usage(song_id, used_at);
   CREATE INDEX song_usage_date ON song_usage(used_at);
   `,
+  // 5 (version 2, sharing between computers): a stable id for every song, list,
+  // picture and slide show, a change time on lists and pictures, a note of what
+  // was deleted and when, and what was last shared. Ids and times are filled in
+  // by the database itself, so no other code has to change.
+  `
+  ALTER TABLE songs ADD COLUMN uuid TEXT;
+  -- Only words that are searched need the search index updated (not the id).
+  DROP TRIGGER songs_au;
+  CREATE TRIGGER songs_au AFTER UPDATE OF title, author, lyrics, lyrics2 ON songs BEGIN
+    INSERT INTO songs_fts(songs_fts, rowid, title, author, lyrics) VALUES ('delete', old.id, old.title, old.author, zamar_plain(old.lyrics, old.lyrics2));
+    INSERT INTO songs_fts(rowid, title, author, lyrics) VALUES (new.id, new.title, new.author, zamar_plain(new.lyrics, new.lyrics2));
+  END;
+  UPDATE songs SET uuid = lower(hex(randomblob(16))) WHERE uuid IS NULL;
+  CREATE UNIQUE INDEX songs_uuid ON songs(uuid);
+  CREATE TRIGGER songs_uuid_ai AFTER INSERT ON songs WHEN new.uuid IS NULL BEGIN
+    UPDATE songs SET uuid = lower(hex(randomblob(16))) WHERE id = new.id;
+  END;
+
+  ALTER TABLE services ADD COLUMN uuid TEXT;
+  ALTER TABLE services ADD COLUMN updated_at TEXT;
+  UPDATE services SET uuid = lower(hex(randomblob(16))), updated_at = created_at;
+  CREATE UNIQUE INDEX services_uuid ON services(uuid);
+  CREATE TRIGGER services_uuid_ai AFTER INSERT ON services BEGIN
+    UPDATE services SET uuid = COALESCE(new.uuid, lower(hex(randomblob(16)))),
+      updated_at = COALESCE(new.updated_at, strftime('%Y-%m-%d %H:%M:%f', 'now')) WHERE id = new.id;
+  END;
+  CREATE TRIGGER services_touch_au AFTER UPDATE OF name, date ON services BEGIN
+    UPDATE services SET updated_at = strftime('%Y-%m-%d %H:%M:%f', 'now') WHERE id = new.id;
+  END;
+  CREATE TRIGGER service_items_touch_ai AFTER INSERT ON service_items BEGIN
+    UPDATE services SET updated_at = strftime('%Y-%m-%d %H:%M:%f', 'now') WHERE id = new.service_id;
+  END;
+  CREATE TRIGGER service_items_touch_au AFTER UPDATE ON service_items BEGIN
+    UPDATE services SET updated_at = strftime('%Y-%m-%d %H:%M:%f', 'now') WHERE id = new.service_id;
+  END;
+  CREATE TRIGGER service_items_touch_ad AFTER DELETE ON service_items BEGIN
+    UPDATE services SET updated_at = strftime('%Y-%m-%d %H:%M:%f', 'now') WHERE id = old.service_id;
+  END;
+
+  ALTER TABLE media ADD COLUMN uuid TEXT;
+  ALTER TABLE media ADD COLUMN updated_at TEXT;
+  UPDATE media SET uuid = lower(hex(randomblob(16))), updated_at = created_at;
+  CREATE UNIQUE INDEX media_uuid ON media(uuid);
+  CREATE TRIGGER media_uuid_ai AFTER INSERT ON media BEGIN
+    UPDATE media SET uuid = COALESCE(new.uuid, lower(hex(randomblob(16)))),
+      updated_at = COALESCE(new.updated_at, strftime('%Y-%m-%d %H:%M:%f', 'now')) WHERE id = new.id;
+  END;
+  CREATE TRIGGER media_touch_au AFTER UPDATE OF file, name, licence, credit, dim, loop, sound, show_credit ON media BEGIN
+    UPDATE media SET updated_at = strftime('%Y-%m-%d %H:%M:%f', 'now') WHERE id = new.id;
+  END;
+
+  ALTER TABLE presentations ADD COLUMN uuid TEXT;
+  UPDATE presentations SET uuid = lower(hex(randomblob(16)));
+  CREATE UNIQUE INDEX presentations_uuid ON presentations(uuid);
+  CREATE TRIGGER presentations_uuid_ai AFTER INSERT ON presentations WHEN new.uuid IS NULL BEGIN
+    UPDATE presentations SET uuid = lower(hex(randomblob(16))) WHERE id = new.id;
+  END;
+  CREATE TRIGGER presentations_touch_au AFTER UPDATE OF title, mode, slides_json ON presentations BEGIN
+    UPDATE presentations SET updated_at = strftime('%Y-%m-%d %H:%M:%f', 'now') WHERE id = new.id;
+  END;
+
+  CREATE TABLE deleted_records (
+    kind TEXT NOT NULL,
+    uuid TEXT NOT NULL,
+    deleted_at TEXT NOT NULL,
+    PRIMARY KEY (kind, uuid)
+  );
+  CREATE TRIGGER songs_deleted AFTER DELETE ON songs WHEN old.uuid IS NOT NULL BEGIN
+    INSERT OR REPLACE INTO deleted_records(kind, uuid, deleted_at) VALUES ('song', old.uuid, strftime('%Y-%m-%d %H:%M:%f', 'now'));
+  END;
+  CREATE TRIGGER services_deleted AFTER DELETE ON services WHEN old.uuid IS NOT NULL BEGIN
+    INSERT OR REPLACE INTO deleted_records(kind, uuid, deleted_at) VALUES ('service', old.uuid, strftime('%Y-%m-%d %H:%M:%f', 'now'));
+  END;
+  CREATE TRIGGER media_deleted AFTER DELETE ON media WHEN old.uuid IS NOT NULL BEGIN
+    INSERT OR REPLACE INTO deleted_records(kind, uuid, deleted_at) VALUES ('media', old.uuid, strftime('%Y-%m-%d %H:%M:%f', 'now'));
+  END;
+  CREATE TRIGGER presentations_deleted AFTER DELETE ON presentations WHEN old.uuid IS NOT NULL BEGIN
+    INSERT OR REPLACE INTO deleted_records(kind, uuid, deleted_at) VALUES ('presentation', old.uuid, strftime('%Y-%m-%d %H:%M:%f', 'now'));
+  END;
+
+  CREATE TABLE sync_state (
+    kind TEXT NOT NULL,
+    uuid TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    by TEXT NOT NULL,
+    PRIMARY KEY (kind, uuid)
+  );
+  `,
   // permissions and campuses: which campus a service list belongs to (none = the first one),
   // and "What changed" (who did what, when; the newest 1,000 are kept)
   `
@@ -206,7 +294,7 @@ export const MIGRATIONS: string[] = [
 
 export const SCHEMA_VERSION = MIGRATIONS.length
 
-export function migrate(db: DatabaseSync, beforeUpgrade?: (toVersion: number) => void): number {
+export function migrate(db: DatabaseSync, beforeUpgrade?: (toVersion: number) => void, target = SCHEMA_VERSION): number {
   registerFunctions(db)
   const { user_version: current } = db.prepare('PRAGMA user_version').get() as { user_version: number }
   if (current > SCHEMA_VERSION) {
@@ -214,9 +302,9 @@ export function migrate(db: DatabaseSync, beforeUpgrade?: (toVersion: number) =>
       `This library was saved by a newer version of Zamar (data version ${current}). Please install the latest Zamar.`
     )
   }
-  if (current === SCHEMA_VERSION) return current
-  if (current > 0 && beforeUpgrade) beforeUpgrade(SCHEMA_VERSION)
-  for (let v = current; v < SCHEMA_VERSION; v++) {
+  if (current >= target) return current
+  if (current > 0 && beforeUpgrade) beforeUpgrade(target)
+  for (let v = current; v < target; v++) {
     db.exec('BEGIN')
     try {
       db.exec(MIGRATIONS[v])
@@ -227,5 +315,5 @@ export function migrate(db: DatabaseSync, beforeUpgrade?: (toVersion: number) =>
       throw e
     }
   }
-  return SCHEMA_VERSION
+  return target
 }

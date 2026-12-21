@@ -49,6 +49,8 @@ export interface Countdown {
   label: string
   /** Fill the big screen, or sit small in the top right corner over the slides. */
   place: 'full' | 'corner'
+  /** Full screen only: a picture or moving background behind the numbers (a file in the media folder). Version 2 starter countdowns. */
+  background?: string
 }
 
 export interface Banner {
@@ -121,7 +123,15 @@ export function cleanOverlay(raw: unknown): OverlayState {
   const b = o.banner
   const t = o.timer
   return {
-    countdown: c && Number.isFinite(c.endsAt) ? { endsAt: Number(c.endsAt), label: String(c.label ?? '').slice(0, 80), place: c.place === 'corner' ? 'corner' : 'full' } : null,
+    countdown:
+      c && Number.isFinite(c.endsAt)
+        ? {
+            endsAt: Number(c.endsAt),
+            label: String(c.label ?? '').slice(0, 80),
+            place: c.place === 'corner' ? 'corner' : 'full',
+            ...(typeof c.background === 'string' && /^[\w.-]+$/.test(c.background) ? { background: c.background } : {})
+          }
+        : null,
     banner:
       b && String(b.text ?? '').trim()
         ? { text: String(b.text).trim().slice(0, 240), place: b.place === 'top' ? 'top' : 'bottom', until: b.until != null && Number.isFinite(b.until) ? Number(b.until) : null, ...(b.to === 'stage' ? { to: 'stage' as const } : {}) }

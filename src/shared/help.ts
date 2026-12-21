@@ -3,6 +3,7 @@
 
 import type { Translate, WordKey } from './words'
 import { LATER_HELP } from './words-later'
+import { V2_HELP_TOPICS } from './v2/help'
 
 export interface HelpTopic {
   id: string
@@ -46,7 +47,8 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: 'modes', title: 'help.modes.title', body: 'help.modes.body', also: 'simple pro mode beginner advanced switch' },
   { id: 'access', title: 'help.access.title', body: 'help.access.body', also: 'contrast accessibility vision zoom bigger language translate translation' },
   ...LATER_HELP,
-  { id: 'trouble', title: 'help.trouble.title', body: 'help.trouble.body', also: 'problem error not working broken crash fix nothing showing' }
+  { id: 'trouble', title: 'help.trouble.title', body: 'help.trouble.body', also: 'problem error not working broken crash fix nothing showing' },
+  ...V2_HELP_TOPICS
 ]
 
 /** Lower case, accents removed, so "resumé" finds "resume". */

@@ -8,11 +8,14 @@ import { LogoSettingsSection } from './LogoSettings'
 import { V1Settings } from './V1Settings'
 import { LaterSettings } from './later'
 import { AddonLooks } from './later/addons'
+import { V2Settings } from './V2Settings'
 import { TransitionSettingsSection } from './TransitionSettings'
 import { LooksSection } from './v1a/LooksSection'
 import { OutputsSettingsSection, ReadabilitySection } from './OutputsSettings'
 import { useUi } from './ui'
 import { Need, RolesSettingsNote } from './later/roles'
+import { BackrowCheck } from './v2/BackrowCheck'
+import { TestPatternsButton } from './v2/TestPatterns'
 
 interface Props {
   theme: Theme
@@ -106,6 +109,8 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
               <input type="checkbox" checked={display?.projectorOn ?? false} onChange={(e) => void window.zamar.displays.setProjector(e.target.checked)} />
               {t('settings.showWindow')}
             </label>
+            {/* Version 2: test patterns for setting up the big screen. */}
+            <TestPatternsButton display={display} />
 
             <Need action="settings:setLogo">
               <LogoSettingsSection />
@@ -139,6 +144,8 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
               </label>
             </div>
             <div className="hint">{t('settings.shrinks')}</div>
+            {/* Version 2: is the text big enough for the back row? */}
+            <BackrowCheck theme={theme} stage={stage} />
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
               <span className="hint" style={{ width: 90 }}>
                 {t('settings.color')}
@@ -331,6 +338,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
             <div className="hint">{t('settings.previewHint')}</div>
             <V1Settings />
             <LaterSettings />
+            <V2Settings />
           </section>
         </div>
       </div>

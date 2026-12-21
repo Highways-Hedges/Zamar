@@ -4,6 +4,8 @@ import type { ProjectorFrame } from '../../shared/types'
 import { SlideView } from '../common/SlideView'
 import { StageOverlay } from '../common/StageOverlay'
 import { SpanPicture, useVideoClock } from './span'
+import { TestPattern } from './TestPattern'
+import { useCamera } from './camera'
 import '@fontsource-variable/inter'
 
 function Projector() {
@@ -22,6 +24,8 @@ function Projector() {
   }, [])
   // Joined screens: every window keeps its video copy on one shared clock.
   useVideoClock(frame?.span?.clock)
+  // Version 2: a live camera behind the words, when one is switched on.
+  const camera = useCamera(frame?.camera)
   if (!frame) return null
   const span = frame.span
   // Joined screens: only one window plays the sound, and only it reports a struggling transition.
@@ -30,6 +34,7 @@ function Projector() {
     const tile = span.tile
     const box = tile.words[0] ?? { x: 0, y: 0, ...tile.canvas }
     return (
+      <>
       <SpanPicture frame={frame} tile={tile} win={size}>
         <div style={{ position: 'relative', width: tile.canvas.width, height: tile.canvas.height }}>
           <SlideView
@@ -42,6 +47,7 @@ function Projector() {
             logoScreen={frame.logoScreen}
             stage={tile.canvas}
             wordsBoxes={tile.words}
+            camera={camera}
             media={lead ? 'play' : 'mirror'}
             paused={frame.paused}
             restart={frame.restart}
@@ -57,6 +63,9 @@ function Projector() {
           </div>
         </div>
       </SpanPicture>
+      {/* Version 2: a test pattern while setting up, over this screen. */}
+      {frame.testPattern ? <TestPattern id={frame.testPattern} /> : null}
+      </>
     )
   }
   return (
@@ -76,6 +85,7 @@ function Projector() {
         transitions={frame.transitions}
         build={frame.build}
         guardDim={frame.guardDim}
+        camera={camera}
         // Two transitions in a row that could not keep up: ask for plain fades instead.
         onStutter={() => {
           if (lead && ++stutters.current === 2) window.zamarProjector.slow()
@@ -83,6 +93,8 @@ function Projector() {
       />
       {/* Countdown and message, over whatever is showing. */}
       <StageOverlay overlay={frame.overlay} stage={size} hidden={frame.black} />
+      {/* Version 2: a test pattern while setting up, over everything. */}
+      {frame.testPattern ? <TestPattern id={frame.testPattern} /> : null}
     </div>
   )
 }

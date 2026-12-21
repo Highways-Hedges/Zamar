@@ -3,6 +3,7 @@ import type { MediaInfo } from '../../shared/types'
 import { mediaUrl } from '../../shared/media'
 import { useUi } from './ui'
 import { Need } from './later/roles'
+import { StarterOffer } from './v2/StarterOffer'
 
 interface Props {
   version: number
@@ -62,6 +63,8 @@ export function MediaPanel({ version, selectedId, onPick, onFind, onAdded }: Pro
         ))}
       </div>
       {!items.length ? <div className="hint">{q ? t('media.none') : t('media.empty')}</div> : null}
+      {/* Version 2: the free starter pack of backgrounds. */}
+      <StarterOffer empty={!items.length && !q} version={version} onAdded={onAdded} />
       <Need action="media:pick">
         <button
           className="dashed"

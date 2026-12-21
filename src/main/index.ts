@@ -49,6 +49,7 @@ import { setupV1, type V1 } from './v1'
 import { setupLater } from './later'
 import { openAddonFromOutside } from './later/addons'
 import type { LaterFeature } from './later/parts'
+import { setupV2, type V2 } from './v2'
 import { cleanSteps } from '../shared/chords'
 import { setupSongUse } from './song-usage'
 import { serviceOfItem } from './song-usage-db'
@@ -77,6 +78,7 @@ let recovered = false
 let runningMarker = ''
 let v1: V1 | null = null
 let later: LaterFeature | null = null
+let v2: V2 | null = null
 let songUse: ReturnType<typeof setupSongUse> | null = null
 /** Typed slides, saved looks, rehearse, tags, clear background, fix for today (src/main/v1a.ts). */
 let v1a: V1a | null = null
@@ -172,7 +174,7 @@ function storeMedia(src: string): string {
 }
 
 function frame(): ProjectorFrame {
-  return { ...baseFrame(), ...extras.frameExtras() }
+  return { ...baseFrame(), ...extras.frameExtras(), ...v2?.frame() }
 }
 
 function baseFrame(): ProjectorFrame {
@@ -391,6 +393,7 @@ function registerIpc(): void {
     const mode: UiMode = m === 'pro' ? 'pro' : 'simple'
     setSetting(lib, 'ui.mode', mode)
     v1?.wordsChanged()
+    v2?.wordsChanged()
     return mode
   })
   // pictures, videos and sound
@@ -751,6 +754,23 @@ async function start(): Promise<void> {
     t
   })
   v1 = setupV1({ lib, bibles, live, theme, logo, t, broadcast, window: () => (operator && !operator.isDestroyed() ? operator : null) })
+  v2 = setupV2({
+    lib,
+    bibles,
+    live,
+    projector,
+    extras,
+    safety,
+    theme,
+    logo,
+    frame,
+    mode: () => uiMode() ?? 'simple',
+    t,
+    broadcast,
+    window: () => (operator && !operator.isDestroyed() ? operator : null),
+    loadPage,
+    refreshLive
+  })
   later = setupLater({
     lib,
     bibles,
@@ -804,6 +824,7 @@ app.on('before-quit', (e) => {
   try {
     v1?.stop()
     later?.stop()
+    v2?.stop()
     projector?.destroy()
     safety?.stop()
     void extras?.destroy()

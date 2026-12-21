@@ -8,6 +8,7 @@ import { getSong } from './songs'
 import { getPresentation } from './presentations'
 import type { BibleStore } from './bibles'
 import { getMedia } from './media'
+import { mediaKindOf } from '../shared/media'
 
 export function buildItem(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, theme: Theme): PresentItem | null {
   if (ref.kind === 'media') {
@@ -52,7 +53,12 @@ export function buildItem(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, th
       subtitle: p.source,
       slides: p.slides.map((s) => ({
         label: s.label,
-        content: s.file ? { kind: 'image', file: s.file } : { kind: 'song', text: s.text ?? '' }
+        // A slide with a video (from a PowerPoint file) plays it full screen.
+        content: s.file
+          ? mediaKindOf(s.file) === 'video'
+            ? { kind: 'video', file: s.file, loop: false, sound: true }
+            : { kind: 'image', file: s.file }
+          : { kind: 'song', text: s.text ?? '' }
       }))
     }
   }

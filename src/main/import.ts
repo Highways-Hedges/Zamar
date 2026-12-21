@@ -13,6 +13,11 @@ import { parseBibleFiles, unzipFiles } from './importers/bibles'
 import { parseDocxSong, deckWords, type DeckWords } from './importers/deck-words'
 import { parseAppFiles } from './importers/apps'
 import { readPptx, type Deck } from './importers/pptx'
+import { deckVideos, type SlideVideo } from './importers/pptx-video'
+import { parseEasyWorshipSchedule } from './importers/ewsx'
+import { isFreeShowBible, isOpenLpBible, isSwordModule } from './importers/bible-more'
+import { addMedia, storeBytes } from './media'
+import { addServiceItem, createService, deleteService } from './services'
 import { bibleStats, writeBibleFile, type BibleData } from './bible-file'
 import { duplicateKey, existingDuplicateKeys, saveSong } from './songs'
 import { savePresentation } from './presentations'
@@ -34,6 +39,7 @@ interface PendingPresentation {
   words: DeckWords | null
   tools: PictureTool[]
   hash: string
+  videos: SlideVideo[]
 }
 
 interface Pending {
@@ -41,6 +47,23 @@ interface Pending {
   songs: (ParsedSong | null)[]
   bible?: BibleData
   presentation?: PendingPresentation
+  /** EasyWorship schedules: the service list to make, as song keys in order. */
+  service?: { name: string; keys: number[] }
+}
+
+/** Files that are a Bible, even when they were dropped or chosen as songs. */
+function looksLikeBible(files: { name: string; data: Uint8Array }[]): boolean {
+  if (!files.length) return false
+  if (files.every((f) => /\.fsb$/i.test(f.name) || (/\.json$/i.test(f.name) && isFreeShowBible(f)))) return true
+  if (files.length === 1 && /\.(sqlite|db)$/i.test(files[0].name) && isOpenLpBible(files[0].data)) return true
+  if (files.length === 1 && /\.zip$/i.test(files[0].name)) {
+    try {
+      return isSwordModule(unzipFiles(files[0].data))
+    } catch {
+      return false
+    }
+  }
+  return false
 }
 
 type Row = { name: string; song?: ParsedSong; error?: string }
@@ -57,6 +80,7 @@ export class Importer {
 
   /** Song files: OpenLyrics, ChordPro, SongSelect, plain text and Word, or a zip of them. */
   previewSongs(files: { name: string; data: Uint8Array }[]): ImportPreview {
+    if (looksLikeBible(files)) return this.previewBible(files)
     const expanded = files.flatMap((f) => (/\.zip$/i.test(f.name) ? unzipFiles(f.data) : [f]))
     const rows: Row[] = expanded.map((f) => {
       const name = path.basename(f.name)
@@ -72,13 +96,36 @@ export class Importer {
 
   /** Songs from other worship programs (OpenLP, FreeShow, EasyWorship, ProPresenter). */
   previewApps(files: { name: string; data: Uint8Array }[]): ImportPreview {
+    if (looksLikeBible(files)) return this.previewBible(files)
     const rows: Row[] = []
-    for (const r of parseAppFiles(files)) {
+    // EasyWorship schedules also become a service list, in the schedule's order.
+    let service: { name: string; keys: number[]; skipped: string[] } | undefined
+    const schedules = files.filter((f) => /\.ewsx$/i.test(f.name))
+    for (const f of schedules) {
+      const name = path.basename(f.name)
+      try {
+        const s = parseEasyWorshipSchedule(f.data, name)
+        if (!s.songs.length) rows.push({ name, error: 'No songs were found in this schedule.' })
+        const start = rows.length
+        for (const song of s.songs) rows.push({ name, song })
+        if (!service && s.order.length) service = { name: s.name, keys: s.order.map((i) => start + i), skipped: s.skipped }
+      } catch (e) {
+        rows.push({ name, error: e instanceof Error ? e.message : String(e) })
+      }
+    }
+    const others = files.filter((f) => !schedules.includes(f))
+    for (const r of others.length ? parseAppFiles(others) : []) {
       if (r.error) rows.push({ name: r.name, error: r.error })
       else if (!r.songs.length) rows.push({ name: r.name, error: 'No songs were found in this file.' })
       else for (const song of r.songs) rows.push({ name: r.name, song })
     }
-    return this.songPreview(files, rows)
+    const preview = this.songPreview(files, rows)
+    if (service) {
+      // Keys are row numbers, and songPreview keeps one row per song in the same order.
+      preview.service = { name: service.name, items: service.keys.length, skipped: service.skipped }
+      this.pending.get(preview.id)!.service = { name: service.name, keys: service.keys }
+    }
+    return preview
   }
 
   private songPreview(files: { name: string }[], parsed: Row[]): ImportPreview {
@@ -149,6 +196,13 @@ export class Importer {
     }
     const words = deck ? deckWords(deck, name) : null
     const shown = deck ? deck.slides.filter((s) => !s.hidden) : []
+    let videos: SlideVideo[] = []
+    try {
+      const shownNumbers = new Set(shown.map((s) => s.number))
+      videos = deck ? deckVideos(deck).filter((v) => shownNumbers.has(v.slide)) : []
+    } catch (e) {
+      console.error('Reading the videos of a presentation failed', e)
+    }
     const remembered = this.choiceFor(hash)
     preview.presentation = {
       title: words?.kind === 'song' ? words.song.title : (words?.title ?? name.replace(/\.[^.]+$/, '')),
@@ -165,7 +219,8 @@ export class Importer {
             }
           : { kind: 'slides', title: words.title, parts: String(words.slides.length), sample: words.slides.find((x) => x.text.trim())?.text.split('\n').slice(0, 3) ?? [] },
       tools,
-      remembered
+      remembered,
+      videos: videos.length ? { count: videos.filter((v) => !v.problem).length, missing: videos.filter((v) => v.problem).map((v) => v.name) } : undefined
     }
     if (preview.presentation.words.kind === 'none') {
       remembered.words = false
@@ -175,7 +230,7 @@ export class Importer {
       remembered.pictures = false
       remembered.words = true
     }
-    this.pending.set(preview.id, { preview, songs: [], presentation: { file, ext, deck, words, tools, hash } })
+    this.pending.set(preview.id, { preview, songs: [], presentation: { file, ext, deck, words, tools, hash, videos } })
     return preview
   }
 
@@ -277,24 +332,59 @@ export class Importer {
         .run('bible', `${p.bible.meta.name} (${label})`, 1, id)
       return this.batch(Number(res.lastInsertRowid))
     }
-    const chosen = keys.map((k) => p.songs[k]).filter((s): s is ParsedSong => !!s)
+    const chosenKeys = [...new Set(keys)].filter((k) => !!p.songs[k])
+    const chosen = chosenKeys.map((k) => p.songs[k]!)
     this.db.exec('BEGIN')
     try {
       const res = this.db.prepare('INSERT INTO import_batches(kind, label, count) VALUES (?, ?, ?)').run('songs', label, chosen.length)
       const batchId = Number(res.lastInsertRowid)
-      for (const s of chosen) {
-        saveSong(
+      const savedIds = new Map<number, number>()
+      chosenKeys.forEach((k, i) => {
+        const s = chosen[i]
+        const saved = saveSong(
           this.db,
           { title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: '', lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide ?? 2 },
           batchId
         )
-      }
+        savedIds.set(k, saved.id)
+      })
+      const serviceId = p.service ? this.makeService(p, savedIds, batchId) : undefined
       this.db.exec('COMMIT')
-      return this.batch(batchId)
+      return { ...this.batch(batchId), serviceId }
     } catch (e) {
       this.db.exec('ROLLBACK')
       throw e
     }
+  }
+
+  /**
+   * The service list of an EasyWorship schedule: each song in the schedule's
+   * order, using the song just brought in, or the copy already in the library
+   * when it was left unticked as a duplicate.
+   */
+  private makeService(p: Pending, savedIds: Map<number, number>, batchId: number): number | undefined {
+    if (!p.service) return undefined
+    const existing = new Map<string, number>()
+    for (const r of this.db.prepare('SELECT id, title, lyrics FROM songs WHERE import_batch_id IS NOT ? ORDER BY id').all(batchId) as { id: number; title: string; lyrics: string }[]) {
+      const k = duplicateKey(r.title, r.lyrics)
+      if (!existing.has(k)) existing.set(k, r.id)
+    }
+    const items: { id: number; title: string }[] = []
+    for (const key of p.service.keys) {
+      const song = p.songs[key]
+      if (!song) continue
+      const id = savedIds.get(key) ?? existing.get(duplicateKey(song.title, song.lyrics))
+      if (id) items.push({ id, title: song.title })
+    }
+    if (!items.length) return undefined
+    const service = createService(this.db, p.service.name)
+    for (const it of items) addServiceItem(this.db, service.id, { kind: 'song', songId: it.id }, it.title)
+    const all = this.setting<Record<string, number>>('import.batchServices', {})
+    all[String(batchId)] = service.id
+    this.db
+      .prepare('INSERT INTO settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+      .run('import.batchServices', JSON.stringify(all))
+    return service.id
   }
 
   private async commitPresentation(
@@ -335,6 +425,27 @@ export class Importer {
     const notesOf = pp.deck ? pp.deck.slides.filter((s) => !s.hidden).map((s) => s.notes) : []
     const words = pp.words
     const title = words ? (words.kind === 'song' ? words.song.title : words.title) : path.basename(pp.file).replace(/\.[^.]+$/, '')
+    // Videos inside the file: copy them into the media folder, and make their slides play them.
+    const videoOf = new Map<number, string>() // index among the shown slides -> media file
+    const shownNumbers = pp.deck ? pp.deck.slides.filter((s) => !s.hidden).map((s) => s.number) : []
+    for (const v of pp.videos) {
+      if (v.problem === 'linked') notes.push(`videoLinked:${v.name}`)
+      else if (v.problem === 'format') notes.push(`videoFormat:${v.name}`)
+      const bytes = v.path ? pp.deck?.files[v.path] : undefined
+      const index = shownNumbers.indexOf(v.slide)
+      if (!bytes || index < 0) continue
+      try {
+        const file = storeBytes(this.mediaDir, bytes, v.name.split('.').pop() ?? 'mp4')
+        addMedia(this.db, { file, kind: 'video', name: `${title} · ${index + 1}` })
+        videoOf.set(index, file)
+      } catch (e) {
+        console.error('Copying a video from a presentation failed', e)
+        notes.push(`videoFormat:${v.name}`)
+      }
+    }
+    if (videoOf.size) notes.push(`videos:${videoOf.size}`)
+    const withVideos = (slides: PresentationSlide[]): PresentationSlide[] =>
+      slides.map((s, i) => (videoOf.has(i) ? { ...s, file: videoOf.get(i) } : s))
     this.db.exec('BEGIN')
     try {
       const res = this.db.prepare('INSERT INTO import_batches(kind, label, count) VALUES (?, ?, ?)').run('presentation', label, 0)
@@ -346,12 +457,14 @@ export class Importer {
           saveSong(this.db, { title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: '', lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide ?? 2 }, batchId)
           notes.push('song')
         } else {
-          savePresentation(this.db, { title, source: label, mode: 'words', slides: words.slides.map((x) => ({ label: x.label, text: x.text })), notes: notesOf }, batchId)
+          const slides = words.slides.map((x) => ({ label: x.label, text: x.text }))
+          savePresentation(this.db, { title, source: label, mode: 'words', slides: slides.length === shownNumbers.length ? withVideos(slides) : slides, notes: notesOf }, batchId)
         }
         count++
       }
       if (wantPictures) {
-        const slides: PresentationSlide[] = pictures.map((file, i) => ({ label: String(i + 1), file }))
+        const made: PresentationSlide[] = pictures.map((file, i) => ({ label: String(i + 1), file }))
+        const slides = pictures.length === shownNumbers.length ? withVideos(made) : made
         savePresentation(this.db, { title, source: label, mode: 'pictures', slides, notes: pictures.length === notesOf.length ? notesOf : [] }, batchId)
         count++
       }
@@ -388,6 +501,9 @@ export class Importer {
     if (!r || r.undone) return
     if (r.kind === 'bible' && r.bible_id) this.bibles.remove(r.bible_id)
     else {
+      // A service list made from a schedule goes too.
+      const services = this.setting<Record<string, number>>('import.batchServices', {})
+      if (services[String(batchId)]) deleteService(this.db, services[String(batchId)])
       this.db.prepare('DELETE FROM songs WHERE import_batch_id = ?').run(batchId)
       this.db.prepare('DELETE FROM presentations WHERE import_batch_id = ?').run(batchId)
     }

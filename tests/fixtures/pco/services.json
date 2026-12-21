@@ -1,0 +1,757 @@
+{
+ "/services/v2": {
+  "data": {
+   "type": "Organization",
+   "id": "1",
+   "attributes": {
+    "name": "Grace Community Church",
+    "time_zone": "Europe/London"
+   }
+  }
+ },
+ "/services/v2/service_types": {
+  "links": {},
+  "data": [
+   {
+    "type": "ServiceType",
+    "id": "101",
+    "attributes": {
+     "name": "Morning Service",
+     "sequence": 0,
+     "archived_at": null
+    }
+   },
+   {
+    "type": "ServiceType",
+    "id": "102",
+    "attributes": {
+     "name": "Evening Service",
+     "sequence": 1,
+     "archived_at": null
+    }
+   }
+  ],
+  "meta": {
+   "total_count": 2
+  }
+ },
+ "/services/v2/service_types/101/plans": {
+  "links": {},
+  "data": [
+   {
+    "type": "Plan",
+    "id": "9001",
+    "attributes": {
+     "title": "Christmas Sunday",
+     "dates": "December 27, 2026",
+     "short_dates": "December 27, 2026",
+     "sort_date": "2026-12-27T10:30:00Z",
+     "series_title": "Advent",
+     "items_count": 10,
+     "created_at": "2026-12-01T10:00:00Z"
+    }
+   },
+   {
+    "type": "Plan",
+    "id": "9002",
+    "attributes": {
+     "title": "",
+     "dates": "January 3, 2027",
+     "short_dates": "January 3, 2027",
+     "sort_date": "2027-01-03T10:30:00Z",
+     "series_title": "",
+     "items_count": 8,
+     "created_at": "2026-12-01T10:00:00Z"
+    }
+   }
+  ]
+ },
+ "/services/v2/service_types/102/plans": {
+  "links": {},
+  "data": []
+ },
+ "/services/v2/service_types/101/plans/9001/items": {
+  "links": {
+   "self": "x",
+   "next": "https://api.planningcenteronline.com/services/v2/service_types/101/plans/9001/items?include=song,arrangement&per_page=100&offset=6"
+  },
+  "data": [
+   {
+    "type": "Item",
+    "id": "5001",
+    "attributes": {
+     "title": "Gathering",
+     "item_type": "header",
+     "description": "",
+     "sequence": 1,
+     "length": 240,
+     "service_position": "during",
+     "key_name": null,
+     "custom_arrangement_sequence": null
+    },
+    "relationships": {
+     "song": {
+      "data": null
+     },
+     "arrangement": {
+      "data": null
+     },
+     "plan": {
+      "data": {
+       "type": "Plan",
+       "id": "9001"
+      }
+     }
+    }
+   },
+   {
+    "type": "Item",
+    "id": "5002",
+    "attributes": {
+     "title": "Come Thou Fount",
+     "item_type": "song",
+     "description": "",
+     "sequence": 2,
+     "length": 240,
+     "service_position": "during",
+     "key_name": null,
+     "custom_arrangement_sequence": null
+    },
+    "relationships": {
+     "song": {
+      "data": {
+       "type": "Song",
+       "id": "301"
+      }
+     },
+     "arrangement": {
+      "data": {
+       "type": "Arrangement",
+       "id": "401"
+      }
+     },
+     "plan": {
+      "data": {
+       "type": "Plan",
+       "id": "9001"
+      }
+     }
+    }
+   },
+   {
+    "type": "Item",
+    "id": "5003",
+    "attributes": {
+     "title": "O Come All Ye Faithful",
+     "item_type": "song",
+     "description": "",
+     "sequence": 3,
+     "length": 240,
+     "service_position": "during",
+     "key_name": null,
+     "custom_arrangement_sequence": null
+    },
+    "relationships": {
+     "song": {
+      "data": {
+       "type": "Song",
+       "id": "302"
+      }
+     },
+     "arrangement": {
+      "data": {
+       "type": "Arrangement",
+       "id": "402"
+      }
+     },
+     "plan": {
+      "data": {
+       "type": "Plan",
+       "id": "9001"
+      }
+     }
+    }
+   },
+   {
+    "type": "Item",
+    "id": "5004",
+    "attributes": {
+     "title": "Joy To The World",
+     "item_type": "song",
+     "description": "",
+     "sequence": 4,
+     "length": 240,
+     "service_position": "during",
+     "key_name": null,
+     "custom_arrangement_sequence": null
+    },
+    "relationships": {
+     "song": {
+      "data": {
+       "type": "Song",
+       "id": "303"
+      }
+     },
+     "arrangement": {
+      "data": {
+       "type": "Arrangement",
+       "id": "403"
+      }
+     },
+     "plan": {
+      "data": {
+       "type": "Plan",
+       "id": "9001"
+      }
+     }
+    }
+   },
+   {
+    "type": "Item",
+    "id": "5005",
+    "attributes": {
+     "title": "Scripture Reading",
+     "item_type": "item",
+     "description": "Luke 2:1-14",
+     "sequence": 5,
+     "length": 240,
+     "service_position": "during",
+     "key_name": null,
+     "custom_arrangement_sequence": null
+    },
+    "relationships": {
+     "song": {
+      "data": null
+     },
+     "arrangement": {
+      "data": null
+     },
+     "plan": {
+      "data": {
+       "type": "Plan",
+       "id": "9001"
+      }
+     }
+    }
+   },
+   {
+    "type": "Item",
+    "id": "5006",
+    "attributes": {
+     "title": "Announcements",
+     "item_type": "item",
+     "description": "Carol service next week",
+     "sequence": 6,
+     "length": 240,
+     "service_position": "during",
+     "key_name": null,
+     "custom_arrangement_sequence": null
+    },
+    "relationships": {
+     "song": {
+      "data": null
+     },
+     "arrangement": {
+      "data": null
+     },
+     "plan": {
+      "data": {
+       "type": "Plan",
+       "id": "9001"
+      }
+     }
+    }
+   }
+  ],
+  "included": [
+   {
+    "type": "Song",
+    "id": "301",
+    "attributes": {
+     "title": "Come Thou Fount Of Every Blessing",
+     "author": "Robert Robinson",
+     "copyright": "Public Domain",
+     "ccli_number": "108389",
+     "admin": null,
+     "themes": null,
+     "hidden": false
+    }
+   },
+   {
+    "type": "Song",
+    "id": "302",
+    "attributes": {
+     "title": "O Come, All Ye Faithful",
+     "author": "John Francis Wade",
+     "copyright": "Public Domain",
+     "ccli_number": "31054",
+     "admin": null,
+     "themes": null,
+     "hidden": false
+    }
+   },
+   {
+    "type": "Song",
+    "id": "303",
+    "attributes": {
+     "title": "Joy To The World",
+     "author": "Isaac Watts",
+     "copyright": "Public Domain",
+     "ccli_number": "29143",
+     "admin": null,
+     "themes": null,
+     "hidden": false
+    }
+   },
+   {
+    "type": "Arrangement",
+    "id": "401",
+    "attributes": {
+     "name": "Default",
+     "lyrics": "VERSE 1\nCome Thou fount of every blessing\nTune my heart to sing Thy grace\n",
+     "lyrics_enabled": true,
+     "chord_chart": null,
+     "sequence": [
+      "Verse 1"
+     ],
+     "sequence_short": [
+      "V1"
+     ],
+     "bpm": null,
+     "meter": "4/4",
+     "has_chords": false
+    }
+   },
+   {
+    "type": "Arrangement",
+    "id": "402",
+    "attributes": {
+     "name": "Default",
+     "lyrics": "VERSE 1\nO come all ye faithful\nJoyful and triumphant\n\nCHORUS\nO come let us adore Him\nChrist the Lord",
+     "lyrics_enabled": true,
+     "chord_chart": null,
+     "sequence": [
+      "Verse 1",
+      "Chorus"
+     ],
+     "sequence_short": [
+      "V1",
+      "C"
+     ],
+     "bpm": null,
+     "meter": "4/4",
+     "has_chords": false
+    }
+   },
+   {
+    "type": "Arrangement",
+    "id": "403",
+    "attributes": {
+     "name": "Key of D",
+     "lyrics": "VERSE 1\nJoy to the world, the Lord is come!\nLet earth receive her King;\nLet every heart prepare Him room,\nAnd heaven and nature sing.\n\nVERSE 2\nJoy to the earth, the Saviour reigns!\nLet men their songs employ;\nWhile fields and floods, rocks, hills and plains\nRepeat the sounding joy.\n\nCOLUMN_BREAK\nVERSE 3\nHe rules the world with truth and grace,\nAnd makes the nations prove\nThe glories of His righteousness,\nAnd wonders of His love.",
+     "lyrics_enabled": true,
+     "chord_chart": null,
+     "sequence": [
+      "Verse 1",
+      "Verse 2",
+      "Verse 3"
+     ],
+     "sequence_short": [
+      "V1",
+      "V2",
+      "V3"
+     ],
+     "bpm": null,
+     "meter": "4/4",
+     "has_chords": false
+    }
+   }
+  ],
+  "meta": {
+   "total_count": 10,
+   "count": 6
+  }
+ },
+ "/services/v2/service_types/101/plans/9001/items?include=song,arrangement&per_page=100&offset=6": {
+  "links": {
+   "self": "y"
+  },
+  "data": [
+   {
+    "type": "Item",
+    "id": "5007",
+    "attributes": {
+     "title": "Christmas Countdown Video",
+     "item_type": "media",
+     "description": "",
+     "sequence": 7,
+     "length": 240,
+     "service_position": "during",
+     "key_name": null,
+     "custom_arrangement_sequence": null
+    },
+    "relationships": {
+     "song": {
+      "data": null
+     },
+     "arrangement": {
+      "data": null
+     },
+     "plan": {
+      "data": {
+       "type": "Plan",
+       "id": "9001"
+      }
+     }
+    }
+   },
+   {
+    "type": "Item",
+    "id": "5008",
+    "attributes": {
+     "title": "Light Has Come",
+     "item_type": "song",
+     "description": "",
+     "sequence": 8,
+     "length": 240,
+     "service_position": "during",
+     "key_name": null,
+     "custom_arrangement_sequence": null
+    },
+    "relationships": {
+     "song": {
+      "data": {
+       "type": "Song",
+       "id": "304"
+      }
+     },
+     "arrangement": {
+      "data": {
+       "type": "Arrangement",
+       "id": "404"
+      }
+     },
+     "plan": {
+      "data": {
+       "type": "Plan",
+       "id": "9001"
+      }
+     }
+    }
+   },
+   {
+    "type": "Item",
+    "id": "5009",
+    "attributes": {
+     "title": "Sermon: Isaiah 9:6-7 \u2013 Wonderful Counselor",
+     "item_type": "item",
+     "description": "",
+     "sequence": 9,
+     "length": 240,
+     "service_position": "during",
+     "key_name": null,
+     "custom_arrangement_sequence": null
+    },
+    "relationships": {
+     "song": {
+      "data": null
+     },
+     "arrangement": {
+      "data": null
+     },
+     "plan": {
+      "data": {
+       "type": "Plan",
+       "id": "9001"
+      }
+     }
+    }
+   },
+   {
+    "type": "Item",
+    "id": "5010",
+    "attributes": {
+     "title": "Silent Night",
+     "item_type": "song",
+     "description": "",
+     "sequence": 10,
+     "length": 240,
+     "service_position": "during",
+     "key_name": null,
+     "custom_arrangement_sequence": null
+    },
+    "relationships": {
+     "song": {
+      "data": {
+       "type": "Song",
+       "id": "305"
+      }
+     },
+     "arrangement": {
+      "data": {
+       "type": "Arrangement",
+       "id": "405"
+      }
+     },
+     "plan": {
+      "data": {
+       "type": "Plan",
+       "id": "9001"
+      }
+     }
+    }
+   }
+  ],
+  "included": [
+   {
+    "type": "Song",
+    "id": "301",
+    "attributes": {
+     "title": "Come Thou Fount Of Every Blessing",
+     "author": "Robert Robinson",
+     "copyright": "Public Domain",
+     "ccli_number": "108389",
+     "admin": null,
+     "themes": null,
+     "hidden": false
+    }
+   },
+   {
+    "type": "Song",
+    "id": "302",
+    "attributes": {
+     "title": "O Come, All Ye Faithful",
+     "author": "John Francis Wade",
+     "copyright": "Public Domain",
+     "ccli_number": "31054",
+     "admin": null,
+     "themes": null,
+     "hidden": false
+    }
+   },
+   {
+    "type": "Song",
+    "id": "303",
+    "attributes": {
+     "title": "Joy To The World",
+     "author": "Isaac Watts",
+     "copyright": "Public Domain",
+     "ccli_number": "29143",
+     "admin": null,
+     "themes": null,
+     "hidden": false
+    }
+   },
+   {
+    "type": "Song",
+    "id": "304",
+    "attributes": {
+     "title": "Light Has Come",
+     "author": "A. Writer",
+     "copyright": "\u00a9 2025 Example Music",
+     "ccli_number": "7654321",
+     "admin": null,
+     "themes": null,
+     "hidden": false
+    }
+   },
+   {
+    "type": "Song",
+    "id": "305",
+    "attributes": {
+     "title": "Silent Night",
+     "author": "Joseph Mohr",
+     "copyright": "Public Domain",
+     "ccli_number": "27198",
+     "admin": null,
+     "themes": null,
+     "hidden": false
+    }
+   },
+   {
+    "type": "Arrangement",
+    "id": "401",
+    "attributes": {
+     "name": "Default",
+     "lyrics": "VERSE 1\nCome Thou fount of every blessing\nTune my heart to sing Thy grace\n",
+     "lyrics_enabled": true,
+     "chord_chart": null,
+     "sequence": [
+      "Verse 1"
+     ],
+     "sequence_short": [
+      "V1"
+     ],
+     "bpm": null,
+     "meter": "4/4",
+     "has_chords": false
+    }
+   },
+   {
+    "type": "Arrangement",
+    "id": "402",
+    "attributes": {
+     "name": "Default",
+     "lyrics": "VERSE 1\nO come all ye faithful\nJoyful and triumphant\n\nCHORUS\nO come let us adore Him\nChrist the Lord",
+     "lyrics_enabled": true,
+     "chord_chart": null,
+     "sequence": [
+      "Verse 1",
+      "Chorus"
+     ],
+     "sequence_short": [
+      "V1",
+      "C"
+     ],
+     "bpm": null,
+     "meter": "4/4",
+     "has_chords": false
+    }
+   },
+   {
+    "type": "Arrangement",
+    "id": "403",
+    "attributes": {
+     "name": "Key of D",
+     "lyrics": "VERSE 1\nJoy to the world, the Lord is come!\nLet earth receive her King;\nLet every heart prepare Him room,\nAnd heaven and nature sing.\n\nVERSE 2\nJoy to the earth, the Saviour reigns!\nLet men their songs employ;\nWhile fields and floods, rocks, hills and plains\nRepeat the sounding joy.\n\nCOLUMN_BREAK\nVERSE 3\nHe rules the world with truth and grace,\nAnd makes the nations prove\nThe glories of His righteousness,\nAnd wonders of His love.",
+     "lyrics_enabled": true,
+     "chord_chart": null,
+     "sequence": [
+      "Verse 1",
+      "Verse 2",
+      "Verse 3"
+     ],
+     "sequence_short": [
+      "V1",
+      "V2",
+      "V3"
+     ],
+     "bpm": null,
+     "meter": "4/4",
+     "has_chords": false
+    }
+   },
+   {
+    "type": "Arrangement",
+    "id": "404",
+    "attributes": {
+     "name": "Default",
+     "lyrics": null,
+     "lyrics_enabled": true,
+     "chord_chart": null,
+     "sequence": [],
+     "sequence_short": [],
+     "bpm": null,
+     "meter": "4/4",
+     "has_chords": false
+    }
+   },
+   {
+    "type": "Arrangement",
+    "id": "405",
+    "attributes": {
+     "name": "Default",
+     "lyrics": null,
+     "lyrics_enabled": true,
+     "chord_chart": "{Gently}\nVERSE 1\n[C]Silent night, [G]holy night\n[C]All is calm, all is bright\n[F]Round yon virgin [C]mother and child\n[F]Holy infant so [C]tender and mild\n\nCHORUS\n[G]Sleep in heavenly [C]peace\n[C]Sleep in [G]heavenly [C]peace\n\nVERSE 2\nSilent night, holy night\nShepherds quake at the sight\nGlories stream from heaven afar\nHeavenly hosts sing Alleluia\nPAGE_BREAK\n{{ Capo 2 }}",
+     "sequence": [
+      "V1",
+      "C",
+      "V2",
+      "C"
+     ],
+     "sequence_short": [
+      "V",
+      "C",
+      "V",
+      "C"
+     ],
+     "bpm": null,
+     "meter": "4/4",
+     "has_chords": true
+    }
+   }
+  ],
+  "meta": {
+   "total_count": 10,
+   "count": 4
+  }
+ },
+ "/services/v2/service_types/101/plans/9002/items": {
+  "links": {},
+  "data": [
+   {
+    "type": "Item",
+    "id": "5001",
+    "attributes": {
+     "title": "Joy To The World",
+     "item_type": "song",
+     "description": "",
+     "sequence": 1,
+     "length": 240,
+     "service_position": "during",
+     "key_name": null,
+     "custom_arrangement_sequence": null
+    },
+    "relationships": {
+     "song": {
+      "data": {
+       "type": "Song",
+       "id": "303"
+      }
+     },
+     "arrangement": {
+      "data": {
+       "type": "Arrangement",
+       "id": "403"
+      }
+     },
+     "plan": {
+      "data": {
+       "type": "Plan",
+       "id": "9001"
+      }
+     }
+    }
+   }
+  ],
+  "included": [
+   {
+    "type": "Song",
+    "id": "303",
+    "attributes": {
+     "title": "Joy To The World",
+     "author": "Isaac Watts",
+     "copyright": "Public Domain",
+     "ccli_number": "29143",
+     "admin": null,
+     "themes": null,
+     "hidden": false
+    }
+   },
+   {
+    "type": "Arrangement",
+    "id": "403",
+    "attributes": {
+     "name": "Key of D",
+     "lyrics": "VERSE 1\nJoy to the world, the Lord is come!\nLet earth receive her King;\nLet every heart prepare Him room,\nAnd heaven and nature sing.\n\nVERSE 2\nJoy to the earth, the Saviour reigns!\nLet men their songs employ;\nWhile fields and floods, rocks, hills and plains\nRepeat the sounding joy.\n\nCOLUMN_BREAK\nVERSE 3\nHe rules the world with truth and grace,\nAnd makes the nations prove\nThe glories of His righteousness,\nAnd wonders of His love.",
+     "lyrics_enabled": true,
+     "chord_chart": null,
+     "sequence": [
+      "Verse 1",
+      "Verse 2",
+      "Verse 3"
+     ],
+     "sequence_short": [
+      "V1",
+      "V2",
+      "V3"
+     ],
+     "bpm": null,
+     "meter": "4/4",
+     "has_chords": false
+    }
+   }
+  ]
+ }
+}

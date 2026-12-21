@@ -199,7 +199,7 @@ export class ShareEngine {
         result.received++
         this.remember(kind, uuid, shared)
       }
-    } else if (d === 'push' && local) {
+    } else if (d === 'push' && local && !this.renamed(kind, uuid, local)) {
       // The shared version loses: keep its words in the song's history.
       if (kind === 'song' && shared && !shared.deleted && local.id && !this.sameAsLast(kind, uuid, shared)) losers.push(shared)
       if (await this.push(kind, uuid, local, result)) result.sent++
@@ -214,6 +214,13 @@ export class ShareEngine {
       if (now) await this.push(kind, uuid, now, result)
       for (const c of remote.copies) await fs.promises.rm(c.file, { force: true }).catch(() => undefined)
     }
+  }
+
+  /** A song joined to its twin from another computer earlier in this round now has that one's id. */
+  private renamed(kind: ShareKind, uuid: string, local: LocalEntry): boolean {
+    if (kind !== 'song' || local.id == null) return false
+    const now = this.db.prepare('SELECT uuid FROM songs WHERE id = ?').get(local.id) as { uuid: string } | undefined
+    return !now || now.uuid !== uuid
   }
 
   private sameAsLast(kind: ShareKind, uuid: string, v: Version): boolean {

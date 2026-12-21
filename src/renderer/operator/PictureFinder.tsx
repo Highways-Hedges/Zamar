@@ -17,7 +17,8 @@ const FREE: { id: FreeProvider; name: string; needsKey: boolean }[] = [
   { id: 'openverse', name: 'Openverse', needsKey: false },
   { id: 'wikimedia', name: 'Wikimedia Commons', needsKey: false },
   { id: 'pexels', name: 'Pexels', needsKey: true },
-  { id: 'pixabay', name: 'Pixabay', needsKey: true }
+  { id: 'pixabay', name: 'Pixabay', needsKey: true },
+  { id: 'unsplash', name: 'Unsplash', needsKey: true }
 ]
 
 const AI: { id: AiProvider; name: string }[] = [
@@ -27,16 +28,20 @@ const AI: { id: AiProvider; name: string }[] = [
 
 const STYLES: AiStyle[] = ['photo', 'painting', 'watercolour', 'simple', 'none']
 
-export const KEY_PAGES: Record<'pexels' | 'pixabay' | AiProvider, string> = {
+type KeyedProvider = 'pexels' | 'pixabay' | 'unsplash' | AiProvider
+
+export const KEY_PAGES: Record<KeyedProvider, string> = {
   pexels: 'https://www.pexels.com/api/',
   pixabay: 'https://pixabay.com/api/docs/',
+  unsplash: 'https://unsplash.com/oauth/applications',
   pollinations: 'https://enter.pollinations.ai',
   cloudflare: 'https://dash.cloudflare.com/profile/api-tokens'
 }
 
-const SERVICE_NAME: Record<'pexels' | 'pixabay' | AiProvider, string> = {
+const SERVICE_NAME: Record<KeyedProvider, string> = {
   pexels: 'Pexels',
   pixabay: 'Pixabay',
+  unsplash: 'Unsplash',
   pollinations: 'Pollinations',
   cloudflare: 'Cloudflare'
 }
@@ -44,6 +49,7 @@ const SERVICE_NAME: Record<'pexels' | 'pixabay' | AiProvider, string> = {
 function hasKey(keys: PictureKeys, p: FreeProvider | AiProvider): boolean {
   if (p === 'pexels') return !!keys.pexels
   if (p === 'pixabay') return !!keys.pixabay
+  if (p === 'unsplash') return !!keys.unsplash
   if (p === 'pollinations') return !!keys.pollinations
   if (p === 'cloudflare') return !!keys.cloudflareAccount && !!keys.cloudflareToken
   return true
@@ -56,7 +62,7 @@ function errorText(e: unknown): string {
 }
 
 /** The one-time setup for a service that needs a free key: a link to get it and a box to paste it in. */
-export function KeyStep({ provider, keys, onSaved }: { provider: 'pexels' | 'pixabay' | AiProvider; keys: PictureKeys; onSaved(k: PictureKeys): void }) {
+export function KeyStep({ provider, keys, onSaved }: { provider: KeyedProvider; keys: PictureKeys; onSaved(k: PictureKeys): void }) {
   const { t } = useUi()
   const [value, setValue] = useState(provider === 'cloudflare' ? keys.cloudflareToken : keys[provider])
   const [account, setAccount] = useState(keys.cloudflareAccount)
@@ -76,6 +82,7 @@ export function KeyStep({ provider, keys, onSaved }: { provider: 'pexels' | 'pix
           {t('finder.getKey')} ↗
         </button>
       </div>
+      {provider === 'unsplash' ? <div className="hint">{t('finder.unsplashSteps')}</div> : null}
       <div>{t('finder.keyStep2')}</div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {provider === 'cloudflare' ? (
@@ -85,8 +92,8 @@ export function KeyStep({ provider, keys, onSaved }: { provider: 'pexels' | 'pix
           className="input"
           style={{ flex: '2 1 240px' }}
           type="password"
-          aria-label={provider === 'cloudflare' ? t('finder.cfToken') : t('finder.keyPaste')}
-          placeholder={provider === 'cloudflare' ? t('finder.cfToken') : t('finder.keyPaste')}
+          aria-label={provider === 'cloudflare' ? t('finder.cfToken') : provider === 'unsplash' ? t('finder.unsplashKey') : t('finder.keyPaste')}
+          placeholder={provider === 'cloudflare' ? t('finder.cfToken') : provider === 'unsplash' ? t('finder.unsplashKey') : t('finder.keyPaste')}
           value={value}
           onChange={(e) => {
             setValue(e.target.value)
@@ -288,7 +295,7 @@ export function PictureFinder({ suggestions, onClose, onSaved }: Props) {
               </button>
             </form>
             {suggestionChips}
-            {freeInfo.needsKey && !hasKey(keys, provider) ? <KeyStep provider={provider as 'pexels' | 'pixabay'} keys={keys} onSaved={setKeys} /> : null}
+            {freeInfo.needsKey && !hasKey(keys, provider) ? <KeyStep provider={provider as 'pexels' | 'pixabay' | 'unsplash'} keys={keys} onSaved={setKeys} /> : null}
             {error ? <div className="error">{error}</div> : null}
             <div className="results">
               {results.map((r) => {
@@ -300,7 +307,12 @@ export function PictureFinder({ suggestions, onClose, onSaved }: Props) {
                       {r.title}
                     </span>
                     <span className="freebadge">{t('media.free', { licence: r.licence || '?' })}</span>
-                    {r.creator ? <span className="sub ellipsis">{t('finder.by', { name: r.creator })}</span> : null}
+                    {r.provider === 'unsplash' ? (
+                      // The credit wording Unsplash asks for.
+                      <span className="sub ellipsis">{t('finder.unsplashCredit', { name: r.creator || '?' })}</span>
+                    ) : r.creator ? (
+                      <span className="sub ellipsis">{t('finder.by', { name: r.creator })}</span>
+                    ) : null}
                     <span className="sub">{savedKey === key && busy === 'save' ? t('finder.saving') : t('finder.use')}</span>
                   </button>
                 )

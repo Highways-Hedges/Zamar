@@ -24,6 +24,15 @@ export interface LayerStyle {
   filter?: string
   /** Hide the back of a layer that has been turned around in 3D. */
   hideBack?: boolean
+  // Restyling emphasis effects (src/shared/transitions/effects3.ts). Left out = the words' own look.
+  /** Text colour. */
+  color?: string
+  /** A full CSS background value drawn behind the words (underline, highlight). */
+  background?: string
+  /** Outline around each letter, e.g. "0.04em #F2A33A". */
+  textStroke?: string
+  /** Font weight; Inter is a variable font, so any number from 100 to 900 works. */
+  fontWeight?: number
 }
 
 export interface FrameContext {
@@ -31,7 +40,16 @@ export interface FrameContext {
   /** Size of the layer in pixels, for effects that need real distances. */
   width: number
   height: number
+  /** Colour for effects that recolour words (Font colour, Underline...). */
+  color?: string
+  /** A custom motion path: 2 to 5 points across the slide (0 to 1), the last one where the words rest. */
+  path?: PathPoint[]
+  /** A repeat after the first play: emphasis effects skip their quick fade-in. */
+  again?: boolean
 }
+
+/** A point on the slide: x and y from 0 (left/top) to 1 (right/bottom). */
+export type PathPoint = [number, number]
 
 export interface TransitionFrame {
   /** The slide that is leaving. */
@@ -72,6 +90,12 @@ export interface EffectDef {
   simple?: true
   /** The entrance: p = 0 is before the words arrive, p = 1 is the words at rest. Leaving plays it backwards. */
   frame(p: number, ctx: FrameContext): LayerStyle
+  /** The restyle stays once it has played: the words keep frame(1) instead of going back to their own look. */
+  keeps?: true
+  /** Uses a colour (ctx.color), so the settings offer a colour choice. */
+  colored?: true
+  /** Best piece by piece in this unit; choosing it switches the reveal to it. */
+  by?: RevealBy
 }
 
 /** One chosen transition with its options. */
@@ -83,7 +107,7 @@ export interface TransitionSpec {
   ease: Ease
 }
 
-export type RevealBy = 'all' | 'line' | 'word'
+export type RevealBy = 'all' | 'line' | 'word' | 'letter'
 
 /** How the words of a new slide arrive. */
 export interface WordEffectSpec {
@@ -96,6 +120,12 @@ export interface WordEffectSpec {
   stagger: number
   /** Wait for the operator to press Next before each line (only with by: 'line'). */
   onClick: boolean
+  /** Emphasis effects: play 1 to 10 times, or keep playing until the next slide. Left out = once. */
+  repeat?: number | 'next'
+  /** Colour for effects that recolour words, e.g. "#F2A33A". Left out = Zamar's gold. */
+  color?: string
+  /** Points of the custom motion path (effect "pathCustom"). */
+  path?: PathPoint[]
 }
 
 export interface TransitionSettings {

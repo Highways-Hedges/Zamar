@@ -190,9 +190,70 @@ export function parsePixabay(json: unknown): FoundPicture[] {
   }))
 }
 
+interface UnsplashPhoto {
+  id: string
+  width?: number
+  height?: number
+  description?: string | null
+  alt_description?: string | null
+  urls: { raw: string; full?: string; regular?: string; small?: string; thumb?: string }
+  links?: { html?: string; download_location?: string }
+  user?: { name?: string; username?: string; links?: { html?: string } }
+}
+
+/** Unsplash asks apps to tag every link back to it with the app's name. */
+export const UNSPLASH_UTM = 'utm_source=zamar&utm_medium=referral'
+const withUtm = (url: string) => (url ? `${url}${url.includes('?') ? '&' : '?'}${UNSPLASH_UTM}` : url)
+
+export function parseUnsplash(json: unknown): FoundPicture[] {
+  return ((json as { results?: UnsplashPhoto[] })?.results ?? [])
+    .filter((p) => p && p.urls?.raw)
+    .map((p) => ({
+      provider: 'unsplash' as const,
+      id: String(p.id),
+      title: p.alt_description || p.description || 'Unsplash photo',
+      thumbUrl: p.urls.small ?? p.urls.thumb ?? p.urls.regular ?? p.urls.raw,
+      // A 1920-wide copy straight from Unsplash's picture server.
+      url: `${p.urls.raw}${p.urls.raw.includes('?') ? '&' : '?'}w=1920&q=85&fm=jpg&fit=max`,
+      pageUrl: withUtm(p.links?.html ?? `https://unsplash.com/photos/${p.id}`),
+      width: p.width ?? 0,
+      height: p.height ?? 0,
+      creator: p.user?.name || p.user?.username || '',
+      creatorUrl: withUtm(p.user?.links?.html ?? (p.user?.username ? `https://unsplash.com/@${p.user.username}` : '')),
+      licence: 'Unsplash licence',
+      licenceUrl: 'https://unsplash.com/license',
+      downloadLocation: p.links?.download_location ?? ''
+    }))
+}
+
+/**
+ * Unsplash's rules: when someone chooses a picture, tell Unsplash through the
+ * picture's download_location (this counts the download for the photographer).
+ * Only Unsplash's own API address gets the key. Never throws: a missed count
+ * must not stop the church using the picture.
+ */
+export async function trackUnsplashDownload(fetch: Fetch, p: FoundPicture, keys: PictureKeys): Promise<boolean> {
+  if (p.provider !== 'unsplash' || !p.downloadLocation || !keys.unsplash) return false
+  let u: URL
+  try {
+    u = new URL(p.downloadLocation)
+  } catch {
+    return false
+  }
+  if (u.protocol !== 'https:' || u.hostname !== 'api.unsplash.com') return false
+  try {
+    const res = await fetch(u.toString(), { headers: { Authorization: `Client-ID ${keys.unsplash}`, 'Accept-Version': 'v1', 'User-Agent': USER_AGENT } })
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
 /** The line shown in small text on the slide, e.g. "Photo: Jane Doe · CC BY 4.0 · Wikimedia Commons". */
 export function creditLine(p: FoundPicture): string {
-  const where = { openverse: 'Openverse', wikimedia: 'Wikimedia Commons', pexels: 'Pexels', pixabay: 'Pixabay' }[p.provider]
+  // Unsplash asks for exactly this wording.
+  if (p.provider === 'unsplash') return p.creator ? `Photo by ${p.creator.slice(0, 80)} on Unsplash` : 'Photo from Unsplash'
+  const where = { openverse: 'Openverse', wikimedia: 'Wikimedia Commons', pexels: 'Pexels', pixabay: 'Pixabay', unsplash: 'Unsplash' }[p.provider]
   return [p.creator ? `Photo: ${p.creator.slice(0, 80)}` : '', p.licence, where].filter(Boolean).join(' · ')
 }
 
@@ -221,6 +282,12 @@ export function searchUrl(provider: FreeProvider, q: string, page: number, keys:
         url: `https://pixabay.com/api/?key=${encodeURIComponent(keys.pixabay)}&q=${query}&image_type=photo&safesearch=true&per_page=${PAGE_SIZE}&page=${p}`,
         headers: {}
       }
+    case 'unsplash':
+      if (!keys.unsplash) throw new NeedsKeyError('unsplash')
+      return {
+        url: `https://api.unsplash.com/search/photos?query=${query}&per_page=${PAGE_SIZE}&page=${p}&content_filter=high&orientation=landscape`,
+        headers: { Authorization: `Client-ID ${keys.unsplash}`, 'Accept-Version': 'v1' }
+      }
   }
 }
 
@@ -231,6 +298,7 @@ export async function searchFree(fetch: Fetch, provider: FreeProvider, q: string
   if (provider === 'openverse') return parseOpenverse(json)
   if (provider === 'wikimedia') return parseWikimedia(json)
   if (provider === 'pexels') return parsePexels(json)
+  if (provider === 'unsplash') return parseUnsplash(json)
   return parsePixabay(json)
 }
 
@@ -305,6 +373,7 @@ export const KEY_LINKS: Record<FreeProvider | AiProvider, string> = {
   wikimedia: 'https://commons.wikimedia.org',
   pexels: 'https://www.pexels.com/api/',
   pixabay: 'https://pixabay.com/api/docs/',
+  unsplash: 'https://unsplash.com/oauth/applications',
   pollinations: 'https://enter.pollinations.ai',
   cloudflare: 'https://dash.cloudflare.com/profile/api-tokens'
 }

@@ -8,6 +8,7 @@ import { NO_TRANSITIONS, type TransitionSettings, type WordEffectSpec } from '..
 import { TransitionLayer } from './TransitionLayer'
 import { useWordEffect } from './useWordEffect'
 import { cleanOutline, outlineShadow, WHITE_LOGO_FILTER } from '../../shared/v1a'
+import { letters } from '../../shared/transitions/units'
 
 /**
  * How videos and sound behave in this copy of the slide:
@@ -437,10 +438,22 @@ function SlideBody({
       /^\s*$/.test(w) ? (
         w
       ) : (
-        <span key={i} data-u={group(i >> 1)} style={{ display: 'inline-block' }}>
-          {i === 0 ? lead : null}
-          {w}
-        </span>
+        by === 'letter' ? (
+          // Letter by letter: the word stays one piece for wrapping, each letter inside it arrives on its own.
+          <span key={i} style={{ display: 'inline-block' }}>
+            {i === 0 ? lead : null}
+            {letters(w).map((l, j) => (
+              <span key={j} data-u={group(i >> 1)} style={{ display: 'inline-block', whiteSpace: 'pre' }}>
+                {l}
+              </span>
+            ))}
+          </span>
+        ) : (
+          <span key={i} data-u={group(i >> 1)} style={{ display: 'inline-block' }}>
+            {i === 0 ? lead : null}
+            {w}
+          </span>
+        )
       )
     )
   // Right-to-left words (Arabic, Hebrew, Urdu, Persian): each line finds its own direction,

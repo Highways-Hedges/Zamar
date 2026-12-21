@@ -3,6 +3,7 @@ import { SlideView } from '../common/SlideView'
 import { useUi } from './ui'
 import { StageOverlay } from '../common/StageOverlay'
 import { LiveExtras } from './safety/LiveExtras'
+import { BackrowLive } from './v2/BackrowLive'
 import { useOverlay } from './safety/store'
 import { useContrast, useSlow, useTransitions } from './useExtras'
 import { buildSteps } from '../../shared/transitions/units'
@@ -60,6 +61,8 @@ export function LivePanel({ live, theme, stage }: Props) {
         </div>
       ) : null}
       <LiveExtras live={live} />
+      {/* Version 2: back-row readability. */}
+      <BackrowLive live={live} theme={theme} stage={stage} />
       <div className="hint" style={{ marginTop: 8 }}>
         {next ? t('livepanel.next', { label: next.label, text: nextText ?? '' }) : live.item ? t('livepanel.last') : t('livepanel.nothing')}
       </div>

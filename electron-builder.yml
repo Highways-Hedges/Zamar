@@ -13,6 +13,12 @@ extraResources:
     to: bibles
     filter:
       - '*.zbible'
+  # Version 2: the free starter pack of backgrounds (made by scripts/make-starter-pack.py).
+  - from: resources/starter
+    to: starter
+    filter:
+      - '*.jpg'
+      - '*.mp4'
 asar: true
 # Double-clicking a service file opens it in Zamar.
 fileAssociations:

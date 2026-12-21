@@ -14,6 +14,7 @@ import { SongEditor, type EditorTarget } from './SongEditor'
 import { ImportDialog } from './ImportDialog'
 import { SettingsDialog } from './SettingsDialog'
 import { MediaPanel } from './MediaPanel'
+import { TestPatternBar } from './v2/TestPatterns'
 import { PictureFinder } from './PictureFinder'
 import { CropDialog } from './CropDialog'
 import { HelpDialog } from './HelpDialog'
@@ -565,6 +566,8 @@ export function App() {
         {dialog === 'settings' ? <SettingsDialog theme={theme} display={display} onTheme={setTheme} onClose={() => setDialog(null)} /> : null}
         {dialog === 'help' ? <HelpDialog onClose={() => setDialog(null)} /> : null}
         <PreacherToast onOpen={() => setTab('bible')} />
+        {/* Version 2: a test pattern is on the big screen. */}
+        <TestPatternBar />
         {dragging ? (
           <div className="overlay centered" style={{ pointerEvents: 'none', border: '3px dashed #F2A33A' }}>
             <div className="welcome" style={{ textAlign: 'center', fontSize: 20, fontWeight: 700 }}>

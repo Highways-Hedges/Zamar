@@ -6,6 +6,7 @@ import type { LanguageApi, LookApi } from './languages'
 import type { OverlayState, SafetyApi } from './safety'
 import type { TransitionSettings } from './transitions/types'
 import type { V2Api } from './v2/api'
+import type { TestPatternId } from './v2/backrow'
 
 export interface Song {
   id: number
@@ -331,6 +332,8 @@ export interface ProjectorFrame {
   guardDim?: number
   /** Livestream only: how the caption is drawn. */
   stream?: StreamLook
+  /** Version 2: a test pattern drawn over everything on the big screen while setting up. */
+  testPattern?: TestPatternId | null
 }
 
 /** Can the words be read on the background? Worked out by the contrast guard. */

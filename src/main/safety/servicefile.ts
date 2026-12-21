@@ -62,7 +62,7 @@ export function packService(ctx: PackContext, serviceId: number): Packed {
   const has = (file: string | null): file is string => !!file && fs.existsSync(path.join(ctx.mediaDir, file))
 
   for (const it of services.serviceItems(ctx.db, serviceId)) {
-    const ref = it.ref as ItemRef & { parallelBibleId?: string }
+    const ref = it.ref as ItemRef & { parallelBibleId?: string; thirdBibleId?: string; versionsLayout?: 'under' | 'side' }
     let packed: PackedRef | null = null
     if (ref.kind === 'song') {
       let i = songIndex.get(ref.songId)
@@ -84,7 +84,9 @@ export function packService(ctx: PackContext, serviceId: number): Packed {
         abbreviation: info?.abbreviation ?? '',
         name: info?.name ?? ref.bibleId,
         ref: ref.ref,
-        ...(ref.parallelBibleId ? { parallel: { bibleId: ref.parallelBibleId, abbreviation: second?.abbreviation ?? '', name: second?.name ?? ref.parallelBibleId } } : {})
+        ...(ref.parallelBibleId ? { parallel: { bibleId: ref.parallelBibleId, abbreviation: second?.abbreviation ?? '', name: second?.name ?? ref.parallelBibleId } } : {}),
+        ...(ref.thirdBibleId ? { third: { bibleId: ref.thirdBibleId, abbreviation: ctx.bibles.get(ref.thirdBibleId)?.abbreviation ?? '', name: ctx.bibles.get(ref.thirdBibleId)?.name ?? ref.thirdBibleId } } : {}),
+        ...(ref.versionsLayout === 'side' ? { versionsLayout: 'side' as const } : {})
       }
     } else if (ref.kind === 'media') {
       let i = mediaIndex.get(ref.mediaId)
@@ -314,7 +316,7 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
     for (const it of m.items) {
       const title = str(it?.title, 300) || '?'
       const r = it?.ref
-      let ref: (ItemRef & { parallelBibleId?: string }) | null = null
+      let ref: (ItemRef & { parallelBibleId?: string; thirdBibleId?: string; versionsLayout?: 'under' | 'side' }) | null = null
       if (r?.kind === 'song' && songIds[r.song] !== undefined) ref = { kind: 'song', songId: songIds[r.song] }
       else if (r?.kind === 'media' && mediaIds[r.media] != null) ref = { kind: 'media', mediaId: mediaIds[r.media]! }
       else if (r?.kind === 'presentation' && presentationIds[r.presentation] != null) ref = { kind: 'presentation', presentationId: presentationIds[r.presentation]! }
@@ -327,6 +329,12 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
           if (second) ref.parallelBibleId = second
           else biblesMissing.add(str(r.parallel.name, 120) || str(r.parallel.abbreviation, 40))
         }
+        if (r.third) {
+          const third = findBible(ctx.bibles, str(r.third.bibleId, 200), str(r.third.abbreviation, 40))
+          if (third) ref.thirdBibleId = third
+          else biblesMissing.add(str(r.third.name, 120) || str(r.third.abbreviation, 40))
+        }
+        if (r.versionsLayout === 'side') ref.versionsLayout = 'side'
       }
       if (!ref) {
         skipped.push(title)

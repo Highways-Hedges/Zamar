@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
+import '../common/scriptFonts.css'
 import './styles.css'
 import './v1.css'
 import { App } from './App'

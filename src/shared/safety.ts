@@ -256,7 +256,7 @@ export const SERVICE_FILE_VERSION = 1
 /** An item inside a service file: it points at a song or picture stored in the same file. */
 export type PackedRef =
   | { kind: 'song'; song: number }
-  | { kind: 'bible'; bibleId: string; abbreviation: string; name: string; ref: Extract<ItemRef, { kind: 'bible' }>['ref']; parallel?: { bibleId: string; abbreviation: string; name: string } }
+  | { kind: 'bible'; bibleId: string; abbreviation: string; name: string; ref: Extract<ItemRef, { kind: 'bible' }>['ref']; parallel?: { bibleId: string; abbreviation: string; name: string }; third?: { bibleId: string; abbreviation: string; name: string }; versionsLayout?: 'under' | 'side' }
   | { kind: 'media'; media: number }
   | { kind: 'presentation'; presentation: number }
 

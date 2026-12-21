@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { clockText, type OverlayState } from '../../shared/safety'
+import { withScriptFonts } from '../../shared/scripts'
 
 interface Props {
   overlay: OverlayState | null | undefined
@@ -40,7 +41,7 @@ export function StageOverlay({ overlay, stage, hidden }: Props) {
   const show = !hidden && (countdown || banner)
   const scale = width / stage.width
   const unit = stage.height / 1080
-  const font = '"Inter Variable", Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif'
+  const font = withScriptFonts('"Inter Variable", Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif')
   const inner: CSSProperties = { position: 'absolute', left: 0, top: 0, width: stage.width, height: stage.height, transform: `scale(${scale})`, transformOrigin: 'top left', fontFamily: font, color: '#fff' }
   const time = countdown ? clockText(countdown.endsAt - now) : ''
   return (

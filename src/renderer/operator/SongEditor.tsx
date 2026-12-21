@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Song, SongInput, SongVersion, Theme } from '../../shared/types'
 import { buildSongSlides, cleanPastedLyrics, parseSections } from '../../shared/song'
 import { SlideView } from '../common/SlideView'
+import { canRedo, canUndo, changedRange, createHistory, record, redo, resetHistory, undo, undoKey } from '../../shared/undo'
 import { useUi } from './ui'
 
 export interface EditorTarget {
@@ -20,7 +21,9 @@ const EMPTY: SongInput = { title: '', author: '', copyright: '', ccli: '', tags:
 
 export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) {
   const { t, pro, logoFrame } = useUi()
-  const [song, setSong] = useState<SongInput>(EMPTY)
+  // Every change goes through the undo history; the song is its present state.
+  const [hist, setHist] = useState(() => createHistory<SongInput>(EMPTY))
+  const song = hist.present
   const [id, setId] = useState<number | null>(target.songId)
   const [loaded, setLoaded] = useState(target.songId == null)
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
@@ -31,6 +34,12 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
   const titleRef = useRef<HTMLInputElement>(null)
   const lyricsRef = useRef<HTMLTextAreaElement>(null)
   const saving = useRef<Promise<Song | null> | null>(null)
+  const modalRef = useRef<HTMLDivElement>(null)
+  // After an undo in a text box, the cursor goes back to the place that changed.
+  const caret = useRef<{ el: HTMLInputElement | HTMLTextAreaElement; pos: number } | null>(null)
+  // When a key press last did an undo, so the Edit menu's own undo is not done twice.
+  const keyUndoAt = useRef(0)
+  const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? 'Cmd' : 'Ctrl'
 
   useEffect(() => {
     if (target.songId == null) {
@@ -38,15 +47,53 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
       return
     }
     void window.zamar.songs.get(target.songId).then((s) => {
-      if (s) setSong({ ...s })
+      if (s) setHist(resetHistory<SongInput>({ ...s }))
       setLoaded(true)
     })
   }, [target.songId])
 
-  function update(patch: Partial<SongInput>) {
-    setSong((s) => ({ ...s, ...patch }))
+  /** Change the song. group = the field being typed in, so a burst of typing is one undo step. */
+  function update(patch: Partial<SongInput>, group?: string) {
+    setHist((h) => record(h, { ...h.present, ...patch }, { group }))
     setDirty(true)
   }
+
+  function step(which: 'undo' | 'redo') {
+    const h = hist
+    if (which === 'undo' ? !canUndo(h) : !canRedo(h)) return
+    const next = which === 'undo' ? undo(h) : redo(h)
+    // Put the cursor where the words changed, if the person is in that box.
+    const el = document.activeElement
+    if (el === lyricsRef.current && lyricsRef.current) {
+      caret.current = { el: lyricsRef.current, pos: changedRange(h.present.lyrics, next.present.lyrics).end }
+    } else if (el === titleRef.current && titleRef.current) {
+      caret.current = { el: titleRef.current, pos: changedRange(h.present.title, next.present.title).end }
+    }
+    setHist(next)
+    setDirty(true)
+  }
+
+  useLayoutEffect(() => {
+    const c = caret.current
+    if (!c) return
+    caret.current = null
+    c.el.setSelectionRange(c.pos, c.pos)
+  }, [hist])
+
+  // The Edit menu (and some keyboards) undo through the browser: do ours instead,
+  // because the browser's own undo does not know about every field.
+  useEffect(() => {
+    const root = modalRef.current
+    if (!root) return
+    const onBeforeInput = (e: InputEvent) => {
+      if (e.inputType !== 'historyUndo' && e.inputType !== 'historyRedo') return
+      e.preventDefault()
+      if (Date.now() - keyUndoAt.current < 300) return
+      step(e.inputType === 'historyUndo' ? 'undo' : 'redo')
+    }
+    root.addEventListener('beforeinput', onBeforeInput, true)
+    return () => root.removeEventListener('beforeinput', onBeforeInput, true)
+  })
 
   async function save(current: SongInput): Promise<Song | null> {
     if (!current.title.trim() && !current.lyrics.trim()) return null
@@ -88,6 +135,12 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') void close()
+      const which = undoKey(e)
+      if (which) {
+        e.preventDefault()
+        keyUndoAt.current = Date.now()
+        step(which)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -110,13 +163,19 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
 
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label={t('editor.aria')}>
-      <div className="modal">
+      <div className="modal" ref={modalRef}>
         <div className="modalhead">
           <button className="linkbtn" onClick={() => void close()}>
             {t('editor.back')}
           </button>
           <h1>{id ? t('editor.edit') : t('editor.new')}</h1>
           <span className={status === 'error' ? 'error' : 'saved'}>{statusText}</span>
+          <button className="btn" onClick={() => step('undo')} disabled={!canUndo(hist)} title={t('editor.undoHint', { key: mod })} aria-label={t('editor.undoHint', { key: mod })}>
+            {t('editor.undo')}
+          </button>
+          <button className="btn" onClick={() => step('redo')} disabled={!canRedo(hist)} title={t('editor.redoHint', { key: mod })} aria-label={t('editor.redoHint', { key: mod })}>
+            {t('editor.redo')}
+          </button>
           {id && pro ? (
             <button className="btn" onClick={async () => setHistory(history ? null : await window.zamar.songs.history(id))}>
               {history ? t('editor.historyHide') : t('editor.history')}
@@ -160,7 +219,7 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
                     className="btn"
                     onClick={async () => {
                       const s = await window.zamar.songs.restore(h.id)
-                      setSong({ ...s })
+                      setHist((h) => record(h, { ...s }))
                       setDirty(false)
                       setHistory(await window.zamar.songs.history(s.id))
                       setStatus('saved')
@@ -181,7 +240,7 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
               ref={titleRef}
               className="input"
               value={song.title}
-              onChange={(e) => update({ title: e.target.value })}
+              onChange={(e) => update({ title: e.target.value }, 'title')}
               placeholder={t('editor.titleExample')}
             />
           </label>
@@ -189,19 +248,19 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
             <>
               <label className="field">
                 {t('editor.author')}
-                <input className="input" value={song.author} onChange={(e) => update({ author: e.target.value })} />
+                <input className="input" value={song.author} onChange={(e) => update({ author: e.target.value }, 'author')} />
               </label>
               <label className="field">
                 {t('editor.ccli')}
-                <input className="input" value={song.ccli} placeholder={t('editor.optional')} onChange={(e) => update({ ccli: e.target.value })} />
+                <input className="input" value={song.ccli} placeholder={t('editor.optional')} onChange={(e) => update({ ccli: e.target.value }, 'ccli')} />
               </label>
               <label className="field span2">
                 {t('editor.copyright')}
-                <input className="input" value={song.copyright} onChange={(e) => update({ copyright: e.target.value })} />
+                <input className="input" value={song.copyright} onChange={(e) => update({ copyright: e.target.value }, 'copyright')} />
               </label>
               <label className="field">
                 {t('editor.tags')}
-                <input className="input" value={song.tags} placeholder={t('editor.tagsExample')} onChange={(e) => update({ tags: e.target.value })} />
+                <input className="input" value={song.tags} placeholder={t('editor.tagsExample')} onChange={(e) => update({ tags: e.target.value }, 'tags')} />
               </label>
               <label className="field">
                 {t('editor.lines')}
@@ -235,7 +294,7 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
               style={{ minHeight: 420, flex: 1 }}
               value={song.lyrics}
               placeholder={'[Verse 1]\nAmazing grace! How sweet the sound\nThat saved a wretch like me!\n\n[Chorus]\n...'}
-              onChange={(e) => update({ lyrics: e.target.value })}
+              onChange={(e) => update({ lyrics: e.target.value }, 'lyrics')}
             />
           </section>
           <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -263,7 +322,7 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
                     aria-label={t('editor.orderTitle')}
                     value={song.arrangement}
                     placeholder={sections.map((s) => s.code).join(' ') || 'V1 C V2 C'}
-                    onChange={(e) => update({ arrangement: e.target.value })}
+                    onChange={(e) => update({ arrangement: e.target.value }, 'arrangement')}
                   />
                   <button className="btn" onClick={() => update({ arrangement: '' })} disabled={!song.arrangement}>
                     {t('editor.reset')}

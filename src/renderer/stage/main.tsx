@@ -6,7 +6,9 @@ import { createRoot } from 'react-dom/client'
 import type { StageFrame } from '../../shared/types'
 import { word } from '../../shared/words'
 import { clockText, type OverlayState } from '../../shared/safety'
+import { withScriptFonts } from '../../shared/scripts'
 import '@fontsource-variable/inter'
+import '../common/scriptFonts.css'
 
 const AMBER = '#F2A33A'
 
@@ -58,7 +60,12 @@ function Fit({ text, max, color }: { text: string; max: number; color: string })
   return (
     <div ref={box} style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', overflow: 'hidden' }}>
       <div ref={inner} style={{ fontSize: size, lineHeight: 1.25, fontWeight: 600, color, width: '100%', overflowWrap: 'break-word' }}>
-        {text}
+        {/* Each line finds its own direction, so Arabic and Hebrew lines read right to left. */}
+        {text.split('\n').map((line, i) => (
+          <div key={i} dir="auto">
+            {line || '\u200b'}
+          </div>
+        ))}
       </div>
     </div>
   )
@@ -116,7 +123,7 @@ function Stage() {
   const hidden = f.hidden === 'black' ? t('stage.hiddenBlack') : f.hidden === 'logo' ? t('stage.hiddenLogo') : f.hidden === 'clear' ? t('stage.hiddenClear') : ''
   const current = f.current || (f.media ? `▶ ${f.media}` : '')
   return (
-    <div style={{ height: '100%', boxSizing: 'border-box', padding: `${28 * u}px ${48 * u}px`, display: 'flex', flexDirection: 'column', gap: 16 * u, background: '#000', color: '#fff', fontFamily: '"Inter Variable", Inter, "Segoe UI", sans-serif' }}>
+    <div style={{ height: '100%', boxSizing: 'border-box', padding: `${28 * u}px ${48 * u}px`, display: 'flex', flexDirection: 'column', gap: 16 * u, background: '#000', color: '#fff', fontFamily: withScriptFonts('"Inter Variable", Inter, "Segoe UI", sans-serif') }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 24 * u, fontSize: 34 * u, color: '#A9B0BD' }}>
         <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {f.title}

@@ -1,3 +1,4 @@
+import type { SystemApi } from './system'
 import type { VerseChunk, Verse } from './bible'
 import type { ParsedRef } from './reference'
 import type { UiMode } from './words'
@@ -82,7 +83,20 @@ export type SlideContent =
       /** How the second language sits: under each line, or all together under the first. */
       secondLayout?: 'lines' | 'block'
     }
-  | { kind: 'bible'; chunks: VerseChunk[]; reference: string; footer: string; /** The same verses from a second Bible, shown under the first. */ parallel?: { chunks: VerseChunk[]; abbreviation: string } }
+  | {
+      kind: 'bible'
+      chunks: VerseChunk[]
+      reference: string
+      footer: string
+      /** The same verses from a second Bible, shown under the first. */
+      parallel?: { chunks: VerseChunk[]; abbreviation: string }
+      /** The same verses from a third Bible. */
+      third?: { chunks: VerseChunk[]; abbreviation: string }
+      /** Each Bible in its own column, side by side, instead of under each other. */
+      columns?: boolean
+      /** The first Bible's short name, shown at the top of its column. */
+      abbreviation?: string
+    }
   /** A full-screen picture. file is a name inside the library's media folder. */
   | { kind: 'image'; file: string; /** 0 to 80: how much to darken it. */ dim?: number; /** Small credit line, e.g. the photographer and licence. */ credit?: string }
   | { kind: 'video'; file: string; loop: boolean; sound: boolean; dim?: number; credit?: string }
@@ -105,6 +119,10 @@ export interface BibleItemRef {
   ref: ParsedRef
   /** A second Bible to show the same verses from, under the first. */
   parallelBibleId?: string
+  /** A third Bible to show the same verses from. */
+  thirdBibleId?: string
+  /** How two or three Bibles share the slide: under each other (the default) or side by side. */
+  versionsLayout?: 'under' | 'side'
 }
 
 export interface MediaItemRef {
@@ -165,9 +183,13 @@ export interface FoundPicture {
   creator: string
   licence: string
   licenceUrl: string
+  /** Unsplash: the photographer's page, for the credit Unsplash asks for. */
+  creatorUrl?: string
+  /** Unsplash: the address to tell Unsplash a picture was chosen (their API rules ask for this). */
+  downloadLocation?: string
 }
 
-export type FreeProvider = 'openverse' | 'wikimedia' | 'pexels' | 'pixabay'
+export type FreeProvider = 'openverse' | 'wikimedia' | 'pexels' | 'pixabay' | 'unsplash'
 
 export type AiProvider = 'pollinations' | 'cloudflare'
 
@@ -180,9 +202,11 @@ export interface PictureKeys {
   pollinations: string
   cloudflareAccount: string
   cloudflareToken: string
+  /** Unsplash Access Key (not the secret key). */
+  unsplash: string
 }
 
-export const EMPTY_KEYS: PictureKeys = { pexels: '', pixabay: '', pollinations: '', cloudflareAccount: '', cloudflareToken: '' }
+export const EMPTY_KEYS: PictureKeys = { pexels: '', pixabay: '', pollinations: '', cloudflareAccount: '', cloudflareToken: '', unsplash: '' }
 
 /** An AI picture that was made but not saved yet. */
 export interface AiPicture {
@@ -275,6 +299,8 @@ export interface Theme {
   outlineColor?: string
   /** Show the church logo in plain white, for dark backgrounds. */
   logoWhite?: boolean
+  /** Right-to-left words (Arabic, Hebrew, Urdu, Persian): 'auto' finds out line by line. Default auto. */
+  rtl?: 'auto' | 'on' | 'off'
 }
 
 export const DEFAULT_THEME: Theme = {
@@ -562,6 +588,8 @@ export interface ImportPreviewPresentation {
   tools: PictureTool[]
   /** The choice made for this file (or the last file) before. */
   remembered: { words: boolean; pictures: boolean }
+  /** Videos on the slides: how many come along, and the names of ones that cannot (linked, or a kind Zamar cannot play). */
+  videos?: { count: number; missing: string[] }
 }
 
 export interface ImportPreviewSong {
@@ -581,6 +609,8 @@ export interface ImportPreview {
   songs: ImportPreviewSong[]
   bible?: { name: string; abbreviation: string; language: string; copyright: string; books: number; verses: number; duplicateOf?: string }
   presentation?: ImportPreviewPresentation
+  /** A schedule from another program (EasyWorship .ewsx): the service list that will be made. */
+  service?: { name: string; items: number; skipped: string[] }
   errors: string[]
 }
 
@@ -594,6 +624,8 @@ export interface ImportBatch {
   /** Presentations: how the pictures were made, and anything the person should know. */
   tool?: PictureTool
   notes?: string[]
+  /** A service list made by this import (from an EasyWorship schedule). */
+  serviceId?: number
 }
 
 /** The later features (src/shared/later and friends): each wraps this in its own typed calls. */
@@ -748,6 +780,8 @@ export interface ZamarApi {
     openLibrary(): Promise<void>
     recovered(): Promise<boolean>
   }
+  /** Shortcuts, moving the folder, backups and the new-version note (src/shared/system.ts). */
+  system: SystemApi
   /** Version 2 integrations (src/shared/v2). */
   v2: V2Api
 }

@@ -6,7 +6,8 @@ import { PcoImport } from './v2/PcoImport'
 
 interface Props {
   onClose(): void
-  onChanged(): void
+  /** Something was brought in or undone. serviceId: a service list the import made, to open. */
+  onChanged(serviceId?: number): void
   onPasteLyrics(): void
   /** A preview already made, e.g. from a file dropped on the window. */
   initial?: ImportPreview | null
@@ -42,6 +43,7 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
   const [asPictures, setAsPictures] = useState(false)
   const [tool, setTool] = useState<PictureTool | null>(null)
   const [progress, setProgress] = useState<ImportProgress | null>(null)
+  const [serviceName, setServiceName] = useState('')
 
   function setPreview(p: ImportPreview | null) {
     setPreviewState(p)
@@ -100,9 +102,10 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
         [...chosen],
         preview.kind === 'presentation' ? { words: asWords, pictures: asPictures, tool: tool ?? undefined } : undefined
       )
+      setServiceName(b.serviceId && preview.service ? preview.service.name : '')
       setDone(b)
       setPreview(null)
-      onChanged()
+      onChanged(b.serviceId)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -177,7 +180,7 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
 
         {kind === 'pco' ? (
           <PcoImport
-            onDone={onChanged}
+            onDone={() => onChanged()}
             onShowList={(id) => {
               onShowService?.(id)
               onClose()
@@ -205,6 +208,12 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
               {counts.dup ? <span className="st-duplicate">{t('import.dups', { n: counts.dup })}</span> : null}
               {counts.bad ? <span style={{ color: '#A9B0BD' }}>{t('import.bad', { n: counts.bad })}</span> : null}
             </div>
+            {preview.service ? (
+              <div className="hint">
+                {t('import.serviceWill', { name: preview.service.name, n: preview.service.items })}
+                {preview.service.skipped.length ? ' ' + t('import.serviceSkipped', { names: preview.service.skipped.join(', ') }) : ''}
+              </div>
+            ) : null}
             <div className="tablebox">
               <table className="table">
                 <thead>
@@ -319,6 +328,8 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
             <div className="big">
               {done.kind === 'songs' ? t(done.count === 1 ? 'import.addedSong' : 'import.addedSongs', { n: done.count }) : t('import.added', { label: done.label })}
             </div>
+            {done.serviceId && serviceName ? <div style={{ color: '#C9D3CC' }}>{t('import.serviceMade', { name: serviceName })}</div> : null}
+            <VideoNotes notes={done.notes ?? []} />
             {done.kind === 'presentation' ? (
               <div style={{ color: '#C9D3CC' }}>
                 {done.tool && done.tool !== 'pdf' ? t(done.notes?.some((n) => n.startsWith('fallback:')) ? 'import.fellBack' : 'import.madeWith', { tool: TOOL_NAME[done.tool] }) + ' ' : ''}
@@ -460,7 +471,25 @@ function PresentationChoice(props: {
           )
         )}
       </div>
+      {p.videos?.count ? <div className="hint">{t('import.videos', { n: p.videos.count })}</div> : null}
+      {p.videos?.missing.length ? <div className="hint" style={{ color: '#F7C77A' }}>{t('import.videosMissing', { names: p.videos.missing.join(', ') })}</div> : null}
       {!props.asWords && !props.asPictures ? <div className="hint">{t('import.atLeastOne')}</div> : null}
     </>
+  )
+}
+
+/** What happened to the videos on the slides, after a presentation is brought in. */
+function VideoNotes({ notes }: { notes: string[] }) {
+  const { t } = useUi()
+  const added = Number(notes.find((n) => n.startsWith('videos:'))?.slice(7) ?? 0)
+  const linked = notes.filter((n) => n.startsWith('videoLinked:')).map((n) => n.slice(12))
+  const odd = notes.filter((n) => n.startsWith('videoFormat:')).map((n) => n.slice(12))
+  if (!added && !linked.length && !odd.length) return null
+  return (
+    <div style={{ color: '#C9D3CC' }}>
+      {added ? <div>{t('import.videosAdded', { n: added })}</div> : null}
+      {linked.length ? <div style={{ color: '#F7C77A' }}>{t('import.videosMissing', { names: linked.join(', ') })}</div> : null}
+      {odd.length ? <div style={{ color: '#F7C77A' }}>{t('import.videosOdd', { names: odd.join(', ') })}</div> : null}
+    </div>
   )
 }

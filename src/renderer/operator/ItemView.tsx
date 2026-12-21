@@ -150,7 +150,7 @@ export function ItemView({ selected, theme: usual, stage, live, onGoLive, onEdit
         ) : null}
         {extra}
         <Need action="services:add">
-          <button className="btn" onClick={onAddToService}>
+          <button className="btn" data-tour="add" onClick={onAddToService}>
             {t('item.add')}
           </button>
         </Need>

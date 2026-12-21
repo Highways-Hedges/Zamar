@@ -1,12 +1,14 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { LogoFrame, SlideContent, Theme } from '../../shared/types'
 import { logoBox, logoShows, type LogoBox } from '../../shared/logo'
-import { superscript } from '../../shared/bible'
+import { superscript, type VerseChunk } from '../../shared/bible'
+import { blockDir, lineDir, withScriptFonts } from '../../shared/scripts'
 import { mediaUrl } from '../../shared/media'
 import { NO_TRANSITIONS, type TransitionSettings, type WordEffectSpec } from '../../shared/transitions'
 import { TransitionLayer } from './TransitionLayer'
 import { useWordEffect } from './useWordEffect'
 import { cleanOutline, outlineShadow, WHITE_LOGO_FILTER } from '../../shared/v1a'
+import { letters } from '../../shared/transitions/units'
 
 /**
  * How videos and sound behave in this copy of the slide:
@@ -136,7 +138,8 @@ function FixedSlide({
     transformOrigin: 'top left',
     position: 'absolute',
     inset: 0,
-    fontFamily: theme.fontFamily,
+    // Built-in fonts for Indian, Arabic, Hebrew, Ethiopic and other scripts come after the chosen font.
+    fontFamily: withScriptFonts(theme.fontFamily),
     color: theme.color,
     textShadow:
       [
@@ -439,26 +442,35 @@ function SlideBody({
   const by = effect?.by ?? 'all'
   const key = JSON.stringify(slide) + max + theme.fontFamily + stage.width + stage.height + '/' + textTop + '/' + textBottom + by + band
 
+  // Two or three Bibles side by side: each in its own column with its name at the top.
+  const columnVersions =
+    slide.kind === 'bible' && slide.columns && (slide.parallel || slide.third)
+      ? [
+          { abbreviation: slide.abbreviation ?? '', chunks: slide.chunks },
+          ...(slide.parallel ? [slide.parallel] : []),
+          ...(slide.third ? [slide.third] : [])
+        ]
+      : null
+  const colBoxes = useRef<(HTMLDivElement | null)[]>([])
+  const colTexts = useRef<(HTMLDivElement | null)[]>([])
+  const [colSizes, setColSizes] = useState<number[]>([])
+
   // Shrink the text until it fits the box: a binary search on font size.
+  // Side by side, each column is fitted on its own, so a longer translation does not shrink the others.
   useLayoutEffect(() => {
+    if (columnVersions) {
+      const sizes = columnVersions.map((_, i) => {
+        const b = colBoxes.current[i]
+        const t = colTexts.current[i]
+        return b && t ? fitText(b, t, 14 * unit, max) : max
+      })
+      setColSizes(sizes)
+      return
+    }
     const b = box.current
     const t = text.current
     if (!b || !t) return
-    let lo = 14 * unit
-    let hi = max
-    t.style.fontSize = `${hi}px`
-    if (t.scrollHeight <= b.clientHeight && t.scrollWidth <= b.clientWidth) {
-      setSize(hi)
-      return
-    }
-    for (let i = 0; i < 12; i++) {
-      const mid = (lo + hi) / 2
-      t.style.fontSize = `${mid}px`
-      if (t.scrollHeight <= b.clientHeight && t.scrollWidth <= b.clientWidth) lo = mid
-      else hi = mid
-    }
-    t.style.fontSize = `${lo}px`
-    setSize(lo)
+    setSize(fitText(b, t, 14 * unit, max))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 
@@ -473,13 +485,49 @@ function SlideBody({
       /^\s*$/.test(w) ? (
         w
       ) : (
-        <span key={i} data-u={group(i >> 1)} style={{ display: 'inline-block' }}>
-          {i === 0 ? lead : null}
-          {w}
-        </span>
+        by === 'letter' ? (
+          // Letter by letter: the word stays one piece for wrapping, each letter inside it arrives on its own.
+          <span key={i} style={{ display: 'inline-block' }}>
+            {i === 0 ? lead : null}
+            {letters(w).map((l, j) => (
+              <span key={j} data-u={group(i >> 1)} style={{ display: 'inline-block', whiteSpace: 'pre' }}>
+                {l}
+              </span>
+            ))}
+          </span>
+        ) : (
+          <span key={i} data-u={group(i >> 1)} style={{ display: 'inline-block' }}>
+            {i === 0 ? lead : null}
+            {w}
+          </span>
+        )
       )
     )
+  // Right-to-left words (Arabic, Hebrew, Urdu, Persian): each line finds its own direction,
+  // and left-aligned text lines up on the right for those lines ("start" follows the line).
+  const rtlMode = theme.rtl ?? 'auto'
+  const allLines = slide.kind === 'song' ? slide.text.split('\n') : slide.chunks.map((c) => c.text)
+  const dir = blockDir(rtlMode, allLines)
+  const startAlign = theme.align === 'left' ? 'start' : 'center'
   let counter = 0
+  // By line, verse i of every Bible arrives together.
+  const verses = (chunks: VerseChunk[], numbers: boolean) =>
+    chunks.map((c, i) => {
+      const lead = numbers && !c.continued ? verseNumber(c.verse) : null
+      return (
+        <span key={i}>
+          {by === 'all' ? (
+            <>
+              {lead}
+              {c.text}
+            </>
+          ) : (
+            pieces(c.text, () => (by === 'line' ? i : counter++), lead)
+          )}
+          {i < chunks.length - 1 ? ' ' : ''}
+        </span>
+      )
+    })
   let body: ReactNode
   if (slide.kind === 'song') {
     const lines = slide.text.split('\n')
@@ -487,18 +535,18 @@ function SlideBody({
       by === 'all'
         ? lines.map((line, li) => (
             // data-line lets Smart move find the lines that stay on screen.
-            <div key={li} data-line={line || undefined}>
+            <div key={li} data-line={line || undefined} dir={lineDir(rtlMode, line)}>
               {line || '\u200b'}
             </div>
           ))
         : lines.map((line, li) =>
             by === 'line' ? (
               // A zero-width space keeps an empty line's height.
-              <div key={li} data-u={li} data-line={line || undefined}>
+              <div key={li} data-u={li} data-line={line || undefined} dir={lineDir(rtlMode, line)}>
                 {line || '\u200b'}
               </div>
             ) : (
-              <div key={li} data-line={line || undefined}>{line ? pieces(line, () => counter++) : '\u200b'}</div>
+              <div key={li} data-line={line || undefined} dir={lineDir(rtlMode, line)}>{line ? pieces(line, () => counter++) : '\u200b'}</div>
             )
           )
     // A second language: under each line when the lines pair up, otherwise all together underneath.
@@ -512,7 +560,7 @@ function SlideBody({
         body = main.map((m, i) => (
           <Fragment key={i}>
             {m}
-            <div data-u={arrive(i, second.length)} style={{ ...quiet, marginBottom: i < lines.length - 1 ? '0.25em' : 0 }}>
+            <div data-u={arrive(i, second.length)} dir={lineDir(rtlMode, second[i])} style={{ ...quiet, marginBottom: i < lines.length - 1 ? '0.25em' : 0 }}>
               {second[i] || '\u200b'}
             </div>
           </Fragment>
@@ -523,7 +571,7 @@ function SlideBody({
             {main}
             <div style={{ ...quiet, marginTop: '0.6em', paddingTop: '0.5em', borderTop: `${Math.max(1, 2 * unit)}px solid currentColor` }}>
               {second.map((l, i) => (
-                <div key={i} data-u={arrive(i, second.length)}>
+                <div key={i} data-u={arrive(i, second.length)} dir={lineDir(rtlMode, l)}>
                   {l || '\u200b'}
                 </div>
               ))}
@@ -533,23 +581,18 @@ function SlideBody({
       }
     }
   } else {
-    body = slide.chunks.map((c, i) => {
-      const lead = theme.showVerseNumbers && !c.continued ? verseNumber(c.verse) : null
-      return (
-        <span key={i}>
-          {by === 'all' ? (
-            <>
-              {lead}
-              {c.text}
-            </>
-          ) : (
-            pieces(c.text, () => (by === 'line' ? i : counter++), lead)
-          )}
-          {i < slide.chunks.length - 1 ? ' ' : ''}
-        </span>
-      )
-    })
+    body = verses(slide.chunks, theme.showVerseNumbers)
   }
+  /** Another Bible under the first, a little quieter. */
+  const under = (other: { chunks: VerseChunk[] }) => (
+    <div
+      dir={blockDir(rtlMode, other.chunks.map((c) => c.text))}
+      style={{ marginTop: '0.7em', paddingTop: '0.6em', borderTop: `${Math.max(1, 2 * unit)}px solid currentColor`, opacity: 0.88, fontWeight: 500 }}
+    >
+      {verses(other.chunks, theme.showVerseNumbers)}
+    </div>
+  )
+  const bandStyle: CSSProperties | null = band ? { background: 'rgba(0,0,0,0.6)', padding: `${14 * unit}px ${32 * unit}px`, borderRadius: 14 * unit, boxSizing: 'border-box' } : null
   return (
     <>
       <div
@@ -562,38 +605,76 @@ function SlideBody({
           bottom: textBottom,
           display: 'flex',
           alignItems: lower ? 'flex-end' : 'center',
-          justifyContent: theme.align === 'left' && !lower ? 'flex-start' : 'center'
+          justifyContent: theme.align === 'left' && !lower ? (dir === 'rtl' ? 'flex-end' : 'flex-start') : 'center'
         }}
       >
-        <div
-          ref={text}
-          data-u={effect && by === 'all' ? 0 : undefined}
-          style={{
-            fontSize: size,
-            lineHeight: 1.3,
-            fontWeight: 600,
-            textAlign: slide.kind === 'bible' && !lower ? 'left' : lower ? 'center' : theme.align,
-            whiteSpace: 'pre-line',
-            maxWidth: '100%',
-            overflowWrap: 'break-word',
-            ...(band ? { background: 'rgba(0,0,0,0.6)', padding: `${14 * unit}px ${32 * unit}px`, borderRadius: 14 * unit, boxSizing: 'border-box' } : null)
-          }}
-        >
-          {body}
-          {lower && slide.kind === 'bible' ? <div style={{ fontSize: '0.6em', fontWeight: 500, opacity: 0.9, marginTop: '0.3em' }}>{slide.reference}</div> : null}
-          {/* Two Bibles together: the second one under the first, a little quieter. */}
-          {slide.kind === 'bible' && slide.parallel ? (
-            <div style={{ marginTop: '0.7em', paddingTop: '0.6em', borderTop: `${Math.max(1, 2 * unit)}px solid currentColor`, opacity: 0.88, fontWeight: 500 }}>
-              {slide.parallel.chunks.map((c, i) => (
-                <span key={i}>
-                  {theme.showVerseNumbers ? <span style={{ fontSize: '0.75em', opacity: 0.85 }}>{superscript(c.verse)} </span> : null}
-                  {c.text}
-                  {i < slide.parallel!.chunks.length - 1 ? ' ' : ''}
-                </span>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        {columnVersions ? (
+          <div
+            data-u={effect && by === 'all' ? 0 : undefined}
+            style={{ display: 'flex', alignSelf: 'stretch', width: '100%', gap: 40 * unit, lineHeight: 1.3, fontWeight: 600, ...bandStyle }}
+          >
+            {columnVersions.map((v, ci) => {
+              const colDir = blockDir(rtlMode, v.chunks.map((c) => c.text))
+              return (
+                <div
+                  key={ci}
+                  dir={colDir}
+                  style={{
+                    flex: '1 1 0',
+                    minWidth: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    paddingLeft: ci ? 40 * unit : 0,
+                    borderLeft: ci ? `${Math.max(1, 2 * unit)}px solid rgba(255,255,255,0.35)` : undefined
+                  }}
+                >
+                  {v.abbreviation ? (
+                    <div style={{ fontSize: 30 * unit, fontWeight: 700, opacity: 0.7, letterSpacing: '0.04em', marginBottom: 14 * unit, textAlign: 'start' }}>
+                      {v.abbreviation}
+                    </div>
+                  ) : null}
+                  <div
+                    ref={(el) => {
+                      colBoxes.current[ci] = el
+                    }}
+                    style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}
+                  >
+                    <div
+                      ref={(el) => {
+                        colTexts.current[ci] = el
+                      }}
+                      style={{ fontSize: colSizes[ci] ?? max, textAlign: 'start', whiteSpace: 'pre-line', overflowWrap: 'break-word', fontWeight: ci ? 500 : 600 }}
+                    >
+                      {verses(v.chunks, theme.showVerseNumbers)}
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        ) : (
+          <div
+            ref={text}
+            dir={slide.kind === 'bible' ? dir : undefined}
+            data-u={effect && by === 'all' ? 0 : undefined}
+            style={{
+              fontSize: size,
+              lineHeight: 1.3,
+              fontWeight: 600,
+              textAlign: slide.kind === 'bible' && !lower ? 'start' : lower ? 'center' : startAlign,
+              whiteSpace: 'pre-line',
+              maxWidth: '100%',
+              overflowWrap: 'break-word',
+              ...bandStyle
+            }}
+          >
+            {body}
+            {lower && slide.kind === 'bible' ? <div style={{ fontSize: '0.6em', fontWeight: 500, opacity: 0.9, marginTop: '0.3em' }}>{slide.reference}</div> : null}
+            {/* Two or three Bibles together: the others under the first, a little quieter. */}
+            {slide.kind === 'bible' && slide.parallel ? under(slide.parallel) : null}
+            {slide.kind === 'bible' && slide.third ? under(slide.third) : null}
+          </div>
+        )}
       </div>
       {lower ? null : slide.kind === 'bible' ? (
         <div
@@ -610,14 +691,35 @@ function SlideBody({
             fontWeight: 600
           }}
         >
-          <span>{slide.reference}</span>
-          <span style={{ fontSize: 24 * unit, fontWeight: 500, opacity: 0.85, textAlign: 'right' }}>{slide.footer}</span>
+          <span dir="auto">{slide.reference}</span>
+          <span dir="auto" style={{ fontSize: 24 * unit, fontWeight: 500, opacity: 0.85, textAlign: 'right' }}>
+            {slide.footer}
+          </span>
         </div>
       ) : footer ? (
-        <div data-line={footer} style={{ position: 'absolute', left: padX, right: padX, bottom: padTop * 0.45 + footerLift, textAlign: 'center', fontSize: 24 * unit, fontWeight: 500, opacity: 0.85 }}>
+        <div
+          data-line={footer}
+          dir="auto"
+          style={{ position: 'absolute', left: padX, right: padX, bottom: padTop * 0.45 + footerLift, textAlign: 'center', fontSize: 24 * unit, fontWeight: 500, opacity: 0.85 }}
+        >
           {footer}
         </div>
       ) : null}
     </>
   )
+}
+
+/** The largest font size between lo and hi at which the text fits inside the box (a binary search). */
+function fitText(b: HTMLElement, t: HTMLElement, lo: number, hi: number): number {
+  const fits = () => t.scrollHeight <= b.clientHeight && t.scrollWidth <= b.clientWidth
+  t.style.fontSize = `${hi}px`
+  if (fits()) return hi
+  for (let i = 0; i < 12; i++) {
+    const mid = (lo + hi) / 2
+    t.style.fontSize = `${mid}px`
+    if (fits()) lo = mid
+    else hi = mid
+  }
+  t.style.fontSize = `${lo}px`
+  return lo
 }

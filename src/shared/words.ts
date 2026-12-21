@@ -6,6 +6,11 @@
 import { V1_WORDS } from './words-v1'
 import { SAFETY_WORDS } from './words06'
 import { WORDS_05 } from './words05'
+import { V1B_IMPORT_WORDS } from './words-v1b-import'
+import { V1B_EDITOR_WORDS } from './words-v1b-editor'
+import { V1B_SYSTEM_WORDS } from './words-v1b-system'
+import { V1B_EFFECTS_WORDS } from './words-v1b-effects'
+import { V1B_SAFETY_WORDS } from './words-v1b-safety'
 import { LATER_WORDS } from './words-later'
 import { V2_WORDS } from './words-v2'
 import { SONGS2_WORDS } from './words-songs2'
@@ -208,7 +213,10 @@ export const WORDS = {
     simple: 'Songs saved from another program, Word files, or plain text files'
   },
   'import.bibleFile': same('Bible file'),
-  'import.bibleFileHint': { pro: 'OSIS, Zefania, Beblia, USFM (one file, several books, or a zip)', simple: 'A Bible you have downloaded as a file' },
+  'import.bibleFileHint': {
+    pro: 'OSIS, Zefania, Beblia, USFM, SWORD module (.zip), OpenLP (.sqlite) or FreeShow (.fsb)',
+    simple: 'A Bible you have downloaded as a file'
+  },
   'import.paste': { pro: 'Paste lyrics', simple: 'Paste song words' },
   'import.pasteHint': same('From a website or document'),
   'import.slides': { pro: 'PowerPoint, Keynote or PDF', simple: 'PowerPoint slides' },
@@ -218,9 +226,9 @@ export const WORDS = {
   },
   'import.slidesFile': { pro: 'Presentation files', simple: 'PowerPoint files' },
   'import.apps': same('Other worship programs'),
-  'import.appsHint': same('OpenLP, FreeShow, EasyWorship 6 and 7, ProPresenter 4 to 6'),
+  'import.appsHint': same('OpenLP, FreeShow, EasyWorship 6 and 7 (songs and schedules), ProPresenter 4 to 7'),
   'import.appsHelp': same(
-    'OpenLP: choose songs.sqlite or a service file (.osz). EasyWorship: choose both Songs.db and SongWords.db from its Data folder. ProPresenter 7: export songs as text first.'
+    'OpenLP: choose songs.sqlite or a service file (.osz). EasyWorship: choose both Songs.db and SongWords.db from its Data folder, or a schedule (.ewsx). ProPresenter: choose .pro, .pro6 or .proBundle files.'
   ),
   'import.howTitle': { pro: 'How should this come in?', simple: 'How do you want to show it?' },
   'import.slideCount': same('{n} slides'),
@@ -525,6 +533,11 @@ export const WORDS = {
   'web.tooBig': { pro: 'That file is too large (over 60 MB).', simple: 'That file is too big.' },
   'web.pictureName': same('Picture from the web'),
   ...V1_WORDS,
+  ...V1B_IMPORT_WORDS,
+  ...V1B_EDITOR_WORDS,
+  ...V1B_SYSTEM_WORDS,
+  ...V1B_EFFECTS_WORDS,
+  ...V1B_SAFETY_WORDS,
   ...SAFETY_WORDS,
   ...V2_WORDS,
   // ---- version 1 live-operation leftovers (src/shared/words-v1a.ts)
@@ -538,8 +551,17 @@ export type WordKey = keyof typeof WORDS
 /** Words of the chosen language, where a translation exists (see languages.ts). English when null. */
 let translated: Record<string, Partial<Word>> | null = null
 
+const translationListeners = new Set<() => void>()
+
 export function setTranslation(words: Record<string, Partial<Word>> | null): void {
   translated = words
+  for (const fn of translationListeners) fn()
+}
+
+/** Run fn whenever the language changes (e.g. to rebuild the menu bar). Returns a function that stops it. */
+export function onTranslationChange(fn: () => void): () => void {
+  translationListeners.add(fn)
+  return () => translationListeners.delete(fn)
 }
 
 /** The text for a key in the given mode, with {name} holes filled in. */

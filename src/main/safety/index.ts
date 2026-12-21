@@ -4,7 +4,7 @@
 // rest of the app does not have to know how they work.
 
 import { checkGate, gatedHandle } from '../later/gate'
-import { app, dialog, ipcMain, powerMonitor, powerSaveBlocker, screen, type BrowserWindow, type IpcMainInvokeEvent } from 'electron'
+import { app, dialog, ipcMain, powerMonitor, powerSaveBlocker, screen, webContents, type BrowserWindow, type IpcMainInvokeEvent } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -37,6 +37,8 @@ import { OverlayController } from './overlay'
 import { gatherFacts } from './check'
 import { listLost, searchFolder } from './lost'
 import { openServiceFile, saveServiceFile, ServiceFileError, type Unpacked } from './servicefile'
+import { deepCheckLines, fontsToTest, mediaFontScript, mediaToTest, mergeLines, MEDIA_TIMEOUT, type FontResult, type MediaResult } from './deepcheck'
+import { filesForFamily, fontLoadScript, FontStore, scanFonts, systemFontDirs, type FoundFont } from '../v1b/fontfile'
 
 export interface SafetyDeps {
   lib: Library
@@ -54,7 +56,7 @@ export interface SafetyDeps {
   /** The big screen needs drawing again. */
   redraw(): void
   broadcast(channel: string, payload: unknown): void
-  t(key: WordKey): string
+  t(key: WordKey, vars?: Record<string, string | number>): string
 }
 
 type Handler = (e: IpcMainInvokeEvent, ...args: never[]) => unknown
@@ -80,6 +82,13 @@ export function createSafety(deps: SafetyDeps): Safety {
   const lock = new SundayLock(path.join(lib.root, 'sunday-lock.json'))
   const overlay = new OverlayController(getSetting<unknown>(lib, 'overlay', null), (o) => setSetting(lib, 'overlay', o))
   const looks = new Map<string, NonNullable<Unpacked['look']>>()
+  const fontStore = new FontStore(path.join(lib.root, 'fonts'))
+  /** This computer's fonts, read once when a service file is first saved. */
+  let systemFonts: FoundFont[] | null = null
+  const findFonts = (family: string): FoundFont[] => {
+    systemFonts ??= scanFonts([fontStore.dir, ...systemFontDirs()])
+    return filesForFamily(systemFonts, family)
+  }
   const pending: ServiceOpenResult[] = []
   let quitConfirmed = false
 
@@ -101,7 +110,14 @@ export function createSafety(deps: SafetyDeps): Safety {
   }
 
   function openFile(file: string): ServiceOpenResult {
-    const r = openServiceFile({ db: lib.db, bibles: deps.bibles, mediaDir: lib.mediaDir }, file)
+    const r = openServiceFile(
+      { db: lib.db, bibles: deps.bibles, mediaDir: lib.mediaDir, biblesDir: lib.biblesDir, fonts: fontStore, partialName: (name) => deps.t('file.partialBible', { name }) },
+      file
+    )
+    if (r.fontsAdded.length) {
+      systemFonts = null
+      fontsChanged()
+    }
     const lookToken = r.look ? randomUUID() : ''
     if (r.look) {
       looks.clear()
@@ -165,8 +181,9 @@ export function createSafety(deps: SafetyDeps): Safety {
   h('safety:lock:clearPin', (_e, pin: string) => lock.clearPin(String(pin ?? '')))
 
   // ---- check before the service
-  h('safety:check', (_e, serviceId: number) =>
-    runChecks(
+  h('safety:check', async (_e, serviceId: number) => {
+    const id = Number(serviceId)
+    const lines = runChecks(
       gatherFacts(
         {
           db: lib.db,
@@ -181,10 +198,29 @@ export function createSafety(deps: SafetyDeps): Safety {
           onBattery: powerMonitor.isOnBatteryPower(),
           locked: lock.locked
         },
-        Number(serviceId)
+        id
       )
     )
-  )
+    return mergeLines(lines, await playAndFontCheck(id))
+  })
+
+  /** Try every video and sound, and every font, in the main window. Never holds the check up for long. */
+  async function playAndFontCheck(serviceId: number) {
+    const win = deps.window()
+    if (!win || win.webContents.isLoading()) return []
+    const ctx = { db: lib.db, bibles: deps.bibles, mediaDir: lib.mediaDir, theme: deps.theme(), backgroundTitle: deps.t('check.backgroundVideo') }
+    const media = mediaToTest(ctx, serviceId)
+    const fonts = fontsToTest(ctx, serviceId)
+    try {
+      const run = win.webContents.executeJavaScript(mediaFontScript(media, fonts)) as Promise<{ media: MediaResult[]; fonts: FontResult[] }>
+      const limit = new Promise<null>((resolve) => setTimeout(() => resolve(null), MEDIA_TIMEOUT * 3 + 4000))
+      const found = await Promise.race([run, limit])
+      if (!found) return deepCheckLines(media, media.map(() => 'slow'), [], deps.t)
+      return deepCheckLines(media, found.media, found.fonts, deps.t)
+    } catch {
+      return []
+    }
+  }
 
   // ---- countdown, message, talk timer
   h('safety:overlay:get', () => overlay.state)
@@ -222,8 +258,12 @@ export function createSafety(deps: SafetyDeps): Safety {
     if (res.canceled || !res.filePath) return null
     const dest = path.extname(res.filePath).toLowerCase() === EXT ? res.filePath : res.filePath + EXT
     try {
-      const packed = saveServiceFile({ db: lib.db, bibles: deps.bibles, mediaDir: lib.mediaDir, appVersion: app.getVersion(), theme: deps.theme(), logo: deps.logo() }, svc.id, dest)
-      return { file: dest, items: packed.manifest.items.length, skipped: packed.skipped }
+      const packed = saveServiceFile(
+        { db: lib.db, bibles: deps.bibles, mediaDir: lib.mediaDir, appVersion: app.getVersion(), theme: deps.theme(), logo: deps.logo(), findFonts },
+        svc.id,
+        dest
+      )
+      return { file: dest, items: packed.manifest.items.length, skipped: packed.skipped, fontsPacked: packed.fontsPacked, fontsNotAllowed: packed.fontsNotAllowed }
     } catch (e) {
       throw fileError(e)
     }
@@ -251,6 +291,27 @@ export function createSafety(deps: SafetyDeps): Safety {
     if (look.logo.file) deps.setLogo(look.logo)
   })
   h('safety:file:pending', () => pending.splice(0))
+
+  // ---- fonts that came in service files: added to every Zamar window as it loads
+  const ours = (wc: Electron.WebContents): boolean => {
+    const url = wc.getURL()
+    const dev = process.env.ELECTRON_RENDERER_URL
+    return url.startsWith('file://') || (!!dev && url.startsWith(dev))
+  }
+  const giveFonts = (wc: Electron.WebContents): void => {
+    if (wc.isDestroyed() || !ours(wc)) return
+    const fonts = fontStore.list().flatMap((f) => {
+      const data = fontStore.read(f.file)
+      return data ? [{ ...f, data }] : []
+    })
+    if (fonts.length) wc.executeJavaScript(fontLoadScript(fonts)).catch(() => undefined)
+  }
+  const onCreated = (_e: unknown, wc: Electron.WebContents) => wc.on('dom-ready', () => giveFonts(wc))
+  app.on('web-contents-created', onCreated)
+  for (const wc of webContents.getAllWebContents()) wc.on('dom-ready', () => giveFonts(wc))
+  function fontsChanged(): void {
+    for (const wc of webContents.getAllWebContents()) giveFonts(wc)
+  }
 
   // ---- lost files
   const lost = (): LostFile[] => listLost(lib.db, lib.mediaDir, deps.theme(), deps.logo())
@@ -313,6 +374,7 @@ export function createSafety(deps: SafetyDeps): Safety {
       if (file) openFromOutside(path.resolve(file))
     },
     stop() {
+      app.removeListener('web-contents-created', onCreated)
       overlay.stop()
       if (powerSaveBlocker.isStarted(awake)) powerSaveBlocker.stop(awake)
     }

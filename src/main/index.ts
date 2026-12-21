@@ -29,7 +29,7 @@ import {
 } from '../shared/types'
 import { AUDIO_EXTENSIONS, IMAGE_EXTENSIONS, mediaUrl as sharedMediaUrl, mimeOf, parseRange, VIDEO_EXTENSIONS } from '../shared/media'
 import { addMedia, addMediaFile, decodeDataUrl, getMedia, listMedia, MAX_DOWNLOAD, pictureExtension, removeMedia, replaceMediaFile, storeBytes, updateMedia } from './media'
-import { AI_STYLES, aiPrompt, allowedPictureHost, creditLine, KEY_LINKS, makeAiPicture, NeedsKeyError, searchFree, ServiceError, type AiStyle, type Fetch } from './finder'
+import { AI_STYLES, aiPrompt, allowedPictureHost, creditLine, KEY_LINKS, makeAiPicture, NeedsKeyError, searchFree, ServiceError, trackUnsplashDownload, type AiStyle, type Fetch } from './finder'
 import { WebFinder, type PicturePick } from './webfinder'
 import { openLibrary, dailyBackup, getSetting, setSetting, type Library } from './library'
 import { BibleStore } from './bibles'
@@ -44,8 +44,9 @@ import { APP_EXTENSIONS } from './importers/apps'
 import { closeConverter, pictureTools, setConvertPageLoader, slidePictures, toPptx } from './slide-pictures'
 import { deletePresentation, renamePresentation, searchPresentations } from './presentations'
 import * as services from './services'
-import { word, type UiMode, type WordKey } from '../shared/words'
+import { onTranslationChange, word, type UiMode, type WordKey } from '../shared/words'
 import { setupV1, type V1 } from './v1'
+import { setupV1b } from './v1b'
 import { setupLater } from './later'
 import { openAddonFromOutside } from './later/addons'
 import type { LaterFeature } from './later/parts'
@@ -68,6 +69,7 @@ let live: LiveController
 let projector: ProjectorManager
 /** Transitions, the singers' screen, the livestream caption and the contrast guard. */
 let extras: Extras
+let v1b: { stop(): void } | undefined
 let importer: Importer
 let operator: BrowserWindow | null = null
 let webFinder: WebFinder
@@ -246,27 +248,50 @@ function createOperator(): void {
   loadPage(operator, 'operator')
 }
 
+/** The menu bar, in the chosen language and wording. Built again when either changes. */
 function buildMenu(): void {
   const isMac = process.platform === 'darwin'
   const template: Electron.MenuItemConstructorOptions[] = [
     ...(isMac ? [{ role: 'appMenu' as const }] : []),
     {
-      label: 'File',
+      label: t('menu.file'),
       submenu: [
-        { label: 'Open Library Folder', click: () => void shell.openPath(lib.root) },
+        { label: t('menu.openLibrary'), click: () => void shell.openPath(lib.root) },
         { type: 'separator' },
-        isMac ? { role: 'close' } : { role: 'quit' }
+        isMac ? { role: 'close', label: t('menu.close') } : { role: 'quit', label: t('menu.quit') }
       ]
     },
-    { role: 'editMenu' },
     {
-      label: 'View',
-      submenu: [{ role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' }, { role: 'togglefullscreen' }, { role: 'toggleDevTools' }]
+      label: t('menu.edit'),
+      submenu: [
+        { role: 'undo', label: t('menu.undo') },
+        { role: 'redo', label: t('menu.redo') },
+        { type: 'separator' },
+        { role: 'cut', label: t('menu.cut') },
+        { role: 'copy', label: t('menu.copy') },
+        { role: 'paste', label: t('menu.paste') },
+        { role: 'selectAll', label: t('menu.selectAll') }
+      ]
     },
-    { role: 'windowMenu' },
+    {
+      label: t('menu.view'),
+      submenu: [
+        { role: 'resetZoom', label: t('menu.resetZoom') },
+        { role: 'zoomIn', label: t('menu.zoomIn') },
+        { role: 'zoomOut', label: t('menu.zoomOut') },
+        { type: 'separator' },
+        { role: 'togglefullscreen', label: t('menu.fullScreen') },
+        { role: 'toggleDevTools', label: t('menu.devTools') }
+      ]
+    },
+    {
+      label: t('menu.window'),
+      submenu: [{ role: 'minimize', label: t('menu.minimize') }, ...(isMac ? [{ role: 'zoom' as const }, { type: 'separator' as const }, { role: 'front' as const }] : [{ role: 'close' as const, label: t('menu.close') }])]
+    },
     {
       role: 'help',
-      submenu: [{ label: 'Zamar on GitHub', click: () => void shell.openExternal('https://github.com/Highways-Hedges/Zamar') }]
+      label: t('menu.help'),
+      submenu: [{ label: t('menu.github'), click: () => void shell.openExternal('https://github.com/Highways-Hedges/Zamar') }]
     }
   ]
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
@@ -393,6 +418,7 @@ function registerIpc(): void {
     const mode: UiMode = m === 'pro' ? 'pro' : 'simple'
     setSetting(lib, 'ui.mode', mode)
     v1?.wordsChanged()
+    buildMenu()
     v2?.wordsChanged()
     return mode
   })
@@ -465,8 +491,9 @@ function registerIpc(): void {
   })
   h('finder:save', async (_e, p: FoundPicture) => {
     const file = await downloadPicture(p.url, netFetch, { 'User-Agent': 'Zamar/0.3 (https://github.com/Highways-Hedges/Zamar)' })
+    void trackUnsplashDownload(netFetch, p, pictureKeys())
     return mediaAdded(
-      addMedia(lib.db, { file, kind: 'image', name: p.title.slice(0, 120), source: 'free', licence: p.licence, credit: creditLine(p), sourceUrl: p.pageUrl, freeToUse: true })
+      addMedia(lib.db, { file, kind: 'image', name: p.title.slice(0, 120), source: 'free', licence: p.licence, credit: creditLine(p), sourceUrl: p.creatorUrl || p.pageUrl, freeToUse: true })
     )
   })
   h('finder:browser', (_e, q: string) => webFinder.open(String(q ?? '')))
@@ -524,7 +551,7 @@ function registerIpc(): void {
   // import
   h('import:pick', async (_e, kind: ImportPickKind) => {
     const filters: Record<ImportPickKind, Electron.FileFilter[]> = {
-      bible: [{ name: 'Bible files', extensions: ['xml', 'osis', 'usfm', 'sfm', 'zip', 'txt'] }],
+      bible: [{ name: 'Bible files', extensions: ['xml', 'osis', 'usfm', 'sfm', 'zip', 'txt', 'sqlite', 'fsb'] }],
       songs: [{ name: t('import.songFiles'), extensions: [...SONG_EXTENSIONS, 'docx'] }],
       apps: [{ name: t('import.apps'), extensions: APP_EXTENSIONS }],
       presentation: [{ name: t('import.slidesFile'), extensions: PRESENTATION_EXTENSIONS }]
@@ -754,7 +781,9 @@ async function start(): Promise<void> {
     handle: safety.handle,
     t
   })
-  v1 = setupV1({ lib, bibles, live, theme, logo, t, broadcast, window: () => (operator && !operator.isDestroyed() ? operator : null) })
+  const v1Parts = { lib, bibles, live, theme, logo, t, broadcast, window: () => (operator && !operator.isDestroyed() ? operator : null) }
+  v1 = setupV1(v1Parts)
+  v1b = setupV1b(v1Parts)
   v2 = setupV2({
     lib,
     bibles,
@@ -792,6 +821,7 @@ async function start(): Promise<void> {
     loadPage: (win, page, query) => loadPage(win, page as Parameters<typeof loadPage>[1], query)
   })
   buildMenu()
+  onTranslationChange(buildMenu)
   createOperator()
   if (operator) safety.guardClose(operator)
   projector.reconcile()
@@ -824,6 +854,7 @@ app.on('before-quit', (e) => {
   if (e.defaultPrevented) return
   try {
     v1?.stop()
+    v1b?.stop()
     later?.stop()
     v2?.stop()
     projector?.destroy()

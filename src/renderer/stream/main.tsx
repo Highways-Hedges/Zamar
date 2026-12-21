@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client'
 import type { ProjectorApi, ProjectorFrame } from '../../shared/types'
 import { SlideView } from '../common/SlideView'
 import '@fontsource-variable/inter'
+import '../common/scriptFonts.css'
 
 const COLOURS = { transparent: 'transparent', green: '#00B140', blue: '#0047BB', black: '#000000' } as const
 

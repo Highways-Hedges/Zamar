@@ -34,6 +34,19 @@ export function cleanRole(r: unknown): Role {
  * (or under one of DEFAULT_PREFIXES below).
  */
 export const ROLE_TABLE: Record<string, Need> = {
+  // ---- shortcuts, moving the folder, backups and the new-version note (src/main/v1b/system.ts)
+  'system:shortcuts:get': 'open',
+  'system:shortcuts:set': 'admin',
+  'system:library:info': 'open',
+  'system:library:forgetNote': 'operator',
+  'system:library:setFolder': 'admin',
+  'system:library:removeOld': 'admin',
+  'system:backups:list': 'open',
+  'system:backups:restore': 'admin',
+  'system:updates:get': 'open',
+  'system:updates:setOn': 'admin',
+  'system:updates:dismiss': 'operator',
+  'system:updates:open': 'operator',
   // ---- songs: reading is for everyone, changing is preparing
   'songs:search': 'open',
   'songs:get': 'open',

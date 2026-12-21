@@ -52,7 +52,7 @@ export const HELP_WORDS = {
   },
   'help.finder.title': { pro: 'Find pictures online or make them with AI', simple: 'Find a picture on the internet' },
   'help.finder.body': {
-    pro: '“Find a picture…” has three tabs. Free pictures searches Openverse and Wikimedia Commons, plus Pexels and Pixabay once you paste a free key in Settings. Web opens a built-in browser on Google Images with a “Use this picture” button. Make with AI needs a free Pollinations or Cloudflare key.\nPictures are saved into the library and work offline afterwards. A green tick marks pictures that are free to use; most pictures from general websites belong to someone.\nThis is the only part of Zamar that needs the internet.',
+    pro: '“Find a picture…” has three tabs. Free pictures searches Openverse and Wikimedia Commons, plus Pexels, Pixabay and Unsplash once you paste a free key in Settings. Web opens a built-in browser on Google Images with a “Use this picture” button. Make with AI needs a free Pollinations or Cloudflare key.\nPictures are saved into the library and work offline afterwards. A green tick marks pictures that are free to use; most pictures from general websites belong to someone.\nThis is the only part of Zamar that needs the internet.',
     simple: 'In the Pictures tab, press “Find a picture”. This needs the internet.\n“Free pictures” finds pictures any church may use.\n“Search Google” opens Google. Click a picture so it shows big, then press “Use this picture”.\n“Make with AI” draws a new picture from your description. It needs a free key, set up once.\nMost pictures on the web belong to someone. Only use ones you are allowed to.'
   },
   'help.bringin.title': { pro: 'Import songs and Bibles', simple: 'Bring in songs and Bibles' },
@@ -67,7 +67,7 @@ export const HELP_WORDS = {
   },
   'help.effects.title': { pro: 'Transitions and word effects', simple: 'How slides change' },
   'help.effects.body': {
-    pro: 'Settings, Transitions sets how one slide gives way to the next: Fade, Push, Wipe, Cube, Dissolve and many more, each with direction and speed. Text and background change separately, so a motion background keeps playing while the words change.\nWord effects bring text in all at once, line by line or word by word, and lines can wait for Next, which suits sermon points. Smart move glides a line that is on both slides to its new place.\nIf the computer cannot keep up, Zamar falls back to a plain fade by itself.',
+    pro: 'Settings, Transitions sets how one slide gives way to the next: Fade, Push, Wipe, Cube, Dissolve and many more, each with direction and speed. Text and background change separately, so a motion background keeps playing while the words change.\nWord effects bring text in all at once, line by line, word by word or letter by letter, and lines can wait for Next, which suits sermon points. Smart move glides a line that is on both slides to its new place.\nIf the computer cannot keep up, Zamar falls back to a plain fade by itself.',
     simple: 'Press Settings and find “How slides change”. Pick No effect, Fade or Slide.\nFade is the gentle choice for songs.\nPro has many more, and effects that bring words in line by line.\nIf the computer is too slow for an effect, Zamar uses a plain fade by itself.'
   },
   'help.outputs.title': { pro: 'Stage display and livestream output', simple: "Singers' screen and words for the livestream" },
@@ -112,13 +112,13 @@ export const HELP_WORDS = {
   },
   'help.keys.title': same('Keyboard shortcuts'),
   'help.keys.body': {
-    pro: 'Space, →, ↓ or Page Down: next slide. ←, ↑ or Page Up: previous slide. Most presenter clickers send these keys.\n1 to 9: jump to that slide.\nB or full stop: Black. C: Clear text. Esc: clear text at once. L: Logo. G: Clear background.\nCtrl+F (Cmd+F on a Mac): find a song. Ctrl+B: Bible. F1: Help.\nShortcuts are ignored while you type in a box; press Esc to leave the box.',
-    simple: 'Space or the right arrow: next slide. Left arrow: back one slide.\nA clicker for presentations works too.\nNumber keys 1 to 9: jump to that slide.\nB: blank screen. C: hide words. L: show logo. G: hide picture.\nF1: open Help.\nThese keys do nothing while you type in a box. Press Esc first.'
+    pro: 'Space, →, ↓ or Page Down: next slide. ←, ↑ or Page Up: previous slide. Most presenter clickers send these keys.\n1 to 9: jump to that slide.\nB or full stop: Black. C: Clear text. Esc: clear text at once. L: Logo. G: Clear background.\nCtrl+F (Cmd+F on a Mac): find a song. Ctrl+B: Bible. F1: Help.\nShortcuts are ignored while you type in a box; press Esc to leave the box.\nTo change a key, open Settings → Keyboard shortcuts, click the key and press the new one. “Reset to standard keys” undoes all changes.',
+    simple: 'Space or the right arrow: next slide. Left arrow: back one slide.\nA clicker for presentations works too.\nNumber keys 1 to 9: jump to that slide.\nB: blank screen. C: hide words. L: show logo. G: hide picture.\nF1: open Help.\nThese keys do nothing while you type in a box. Press Esc first.\nSettings shows the keys in use. Keys can be changed in Pro.'
   },
   'help.safe.title': { pro: 'Library folder and backups', simple: 'Where your songs are kept' },
   'help.safe.body': {
-    pro: 'Everything lives in one library folder (Documents/Zamar by default): the database, imported Bibles, media and backups. Settings shows the path and opens it.\nZamar backs up the database every day and keeps 14 days plus 8 Sundays in the backups folder. It also takes a backup before any update changes the database.\nTo move to another computer, copy the whole folder.',
-    simple: 'Zamar keeps everything in one folder called Zamar, inside Documents.\nIt makes a safety copy every day by itself.\nTo move to a new computer, copy that whole folder across.'
+    pro: 'Everything lives in one library folder (Documents/Zamar by default): the database, imported Bibles, media and backups. Settings shows the path and opens it.\nZamar backs up the database every day and keeps 14 days plus 8 Sundays in the backups folder. It also takes a backup before any update changes the database.\nTo move the library (e.g. to a bigger drive), use Settings → “Move library to another folder”: Zamar copies and checks every file, then restarts there. The old folder stays until you remove it.\nSettings → “Restore a backup” lists the backups with their dates and song counts. Zamar backs up the current state first, then restarts with the chosen backup.\nTo move to another computer, copy the whole folder.',
+    simple: 'Zamar keeps everything in one folder called Zamar, inside Documents.\nIt makes a safety copy every day by itself.\nTo go back to an earlier copy, open Settings and press “Go back to an earlier copy”.\nTo keep your songs in a different folder, open Settings and press “Move my songs and settings to another folder”.\nTo move to a new computer, copy that whole folder across.'
   },
   'help.modes.title': same('Simple and Pro'),
   'help.modes.body': {

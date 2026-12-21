@@ -7,6 +7,7 @@ import { SpanPicture, useVideoClock } from './span'
 import { TestPattern } from './TestPattern'
 import { useCamera } from './camera'
 import '@fontsource-variable/inter'
+import '../common/scriptFonts.css'
 
 function Projector() {
   const [frame, setFrame] = useState<ProjectorFrame | null>(null)

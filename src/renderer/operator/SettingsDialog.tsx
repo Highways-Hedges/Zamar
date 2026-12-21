@@ -13,6 +13,7 @@ import { TransitionSettingsSection } from './TransitionSettings'
 import { LooksSection } from './v1a/LooksSection'
 import { OutputsSettingsSection, ReadabilitySection } from './OutputsSettings'
 import { useUi } from './ui'
+import { SystemSettings, UpdateNote } from './system/SystemSettings'
 import { Need, RolesSettingsNote } from './later/roles'
 import { BackrowCheck } from './v2/BackrowCheck'
 import { TestPatternsButton } from './v2/TestPatterns'
@@ -82,6 +83,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
             {t('done')}
           </button>
         </div>
+        <UpdateNote />
         <div className="split">
           <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <RolesSettingsNote />
@@ -250,6 +252,17 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
                     <input type="radio" name="align" checked={theme.align === 'left'} onChange={() => void set({ align: 'left' })} /> {t('settings.left')}
                   </label>
                 </div>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <span className="hint" style={{ width: 90 }}>
+                    {t('settings.rtl')}
+                  </span>
+                  <select className="select" style={{ width: 'auto' }} value={theme.rtl ?? 'auto'} onChange={(e) => void set({ rtl: e.target.value as Theme['rtl'] })}>
+                    <option value="auto">{t('settings.rtlAuto')}</option>
+                    <option value="on">{t('settings.rtlOn')}</option>
+                    <option value="off">{t('settings.rtlOff')}</option>
+                  </select>
+                </div>
+                <div className="hint">{t('settings.rtlHint')}</div>
                 <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('settings.bibleVerses')}</h2>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <input type="checkbox" checked={theme.showVerseNumbers} onChange={(e) => void set({ showVerseNumbers: e.target.checked })} />{' '}
@@ -291,6 +304,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
             <Need action="finder:setKeys">
               <PictureKeysSection />
             </Need>
+            <SystemSettings />
             <div className="hint">Zamar {version}</div>
           </section>
           <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -357,6 +371,7 @@ function PictureKeysSection() {
   const rows: { key: keyof PictureKeys; name: string; page: string; label: string }[] = [
     { key: 'pexels', name: 'Pexels', page: KEY_PAGES.pexels, label: t('finder.keyPaste') },
     { key: 'pixabay', name: 'Pixabay', page: KEY_PAGES.pixabay, label: t('finder.keyPaste') },
+    { key: 'unsplash', name: 'Unsplash', page: KEY_PAGES.unsplash, label: t('finder.unsplashKey') },
     { key: 'pollinations', name: 'Pollinations (AI)', page: KEY_PAGES.pollinations, label: t('finder.keyPaste') },
     { key: 'cloudflareAccount', name: 'Cloudflare (AI)', page: KEY_PAGES.cloudflare, label: t('finder.cfAccount') },
     { key: 'cloudflareToken', name: '', page: '', label: t('finder.cfToken') }

@@ -5,22 +5,25 @@ import { WAVE1 } from './wave1'
 import { EFFECTS1 } from './effects1'
 import { WAVE2 } from './wave2'
 import { EFFECTS2 } from './effects2'
+import { EFFECTS3, cleanColor, cleanRepeat } from './effects3'
+import { cleanPath } from './paths'
 
 export * from './types'
 
 /** Wave 1 is the church-useful core; wave 2 is the rest of PowerPoint's list. */
 export const TRANSITIONS: TransitionDef[] = [...WAVE1, ...WAVE2]
-export const WORD_EFFECTS: EffectDef[] = [...EFFECTS1, ...EFFECTS2]
+/** Wave 3 adds letter by letter, restyling emphasis and motion paths. */
+export const WORD_EFFECTS: EffectDef[] = [...EFFECTS1, ...EFFECTS2, ...EFFECTS3]
 
 export const MIN_DURATION = 100
 export const MAX_DURATION = 5000
 export const EASES: Ease[] = ['smooth', 'gentle', 'snap', 'linear']
-export const REVEAL_BY: RevealBy[] = ['all', 'line', 'word']
+export const REVEAL_BY: RevealBy[] = ['all', 'line', 'word', 'letter']
 
 export const DEFAULT_TRANSITIONS: TransitionSettings = {
   background: { id: 'fade', dir: 'left', duration: 700, ease: 'smooth' },
   words: { id: 'fade', dir: 'left', duration: 400, ease: 'smooth' },
-  effect: { id: 'none', by: 'all', duration: 500, stagger: 120, onClick: false },
+  effect: { id: 'none', by: 'all', duration: 500, stagger: 120, onClick: false, repeat: 1 },
   fallback: true
 }
 
@@ -77,7 +80,10 @@ export function cleanTransitions(raw: unknown): TransitionSettings {
       duration: clampMs(e.duration, d.effect.duration),
       stagger: clampMs(e.stagger, d.effect.stagger, 0, 2000),
       // Line by line on a click only makes sense when there is an effect to play.
-      onClick: !!e.onClick && id !== 'none' && by === 'line'
+      onClick: !!e.onClick && id !== 'none' && by === 'line',
+      repeat: cleanRepeat(e.repeat),
+      ...(cleanColor(e.color) ? { color: cleanColor(e.color) } : {}),
+      ...(cleanPath(e.path) ? { path: cleanPath(e.path) } : {})
     },
     fallback: r.fallback === undefined ? d.fallback : !!r.fallback
   }
@@ -88,3 +94,6 @@ export function fallbackTransitions(s: TransitionSettings): TransitionSettings {
   const fade = (spec: TransitionSpec): TransitionSpec => (spec.id === 'cut' ? spec : { ...spec, id: 'fade', duration: Math.min(spec.duration, 500) })
   return { ...s, background: fade(s.background), words: fade(s.words), effect: { ...s.effect, id: s.effect.id === 'none' ? 'none' : 'fade' } }
 }
+
+export { EFFECT_ACCENT, MAX_REPEAT, canRepeat, cleanColor, cleanRepeat, repeatAt } from './effects3'
+export { DEFAULT_CUSTOM_PATH, MAX_PATH_POINTS, MIN_PATH_POINTS, cleanPath, pathOffset, pathPoint } from './paths'

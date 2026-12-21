@@ -1,6 +1,7 @@
 // Slide shows brought in from PowerPoint, Keynote or PDF.
 
 import type { DatabaseSync } from 'node:sqlite'
+import { mediaKindOf } from '../shared/media'
 import type { Presentation, PresentationMode, PresentationSlide, PresentationSummary } from '../shared/types'
 
 interface Row {
@@ -61,7 +62,7 @@ export function searchPresentations(db: DatabaseSync, q: string): PresentationSu
       title: p.title,
       mode: p.mode,
       slideCount: p.slides.length,
-      thumb: p.slides.find((s) => s.file)?.file ?? null,
+      thumb: p.slides.find((s) => s.file && mediaKindOf(s.file) !== 'video')?.file ?? null,
       firstLine: p.slides.find((s) => s.text?.trim())?.text?.split('\n')[0] ?? ''
     }
   })

@@ -1,9 +1,11 @@
 // Bible importers: OSIS XML, Zefania XML and USFM (single file, several files, or a zip of books).
+// SWORD modules, OpenLP and FreeShow Bibles are in bible-more.ts.
 
 import { unzipSync } from 'fflate'
 import { BOOKS, BOOK_BY_CODE, lookupBookCode, osisToCode } from '../../shared/books'
 import type { BibleBookData, BibleData, BibleMeta } from '../bible-file'
 import { decodeText, walkXml } from './common'
+import { parseOtherBible } from './bible-more'
 
 type VerseMap = Map<string, Map<string, string>> // book -> "c.v" -> text
 
@@ -293,6 +295,9 @@ export function unzipFiles(data: Uint8Array): { name: string; data: Uint8Array }
 /** Pick the right Bible importer for a set of files (one XML, or USFM books, or a zip of them). */
 export function parseBibleFiles(files: { name: string; data: Uint8Array }[]): BibleData {
   const expanded = files.flatMap((f) => (/\.zip$/i.test(f.name) ? unzipFiles(f.data) : [f]))
+  // SWORD modules, OpenLP Bible databases and FreeShow Bibles.
+  const other = parseOtherBible(expanded)
+  if (other) return other
   const xml = expanded.find((f) => /\.(xml|osis)$/i.test(f.name))
   if (xml) {
     const text = decodeText(xml.data)

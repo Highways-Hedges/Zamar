@@ -61,7 +61,7 @@ export const WORDS_05 = {
   'trs.play': { pro: 'Play preview', simple: 'Show me' },
   'trs.sample1': same('Amazing grace! How sweet the sound\nThat saved a wretch like me!'),
   'trs.sample2': same('I once was lost, but now am found,\nWas blind, but now I see.'),
-  'trs.moreInPro': same('Switch to Pro for 23 change effects and 25 word effects.'),
+  'trs.moreInPro': same('Switch to Pro for 49 change effects and 72 word effects.'),
   'trs.slowNote': {
     pro: 'This computer could not keep up with the transitions, so Zamar is using Fade.',
     simple: 'This computer was too slow for the effects, so Zamar is using a plain fade.'

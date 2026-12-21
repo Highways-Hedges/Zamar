@@ -29,6 +29,7 @@ export function OverlayDialog({ overlay, onClose }: Props) {
   const [text, setText] = useState(() => overlay.banner?.text ?? '')
   const [where, setWhere] = useState<'top' | 'bottom'>(() => (remember('where', 'bottom') === 'top' ? 'top' : 'bottom'))
   const [after, setAfter] = useState(() => remember('after', '0'))
+  const [to, setTo] = useState<'all' | 'stage'>(() => (overlay.banner?.to ?? remember('to', 'all')) === 'stage' ? 'stage' : 'all')
   // talk timer
   const [talk, setTalk] = useState(() => remember('talk', '30'))
 
@@ -48,8 +49,9 @@ export function OverlayDialog({ overlay, onClose }: Props) {
     if (!text.trim()) return
     keep('where', where)
     keep('after', after)
+    keep('to', to)
     const seconds = Number(after) || 0
-    void api.setBanner({ text: text.trim(), place: where, until: seconds ? Date.now() + seconds * 1000 : null })
+    void api.setBanner({ text: text.trim(), place: where, until: seconds ? Date.now() + seconds * 1000 : null, to })
   }
 
   function startTalk() {
@@ -128,6 +130,15 @@ export function OverlayDialog({ overlay, onClose }: Props) {
             </label>
             <label className="safetycheck">
               <input type="radio" name="where" checked={where === 'top'} onChange={() => setWhere('top')} /> {t('over.top')}
+            </label>
+          </div>
+          <div className="safetyrow" role="radiogroup" aria-label={t('over.who')}>
+            <span className="hint">{t('over.who')}</span>
+            <label className="safetycheck">
+              <input type="radio" name="to" checked={to === 'all'} onChange={() => setTo('all')} /> {t('over.whoAll')}
+            </label>
+            <label className="safetycheck">
+              <input type="radio" name="to" checked={to === 'stage'} onChange={() => setTo('stage')} /> {t('over.whoStage')}
             </label>
           </div>
           <label className="field">

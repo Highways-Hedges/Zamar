@@ -112,8 +112,8 @@ export const HELP_WORDS = {
   },
   'help.keys.title': same('Keyboard shortcuts'),
   'help.keys.body': {
-    pro: 'Space, →, ↓ or Page Down: next slide. ←, ↑ or Page Up: previous slide. Most presenter clickers send these keys.\n1 to 9: jump to that slide.\nB or full stop: Black. C: Clear text. Esc: clear text at once. L: Logo.\nCtrl+F (Cmd+F on a Mac): find a song. Ctrl+B: Bible. F1: Help.\nShortcuts are ignored while you type in a box; press Esc to leave the box.',
-    simple: 'Space or the right arrow: next slide. Left arrow: back one slide.\nA clicker for presentations works too.\nNumber keys 1 to 9: jump to that slide.\nB: blank screen. C: hide words. L: show logo.\nF1: open Help.\nThese keys do nothing while you type in a box. Press Esc first.'
+    pro: 'Space, →, ↓ or Page Down: next slide. ←, ↑ or Page Up: previous slide. Most presenter clickers send these keys.\n1 to 9: jump to that slide.\nB or full stop: Black. C: Clear text. Esc: clear text at once. L: Logo. G: Clear background.\nCtrl+F (Cmd+F on a Mac): find a song. Ctrl+B: Bible. F1: Help.\nShortcuts are ignored while you type in a box; press Esc to leave the box.',
+    simple: 'Space or the right arrow: next slide. Left arrow: back one slide.\nA clicker for presentations works too.\nNumber keys 1 to 9: jump to that slide.\nB: blank screen. C: hide words. L: show logo. G: hide picture.\nF1: open Help.\nThese keys do nothing while you type in a box. Press Esc first.'
   },
   'help.safe.title': { pro: 'Library folder and backups', simple: 'Where your songs are kept' },
   'help.safe.body': {

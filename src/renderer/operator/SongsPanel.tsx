@@ -1,6 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react'
 import type { SongSummary } from '../../shared/types'
 import { useUi } from './ui'
+import { TagChips } from './v1a/TagChips'
 
 interface Props {
   inputRef: RefObject<HTMLInputElement | null>
@@ -43,6 +44,7 @@ export function SongsPanel({ inputRef, version, selectedSongId, onPick, onNew }:
           }}
         />
       </label>
+      <TagChips query={q} version={version} onQuery={setQ} />
       <div className="list" role="list">
         {results.map((s) => (
           <button key={s.id} role="listitem" className={`row ${s.id === selectedSongId ? 'selected' : ''}`} onClick={() => onPick(s.id)}>
@@ -50,11 +52,12 @@ export function SongsPanel({ inputRef, version, selectedSongId, onPick, onNew }:
             <span className="sub ellipsis" style={{ maxWidth: '100%' }}>
               {s.match ? `“${s.match}”` : s.firstLine}
             </span>
+            {s.tags?.length ? <span className="sub ellipsis" style={{ maxWidth: '100%', fontSize: 11 }}>{s.tags.map((x) => '#' + x).join(' ')}</span> : null}
           </button>
         ))}
         {!results.length ? (
           <div className="hint" style={{ padding: 8 }}>
-            {q ? t('songs.none') : t('songs.empty')}
+            {q ? (q.includes('#') || /tag:/i.test(q) ? t('tags.none') : t('songs.none')) : t('songs.empty')}
           </div>
         ) : null}
       </div>

@@ -6,6 +6,7 @@ import { mediaUrl } from '../../shared/media'
 import { NO_TRANSITIONS, type TransitionSettings, type WordEffectSpec } from '../../shared/transitions'
 import { TransitionLayer } from './TransitionLayer'
 import { useWordEffect } from './useWordEffect'
+import { cleanOutline, outlineShadow, WHITE_LOGO_FILTER } from '../../shared/v1a'
 
 /**
  * How videos and sound behave in this copy of the slide:
@@ -130,8 +131,16 @@ function FixedSlide({
     inset: 0,
     fontFamily: theme.fontFamily,
     color: theme.color,
-    textShadow: theme.shadow || isBare ? `0 ${3 * unit}px ${12 * unit}px rgba(0,0,0,0.85), 0 0 ${2 * unit}px rgba(0,0,0,0.6)` : 'none'
+    textShadow:
+      [
+        // An outline round the letters (a saved look's setting), drawn under the soft shadow.
+        outlineShadow(cleanOutline(theme.outline) * unit, theme.outlineColor || '#000000'),
+        theme.shadow || isBare ? `0 ${3 * unit}px ${12 * unit}px rgba(0,0,0,0.85), 0 0 ${2 * unit}px rgba(0,0,0,0.6)` : ''
+      ]
+        .filter(Boolean)
+        .join(', ') || 'none'
   }
+  const logoFilter = theme.logoWhite ? WHITE_LOGO_FILTER : undefined
   const blank = !!black
   const logoOnly = !blank && !!logoScreen && !!logo
   const showing = slide && !clear && !blank && !logoOnly ? slide : null
@@ -155,7 +164,7 @@ function FixedSlide({
     backKey = 'logo'
     back = (
       <div style={{ ...FILL, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#000' }}>
-        <img src={logo!.url} alt="" draggable={false} style={{ maxHeight: '45%', maxWidth: '60%', minHeight: '25%', objectFit: 'contain' }} />
+        <img src={logo!.url} alt="" draggable={false} style={{ maxHeight: '45%', maxWidth: '60%', minHeight: '25%', objectFit: 'contain', filter: logoFilter }} />
       </div>
     )
   } else if (fullScreen) {
@@ -264,7 +273,7 @@ function FixedSlide({
         <TransitionLayer k={wordsKey} spec={tr.words} animate={animate} stage={stage} seeThrough outOnly={effectOn} onStutter={onStutter}>
           {front}
         </TransitionLayer>
-        {logo && box ? <CornerLogo url={logo.url} box={box} lift={safe} /> : null}
+        {logo && box ? <CornerLogo url={logo.url} box={box} lift={safe} filter={logoFilter} /> : null}
       </div>
     </div>
   )
@@ -282,8 +291,9 @@ function CameraVideo({ stream }: { stream: MediaStream }) {
   return <video ref={ref} muted autoPlay playsInline style={{ ...FILL, objectFit: 'cover' }} />
 }
 
-function CornerLogo({ url, box, lift }: { url: string; box: LogoBox; lift: number }) {
+function CornerLogo({ url, box, lift, filter }: { url: string; box: LogoBox; lift: number; filter?: string }) {
   const style: CSSProperties = {
+    filter,
     position: 'absolute',
     zIndex: 5,
     height: box.height,

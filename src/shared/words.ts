@@ -7,6 +7,7 @@ import { V1_WORDS } from './words-v1'
 import { SAFETY_WORDS } from './words06'
 import { WORDS_05 } from './words05'
 import { V2_WORDS } from './words-v2'
+import { V1A_WORDS } from './words-v1a'
 
 export type UiMode = 'simple' | 'pro'
 
@@ -521,7 +522,9 @@ export const WORDS = {
   'web.pictureName': same('Picture from the web'),
   ...V1_WORDS,
   ...SAFETY_WORDS,
-  ...V2_WORDS
+  ...V2_WORDS,
+  // ---- version 1 live-operation leftovers (src/shared/words-v1a.ts)
+  ...V1A_WORDS
 } satisfies Record<string, Word>
 
 export type WordKey = keyof typeof WORDS

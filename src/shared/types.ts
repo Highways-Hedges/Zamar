@@ -8,6 +8,7 @@ import type { TransitionSettings } from './transitions/types'
 import type { V2Api } from './v2/api'
 import type { TestPatternId } from './v2/backrow'
 import type { CameraFrame, CameraState } from './v2/ndi'
+import type { TextItemRef, V1aApi } from './v1a'
 
 export interface Song {
   id: number
@@ -31,6 +32,8 @@ export interface SongSummary {
   firstLine: string
   /** The matching lyric line when the search hit the lyrics, not the title. */
   match?: string
+  /** The song's tags, tidied (e.g. ["hymn", "christmas"]). */
+  tags?: string[]
 }
 
 export interface SongVersion {
@@ -83,7 +86,12 @@ export interface MediaItemRef {
   mediaId: number
 }
 
-export type ItemRef = SongItemRef | BibleItemRef | MediaItemRef | PresentationItemRef
+/** A saved look (src/shared/v1a.ts) used for this one item instead of the usual look. */
+export interface ItemLook {
+  look?: string
+}
+
+export type ItemRef = (SongItemRef | BibleItemRef | MediaItemRef | PresentationItemRef | TextItemRef) & ItemLook
 
 export type MediaKind = 'image' | 'video' | 'audio'
 
@@ -210,6 +218,8 @@ export interface PresentItem {
   title: string
   subtitle: string
   slides: Slide[]
+  /** The saved look this item uses instead of the usual one. */
+  theme?: Theme
 }
 
 export interface Theme {
@@ -232,6 +242,11 @@ export interface Theme {
   safeBottom?: number
   /** Darken a background picture by itself when the words would be hard to read on it. On unless false. */
   contrastGuard?: boolean
+  /** 0 to 8: an outline round the words, in pixels on a 1080-line screen. */
+  outline?: number
+  outlineColor?: string
+  /** Show the church logo in plain white, for dark backgrounds. */
+  logoWhite?: boolean
 }
 
 export const DEFAULT_THEME: Theme = {
@@ -305,6 +320,12 @@ export interface LiveState {
   restart?: number
   /** Lines of the slide shown so far, when lines wait for a press of Next. Left out = all of them. */
   build?: number
+  /** Rehearsing: this is the practice copy, the big screen keeps what it had. */
+  rehearse?: boolean
+  /** While rehearsing: what the big screen still shows. */
+  onAir?: { title: string; label: string; hidden: 'black' | 'logo' | 'clear' | '' }
+  /** The background picture or video is hidden; the words stay. */
+  noBackground?: boolean
 }
 
 export interface StageSize {
@@ -665,6 +686,8 @@ export interface ZamarApi {
   language: LanguageApi
   /** Sunday safety: lock, check before the service, countdown, service file, lost files. */
   safety: SafetyApi
+  /** Version 1 live-operation leftovers: typed slides, rehearse, tags, saved looks (src/shared/v1a.ts). */
+  v1a: V1aApi
   app: {
     version(): Promise<string>
     libraryPath(): Promise<string>

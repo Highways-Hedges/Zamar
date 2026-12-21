@@ -65,7 +65,8 @@ describe('role table', () => {
 
   it('finds the actions', () => {
     expect(channels.size).toBeGreaterThan(120)
-    for (const c of ['songs:save', 'live:go', 'safety:fixWords', 'remote:setOn', 'language:choose', 'outputs:setStream', 'roles:signIn']) expect(channels).toContain(c)
+    for (const c of ['songs:save', 'live:go', 'safety:fixWords', 'remote:setOn', 'language:choose', 'outputs:setStream', 'roles:signIn'])
+      expect(channels).toContain(c)
   })
 
   it('gives every action a deliberate answer', () => {
@@ -80,14 +81,34 @@ describe('role table', () => {
 
   it('lets each role do what it should', () => {
     // Operator: runs the service.
-    for (const c of ['live:show', 'live:go', 'live:black', 'live:clear', 'live:logo', 'bibles:query', 'safety:overlay:countdown', 'safety:overlay:banner', 'safety:fixWords', 'displays:choose'])
+    for (const c of [
+      'live:show',
+      'live:go',
+      'live:black',
+      'live:clear',
+      'live:logo',
+      'bibles:query',
+      'safety:overlay:countdown',
+      'safety:overlay:banner',
+      'safety:fixWords',
+      'displays:choose'
+    ])
       expect(roleCan('operator', needFor(c)), c).toBe(true)
     for (const c of ['songs:save', 'songs:remove', 'media:remove', 'services:add', 'services:removeItem', 'settings:setTheme', 'import:commit', 'remote:setOn'])
       expect(roleCan('operator', needFor(c)), c).toBe(false)
     // Planner: prepares services, but no app settings or people.
     for (const c of ['songs:save', 'media:pick', 'services:create', 'bibles:remove', 'settings:setTheme', 'settings:setLogo', 'transitions:set', 'live:go'])
       expect(roleCan('planner', needFor(c)), c).toBe(true)
-    for (const c of ['remote:setOn', 'outputs:setStream', 'outputs:setStage', 'language:choose', 'roles:savePerson', 'roles:setCampus', 'finder:setKeys', 'safety:lock:clearPin'])
+    for (const c of [
+      'remote:setOn',
+      'outputs:setStream',
+      'outputs:setStage',
+      'language:choose',
+      'roles:savePerson',
+      'roles:setCampus',
+      'finder:setKeys',
+      'safety:lock:clearPin'
+    ])
       expect(roleCan('planner', needFor(c)), c).toBe(false)
     // Admin: everything.
     for (const c of channels) expect(roleCan('admin', needFor(c)), c).toBe(true)
@@ -104,6 +125,8 @@ describe('role table', () => {
     expect(decide(false, null, 'songs:remove')).toBeNull()
     expect(decide(true, null, 'songs:search')).toBeNull()
     expect(decide(true, null, 'roles:signIn')).toBeNull()
+    // Blanking the big screen in a hurry never needs a PIN.
+    expect(decide(true, null, 'live:black')).toBeNull()
     expect(refusedNeed(new Error(`Error invoking remote method 'live:go': Error: ${decide(true, null, 'live:go')}`))).toBe('signin')
     expect(refusedNeed(decide(true, 'operator', 'songs:save'))).toBe('planner')
     expect(refusedNeed(decide(true, 'planner', 'remote:setOn'))).toBe('admin')
@@ -113,7 +136,8 @@ describe('role table', () => {
 
   it('signing in works while the Sunday lock is on, set-up does not', () => {
     for (const c of ['roles:signIn', 'roles:signOut', 'roles:state', 'roles:recover']) expect(blockedWhenLocked(c), c).toBe(false)
-    for (const c of ['roles:setOn', 'roles:savePerson', 'roles:removePerson', 'roles:saveCampus', 'roles:setCampus', 'roles:createRecovery']) expect(blockedWhenLocked(c), c).toBe(true)
+    for (const c of ['roles:setOn', 'roles:savePerson', 'roles:removePerson', 'roles:saveCampus', 'roles:setCampus', 'roles:createRecovery'])
+      expect(blockedWhenLocked(c), c).toBe(true)
   })
 
   it('logs changes, not running or reading', () => {
@@ -275,7 +299,10 @@ describe('migration', () => {
     migrateUpTo(d, SCHEMA_VERSION - 1)
     d.prepare('INSERT INTO services(name) VALUES (?)').run('Old Sunday')
     migrate(d)
-    const row = d.prepare('SELECT s.name, c.campus_id FROM services s LEFT JOIN service_campus c ON c.service_id = s.id').get() as { name: string; campus_id: string | null }
+    const row = d.prepare('SELECT s.name, c.campus_id FROM services s LEFT JOIN service_campus c ON c.service_id = s.id').get() as {
+      name: string
+      campus_id: string | null
+    }
     expect(row).toEqual({ name: 'Old Sunday', campus_id: null })
     // A service list removed takes its campus with it.
     d.exec('PRAGMA foreign_keys = ON')

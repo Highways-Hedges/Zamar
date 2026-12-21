@@ -65,6 +65,8 @@ export function RolesToolbar() {
     const offs = [watchRoleRefusals(), onRoleRefused(setRefused)]
     return () => offs.forEach((o) => o())
   }, [])
+  // A note meant for the last person is not for the next one.
+  useEffect(() => setRefused(null), [s.person?.id])
   useEffect(() => {
     if (!refused) return
     const id = setTimeout(() => setRefused(null), 4000)

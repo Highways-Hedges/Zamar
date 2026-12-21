@@ -7,6 +7,8 @@ import { rolesApi } from './client'
 
 let current: RolesState = ROLES_OFF
 const listeners = new Set<(s: RolesState) => void>()
+/** Told only about changes made after start-up (sign-in, switch person, campus). */
+const changeListeners = new Set<(s: RolesState) => void>()
 let started = false
 
 function set(s: RolesState): void {
@@ -18,7 +20,10 @@ function start(): void {
   if (started) return
   started = true
   void rolesApi.state().then(set)
-  rolesApi.onChange(set)
+  rolesApi.onChange((s) => {
+    set(s)
+    for (const cb of changeListeners) cb(s)
+  })
 }
 
 export function rolesNow(): RolesState {
@@ -39,8 +44,8 @@ export function useRoles(): RolesState {
 /** Run `cb` whenever someone signs in or out, or the campus changes (not on the first load). */
 export function onRolesChanged(cb: (s: RolesState) => void): () => void {
   start()
-  listeners.add(cb)
-  return () => void listeners.delete(cb)
+  changeListeners.add(cb)
+  return () => void changeListeners.delete(cb)
 }
 
 /** May the person signed in now do this action? */

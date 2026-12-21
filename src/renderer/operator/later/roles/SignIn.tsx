@@ -21,6 +21,13 @@ export function SignIn({ state, onCode }: { state: RolesState; onCode(code: stri
     if (who) pinRef.current?.focus()
   }, [who])
 
+  // Blanking the big screen works without signing in, for emergencies.
+  const [black, setBlack] = useState(false)
+  useEffect(() => {
+    void window.zamar.live.get().then((l) => setBlack(l.black))
+    return window.zamar.live.onChange((l) => setBlack(l.black))
+  }, [])
+
   async function go() {
     if (!who || !pin) return
     const r = await rolesApi.signIn(who.id, pin)
@@ -112,6 +119,14 @@ export function SignIn({ state, onCode }: { state: RolesState; onCode(code: stri
             ) : null}
             <div className="roles-foot">
               <span className="hint">{t('roles.signin.screenSafe')}</span>
+              <button
+                className={`btn ${black ? 'on' : ''}`}
+                aria-pressed={black}
+                title={t('header.blackHint')}
+                onClick={() => void window.zamar.live.setBlack(!black)}
+              >
+                {t('header.black')}
+              </button>
               <button className="linkbtn" onClick={() => setForgot(true)}>
                 {t('roles.signin.forgot')}
               </button>

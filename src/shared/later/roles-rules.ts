@@ -64,7 +64,8 @@ export const ROLE_TABLE: Record<string, Need> = {
   'live:show': 'operator',
   'live:go': 'operator',
   'live:step': 'operator',
-  'live:black': 'operator',
+  // The one thing anyone at the computer may do without signing in: blank the big screen in a hurry.
+  'live:black': 'open',
   'live:clear': 'operator',
   'live:logo': 'operator',
   'live:paused': 'operator',

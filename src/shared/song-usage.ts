@@ -131,6 +131,27 @@ export function agoParts(usedAt: string, now = new Date()): { key: 'use.today' |
   return { key: 'use.years', n: Math.round(days / 365) }
 }
 
+/**
+ * Which song, if any, to write down after the screen changed. `s` must be what the
+ * room sees (LiveController.onAir()). Practice never counts: while rehearsing the
+ * room keeps the slide it had, and a state marked as rehearsal is ignored outright.
+ * Returns the song to count (or null) and the new "last counted" key (undefined = keep it).
+ */
+export function songOnAir(
+  s: { item: { ref: { kind: string; songId?: number } } | null; black: boolean; logo: boolean; rehearse?: boolean },
+  lastKey: string,
+  projectorOn: boolean
+): { songId: number | null; key?: string } {
+  if (s.rehearse) return { songId: null }
+  const ref = s.item?.ref
+  if (!ref || ref.kind !== 'song' || typeof ref.songId !== 'number') return { songId: null, key: '' }
+  // Only what the room actually sees counts: not a blank screen, and not with the big screen off.
+  if (s.black || s.logo || !projectorOn) return { songId: null }
+  const key = String(ref.songId)
+  if (key === lastKey) return { songId: null }
+  return { songId: ref.songId, key }
+}
+
 export interface SongUseApi {
   /** Uses of every song between two dates (inclusive), most used first. */
   report(from: string, to: string): Promise<SongUseReport>

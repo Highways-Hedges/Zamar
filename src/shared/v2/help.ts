@@ -3,4 +3,13 @@
 
 import type { HelpTopic } from '../help'
 
-export const V2_HELP_TOPICS: HelpTopic[] = []
+export const V2_HELP_TOPICS: HelpTopic[] = [
+  // ---- control
+  {
+    id: 'control',
+    title: 'help.control.title',
+    body: 'help.control.body',
+    also: 'stream deck streamdeck elgato companion bitfocus midi pedal foot pad keyboard osc touchosc qlab lighting desk console api http url button hotkey',
+    proOnly: true
+  }
+]

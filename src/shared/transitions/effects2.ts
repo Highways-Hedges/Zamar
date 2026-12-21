@@ -19,9 +19,10 @@ function make(id: string, kind: EffectKind, body: (p: number, ctx: FrameContext)
 
 /** Emphasis effects need the words there first: a very quick fade, then the show. */
 const emphasis = (id: string, body: (p: number) => LayerStyle): EffectDef =>
-  make(id, 'emphasis', (p) => {
+  make(id, 'emphasis', (p, ctx) => {
     const s = body(p)
-    return { ...s, opacity: (s.opacity ?? 1) * clamp(p * 8) }
+    // A repeat (ctx.again) starts with the words already there.
+    return ctx.again ? s : { ...s, opacity: (s.opacity ?? 1) * clamp(p * 8) }
   })
 
 const ENTRANCES: EffectDef[] = [

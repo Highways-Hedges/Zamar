@@ -325,6 +325,7 @@ function PictureKeysSection() {
   const rows: { key: keyof PictureKeys; name: string; page: string; label: string }[] = [
     { key: 'pexels', name: 'Pexels', page: KEY_PAGES.pexels, label: t('finder.keyPaste') },
     { key: 'pixabay', name: 'Pixabay', page: KEY_PAGES.pixabay, label: t('finder.keyPaste') },
+    { key: 'unsplash', name: 'Unsplash', page: KEY_PAGES.unsplash, label: t('finder.unsplashKey') },
     { key: 'pollinations', name: 'Pollinations (AI)', page: KEY_PAGES.pollinations, label: t('finder.keyPaste') },
     { key: 'cloudflareAccount', name: 'Cloudflare (AI)', page: KEY_PAGES.cloudflare, label: t('finder.cfAccount') },
     { key: 'cloudflareToken', name: '', page: '', label: t('finder.cfToken') }

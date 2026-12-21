@@ -21,7 +21,7 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: 'screen', title: 'help.screen.title', body: 'help.screen.body', also: 'black blank hide clear logo panic empty' },
   { id: 'bigscreen', title: 'help.bigscreen.title', body: 'help.bigscreen.body', also: 'projector tv display monitor second screen hdmi extend mirror' },
   { id: 'pictures', title: 'help.pictures.title', body: 'help.pictures.body', also: 'media image photo video audio music background loop crop darken' },
-  { id: 'finder', title: 'help.finder.title', body: 'help.finder.body', also: 'google internet web ai generate key pexels pixabay openverse licence' },
+  { id: 'finder', title: 'help.finder.title', body: 'help.finder.body', also: 'google internet web ai generate key pexels pixabay unsplash openverse licence' },
   { id: 'bringin', title: 'help.bringin.title', body: 'help.bringin.body', also: 'import bring in files openlp opensong songselect ccli translation undo' },
   { id: 'pptx', title: 'help.pptx.title', body: 'help.pptx.body', also: 'powerpoint ppt pptx keynote pdf slides presentation sermon import drop drag' },
   { id: 'effects', title: 'help.effects.title', body: 'help.effects.body', also: 'transition animation effect fade slide push wipe morph smart move build line by line' },

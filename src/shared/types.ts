@@ -128,9 +128,13 @@ export interface FoundPicture {
   creator: string
   licence: string
   licenceUrl: string
+  /** Unsplash: the photographer's page, for the credit Unsplash asks for. */
+  creatorUrl?: string
+  /** Unsplash: the address to tell Unsplash a picture was chosen (their API rules ask for this). */
+  downloadLocation?: string
 }
 
-export type FreeProvider = 'openverse' | 'wikimedia' | 'pexels' | 'pixabay'
+export type FreeProvider = 'openverse' | 'wikimedia' | 'pexels' | 'pixabay' | 'unsplash'
 
 export type AiProvider = 'pollinations' | 'cloudflare'
 
@@ -143,9 +147,11 @@ export interface PictureKeys {
   pollinations: string
   cloudflareAccount: string
   cloudflareToken: string
+  /** Unsplash Access Key (not the secret key). */
+  unsplash: string
 }
 
-export const EMPTY_KEYS: PictureKeys = { pexels: '', pixabay: '', pollinations: '', cloudflareAccount: '', cloudflareToken: '' }
+export const EMPTY_KEYS: PictureKeys = { pexels: '', pixabay: '', pollinations: '', cloudflareAccount: '', cloudflareToken: '', unsplash: '' }
 
 /** An AI picture that was made but not saved yet. */
 export interface AiPicture {

@@ -29,7 +29,7 @@ import {
 } from '../shared/types'
 import { AUDIO_EXTENSIONS, IMAGE_EXTENSIONS, mediaUrl as sharedMediaUrl, mimeOf, parseRange, VIDEO_EXTENSIONS } from '../shared/media'
 import { addMedia, addMediaFile, decodeDataUrl, getMedia, listMedia, MAX_DOWNLOAD, pictureExtension, removeMedia, replaceMediaFile, storeBytes, updateMedia } from './media'
-import { AI_STYLES, aiPrompt, allowedPictureHost, creditLine, KEY_LINKS, makeAiPicture, NeedsKeyError, searchFree, ServiceError, type AiStyle, type Fetch } from './finder'
+import { AI_STYLES, aiPrompt, allowedPictureHost, creditLine, KEY_LINKS, makeAiPicture, NeedsKeyError, searchFree, ServiceError, trackUnsplashDownload, type AiStyle, type Fetch } from './finder'
 import { WebFinder, type PicturePick } from './webfinder'
 import { openLibrary, dailyBackup, getSetting, setSetting, type Library } from './library'
 import { BibleStore } from './bibles'
@@ -439,8 +439,9 @@ function registerIpc(): void {
   })
   h('finder:save', async (_e, p: FoundPicture) => {
     const file = await downloadPicture(p.url, netFetch, { 'User-Agent': 'Zamar/0.3 (https://github.com/Highways-Hedges/Zamar)' })
+    void trackUnsplashDownload(netFetch, p, pictureKeys())
     return mediaAdded(
-      addMedia(lib.db, { file, kind: 'image', name: p.title.slice(0, 120), source: 'free', licence: p.licence, credit: creditLine(p), sourceUrl: p.pageUrl, freeToUse: true })
+      addMedia(lib.db, { file, kind: 'image', name: p.title.slice(0, 120), source: 'free', licence: p.licence, credit: creditLine(p), sourceUrl: p.creatorUrl || p.pageUrl, freeToUse: true })
     )
   })
   h('finder:browser', (_e, q: string) => webFinder.open(String(q ?? '')))

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { Theme } from '../../shared/types'
 import type { WordKey } from '../../shared/words'
-import { EASES, MAX_DURATION, MIN_DURATION, REVEAL_BY, TRANSITIONS, WORD_EFFECTS, transitionDef, type EffectKind, type TransitionGroup, type TransitionSettings, type TransitionSpec } from '../../shared/transitions'
+import { EASES, MAX_DURATION, MIN_DURATION, REVEAL_BY, TRANSITIONS, WORD_EFFECTS, effectDef, transitionDef, type EffectKind, type TransitionGroup, type TransitionSettings, type TransitionSpec } from '../../shared/transitions'
 import { SlideView } from '../common/SlideView'
+import { EffectOptions } from './EffectOptions'
 import { useUi } from './ui'
 import { useSlow, useTransitions } from './useExtras'
 
@@ -11,7 +12,9 @@ const EFFECT_KINDS: EffectKind[] = ['entrance', 'emphasis', 'path']
 const KIND_WORD: Record<EffectKind, WordKey> = { entrance: 'fxk.entrance', emphasis: 'fxk.emphasis', path: 'fxk.path' }
 const GROUP_WORD: Record<TransitionGroup, WordKey> = { subtle: 'trs.groupSubtle', exciting: 'trs.groupExciting', dynamic: 'trs.groupDynamic' }
 const EASE_WORD = { smooth: 'trs.easeSmooth', gentle: 'trs.easeGentle', snap: 'trs.easeSnap', linear: 'trs.easeLinear' } as const
-const BY_WORD = { all: 'trs.byAll', line: 'trs.byLine', word: 'trs.byWord' } as const
+const BY_WORD = { all: 'trs.byAll', line: 'trs.byLine', word: 'trs.byWord', letter: 'trs.byLetter' } as const
+/** Letters are small: a long wait between them would make a line take ages. */
+const LETTER_STAGGER = 40
 const SPEEDS: [WordKey, number][] = [
   ['trs.quick', 300],
   ['trs.normal', 600],
@@ -218,7 +221,7 @@ export function TransitionSettingsSection({ theme, stage, backgroundUrl }: Props
               </button>
             ) : null}
             {WORD_EFFECTS.filter((x) => (x.kind ?? 'entrance') === kind).map((x) => (
-              <button key={x.id} aria-pressed={fx.id === x.id} className={`btn ${fx.id === x.id ? 'on' : ''}`} style={{ padding: '5px 9px', fontSize: 12 }} onClick={() => setFx({ id: x.id })}>
+              <button key={x.id} aria-pressed={fx.id === x.id} className={`btn ${fx.id === x.id ? 'on' : ''}`} style={{ padding: '5px 9px', fontSize: 12 }} onClick={() => setFx(x.by ? { id: x.id, by: x.by, onClick: false, stagger: x.by === 'letter' ? Math.min(fx.stagger, LETTER_STAGGER) : fx.stagger } : { id: x.id })}>
                 {t(`fx.${x.id}` as WordKey)}
               </button>
             ))}
@@ -230,7 +233,7 @@ export function TransitionSettingsSection({ theme, stage, backgroundUrl }: Props
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12, alignItems: 'end' }}>
             <label className="field">
               {t('trs.by')}
-              <select className="select" value={fx.by} onChange={(e) => setFx({ by: e.target.value as typeof fx.by, onClick: e.target.value === 'line' ? fx.onClick : false })}>
+              <select className="select" value={fx.by} onChange={(e) => setFx({ by: e.target.value as typeof fx.by, onClick: e.target.value === 'line' ? fx.onClick : false, ...(e.target.value === 'letter' ? { stagger: Math.min(fx.stagger, LETTER_STAGGER) } : {}) })}>
                 {REVEAL_BY.map((b) => (
                   <option key={b} value={b}>
                     {t(BY_WORD[b])}
@@ -251,6 +254,7 @@ export function TransitionSettingsSection({ theme, stage, backgroundUrl }: Props
               <span />
             )}
           </div>
+          <EffectOptions fx={fx} def={effectDef(fx.id)} setFx={setFx} />
           {fx.by === 'line' ? (
             <>
               <label style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
-import { ease, effectDef, type WordEffectSpec } from '../../shared/transitions'
+import { EFFECT_ACCENT, canRepeat, ease, effectDef, repeatAt, type WordEffectSpec } from '../../shared/transitions'
 import { applyStyle, clearStyle } from './animate'
 
 interface Run {
@@ -8,6 +8,8 @@ interface Run {
   duration: number
   /** true = arriving, false = leaving. */
   show: boolean
+  /** How many times it plays (emphasis effects can repeat); 'next' = until the slide changes. */
+  times: number | 'next'
 }
 
 /**
@@ -33,7 +35,10 @@ export function useWordEffect(root: RefObject<HTMLElement | null>, effect: WordE
       runs.current = []
       return
     }
-    const ctx = { dir: 'up' as const, width: stage.width, height: stage.height }
+    const ctx = { dir: 'up' as const, width: stage.width, height: stage.height, color: effect.color ?? EFFECT_ACCENT, path: effect.path }
+    // Restyling effects (colour, underline...) keep their new look once played.
+    const rest = (el: HTMLElement) => (def.keeps ? applyStyle(el, def.frame(1, ctx)) : clearStyle(el))
+    const times = canRepeat(def) ? (effect.repeat ?? 1) : 1
     const waits = effect.onClick && build !== undefined
     const now = performance.now()
     for (const el of all) {
@@ -45,7 +50,7 @@ export function useWordEffect(root: RefObject<HTMLElement | null>, effect: WordE
       runs.current = runs.current.filter((r) => r.el !== el)
       if (was === undefined && !entering) {
         // A piece that appeared because the slide was redrawn, not because it is new: no show.
-        if (want) clearStyle(el)
+        if (want) rest(el)
         else el.style.visibility = 'hidden'
         continue
       }
@@ -57,21 +62,25 @@ export function useWordEffect(root: RefObject<HTMLElement | null>, effect: WordE
       // On arrival the pieces follow each other; a line that waited for its press comes at once.
       const delay = want && entering ? u * effect.stagger : 0
       el.style.visibility = want ? 'hidden' : ''
-      runs.current.push({ el, start: now + delay, duration: Math.max(1, want ? effect.duration : Math.min(effect.duration, 250)), show: want })
+      runs.current.push({ el, start: now + delay, duration: Math.max(1, want ? effect.duration : Math.min(effect.duration, 250)), show: want, times: want ? times : 1 })
     }
 
     const tick = (t: number) => {
       runs.current = runs.current.filter((r) => {
         const raw = (t - r.start) / r.duration
         if (raw <= 0) return true
-        if (raw >= 1) {
-          clearStyle(r.el)
-          if (!r.show) r.el.style.visibility = 'hidden'
+        const at = repeatAt(raw, r.times)
+        if (at.done) {
+          if (r.show) rest(r.el)
+          else {
+            clearStyle(r.el)
+            r.el.style.visibility = 'hidden'
+          }
           return false
         }
-        const p = ease('gentle', r.show ? raw : 1 - raw)
+        const p = ease('gentle', r.show ? at.p : 1 - at.p)
         r.el.style.visibility = ''
-        applyStyle(r.el, def.frame(p, ctx))
+        applyStyle(r.el, def.frame(p, at.cycle > 0 ? { ...ctx, again: true } : ctx))
         return true
       })
       raf.current = runs.current.length ? requestAnimationFrame(tick) : 0

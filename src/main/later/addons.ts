@@ -122,6 +122,8 @@ export function setupAddons(p: LaterParts): LaterFeature {
     } catch {
       throw new AddonError('offline')
     }
+    // No list published yet: say the list is empty rather than blaming the internet.
+    if (res.status === 404) return (catalogue = [])
     if (!res.ok) throw new AddonError('offline')
     const text = await res.text()
     catalogue = text.length > 2_000_000 ? [] : readCatalogue(text)

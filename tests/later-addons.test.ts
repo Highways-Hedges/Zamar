@@ -28,6 +28,7 @@ import {
 import { DEFAULT_THEME } from '../src/shared/types'
 import { ADDONS_HELP, ADDONS_WORDS } from '../src/shared/later/addons'
 import { HELP_TOPICS } from '../src/shared/help'
+import { blockedWhenLocked } from '../src/shared/safety'
 
 const dirs: string[] = []
 const tmp = () => {
@@ -160,6 +161,11 @@ describe('add-on manifest', () => {
     expect(formatSize(85595)).toBe('84 KB')
     expect(formatSize(5 * 1024 * 1024)).toBe('5.0 MB')
     expect(formatSize(120 * 1024 * 1024)).toBe('120 MB')
+  })
+
+  it('the Sunday lock stops adding, changing and removing, but not looking', () => {
+    for (const ch of ['addons:pickFile', 'addons:importConfirm', 'addons:importOnline', 'addons:setOn', 'addons:remove']) expect(blockedWhenLocked(ch), ch).toBe(true)
+    for (const ch of ['addons:list', 'addons:looks', 'addons:catalogue', 'addons:inspect', 'addons:cancel', 'addons:pending']) expect(blockedWhenLocked(ch), ch).toBe(false)
   })
 
   it('has its words and a help page', () => {

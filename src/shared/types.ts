@@ -5,6 +5,9 @@ import type { RemoteApi } from './remote'
 import type { LanguageApi, LookApi } from './languages'
 import type { OverlayState, SafetyApi } from './safety'
 import type { TransitionSettings } from './transitions/types'
+import type { V2Api } from './v2/api'
+import type { TestPatternId } from './v2/backrow'
+import type { CameraFrame, CameraState } from './v2/ndi'
 import type { SongUseApi } from './song-usage'
 import type { TextItemRef, V1aApi } from './v1a'
 
@@ -378,6 +381,10 @@ export interface ProjectorFrame {
   guardDim?: number
   /** Livestream only: how the caption is drawn. */
   stream?: StreamLook
+  /** Version 2: a test pattern drawn over everything on the big screen while setting up. */
+  testPattern?: TestPatternId | null
+  /** Version 2: a live camera behind the words (big screen only). */
+  camera?: CameraFrame | null
 }
 
 /** Can the words be read on the background? Worked out by the contrast guard. */
@@ -728,6 +735,8 @@ export interface ZamarApi {
     openLibrary(): Promise<void>
     recovered(): Promise<boolean>
   }
+  /** Version 2 integrations (src/shared/v2). */
+  v2: V2Api
 }
 
 export interface ProjectorApi {
@@ -735,6 +744,8 @@ export interface ProjectorApi {
   ready(): void
   /** This screen could not keep up with the chosen transitions. */
   slow(): void
+  /** Version 2: whether the camera behind the words is showing. */
+  camera?(state: CameraState): void
 }
 
 export interface StageApi {

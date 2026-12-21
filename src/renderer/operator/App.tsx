@@ -15,11 +15,13 @@ import { SongReport } from './SongsV2'
 import { ImportDialog } from './ImportDialog'
 import { SettingsDialog } from './SettingsDialog'
 import { MediaPanel } from './MediaPanel'
+import { TestPatternBar } from './v2/TestPatterns'
 import { PictureFinder } from './PictureFinder'
 import { CropDialog } from './CropDialog'
 import { HelpDialog } from './HelpDialog'
 import { SafetyPanel } from './safety/SafetyPanel'
 import { refuseIfLocked, useLock } from './safety/store'
+import { PreacherToast } from './v2/PreacherToast'
 import { TextSlideDialog } from './v1a/TextSlideDialog'
 import { ItemExtras, LookSwitch } from './v1a/ItemExtras'
 import type { TextItemRef } from '../../shared/v1a'
@@ -96,7 +98,17 @@ export function App() {
     const remembered = preferId ?? Number(localStorage.getItem('zamar.service'))
     const id = list.find((s) => s.id === remembered)?.id ?? list[0].id
     setServiceId(id)
+    return id
   }
+
+  // Version 2: songs or lists changed from outside this window (another computer
+  // through the shared folder, or Planning Center). Reload them; the big screen keeps what it shows.
+  async function reloadLists(preferId?: number) {
+    setLibraryVersion((v) => v + 1)
+    const id = await loadServices(preferId)
+    setItems(await api.services.items(id))
+  }
+  useEffect(() => api.v2.sync.onChanged(() => void reloadLists()), [])
 
   useEffect(() => {
     if (serviceId == null) return
@@ -470,7 +482,7 @@ export function App() {
                 onImport={() => refuseIfLocked(lock) || setDialog('import')}
               />
             ) : tab === 'bible' ? (
-              <BiblePanel inputRef={bibleInput} version={libraryVersion} onPick={(ref) => void select(ref)} />
+              <BiblePanel inputRef={bibleInput} version={libraryVersion} onPick={(ref) => void select(ref)} onListChanged={setItems} />
             ) : (
               <MediaPanel
                 version={libraryVersion}
@@ -618,6 +630,7 @@ export function App() {
               setDropped(null)
             }}
             onChanged={() => setLibraryVersion((v) => v + 1)}
+            onShowService={(id) => void reloadLists(id)}
             onPasteLyrics={() => {
               setDialog(null)
               setEditor({ songId: null })
@@ -650,6 +663,9 @@ export function App() {
         ) : null}
         {dialog === 'settings' ? <SettingsDialog theme={theme} display={display} onTheme={setTheme} onClose={() => setDialog(null)} /> : null}
         {dialog === 'help' ? <HelpDialog onClose={() => setDialog(null)} /> : null}
+        <PreacherToast onOpen={() => setTab('bible')} />
+        {/* Version 2: a test pattern is on the big screen. */}
+        <TestPatternBar />
         {textDialog ? (
           <TextSlideDialog
             initial={textDialog.ref}

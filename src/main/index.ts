@@ -46,6 +46,7 @@ import { deletePresentation, renamePresentation, searchPresentations } from './p
 import * as services from './services'
 import { word, type UiMode, type WordKey } from '../shared/words'
 import { setupV1, type V1 } from './v1'
+import { setupV2, type V2 } from './v2'
 import { cleanSteps } from '../shared/chords'
 import { setupSongUse } from './song-usage'
 import { serviceOfItem } from './song-usage-db'
@@ -73,6 +74,7 @@ let openEarly: string | null = null
 let recovered = false
 let runningMarker = ''
 let v1: V1 | null = null
+let v2: V2 | null = null
 let songUse: ReturnType<typeof setupSongUse> | null = null
 /** Typed slides, saved looks, rehearse, tags, clear background, fix for today (src/main/v1a.ts). */
 let v1a: V1a | null = null
@@ -168,7 +170,7 @@ function storeMedia(src: string): string {
 }
 
 function frame(): ProjectorFrame {
-  return { ...baseFrame(), ...extras.frameExtras() }
+  return { ...baseFrame(), ...extras.frameExtras(), ...v2?.frame() }
 }
 
 function baseFrame(): ProjectorFrame {
@@ -387,6 +389,7 @@ function registerIpc(): void {
     const mode: UiMode = m === 'pro' ? 'pro' : 'simple'
     setSetting(lib, 'ui.mode', mode)
     v1?.wordsChanged()
+    v2?.wordsChanged()
     return mode
   })
   // pictures, videos and sound
@@ -747,6 +750,23 @@ async function start(): Promise<void> {
     t
   })
   v1 = setupV1({ lib, bibles, live, theme, logo, t, broadcast, window: () => (operator && !operator.isDestroyed() ? operator : null) })
+  v2 = setupV2({
+    lib,
+    bibles,
+    live,
+    projector,
+    extras,
+    safety,
+    theme,
+    logo,
+    frame,
+    mode: () => uiMode() ?? 'simple',
+    t,
+    broadcast,
+    window: () => (operator && !operator.isDestroyed() ? operator : null),
+    loadPage,
+    refreshLive
+  })
   buildMenu()
   createOperator()
   if (operator) safety.guardClose(operator)
@@ -779,6 +799,7 @@ app.on('before-quit', (e) => {
   if (e.defaultPrevented) return
   try {
     v1?.stop()
+    v2?.stop()
     projector?.destroy()
     safety?.stop()
     void extras?.destroy()

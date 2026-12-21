@@ -46,17 +46,18 @@ export function addPack(db: DatabaseSync, packDir: string, mediaDir: string, onl
   const has = db.prepare('SELECT 1 FROM media WHERE file = ?')
   const items: MediaInfo[] = []
   let added = 0
-  for (const a of STARTER_PACK) {
+  // Added last-first, so the newest-first media list shows them in the pack's order.
+  for (const a of [...STARTER_PACK].reverse()) {
     const file = files[a.file]
     if (!file) continue
     const isNew = !has.get(file)
     let m = addMedia(db, { file, kind: a.kind, name: a.name, source: 'free', licence: STARTER_LICENCE, credit: STARTER_CREDIT, sourceUrl: '', freeToUse: true })
     if (isNew) {
       added++
-      // Moving backgrounds go round and round, silently.
-      if (a.kind === 'video') m = updateMedia(db, m.id, { loop: true, sound: false }) ?? m
+      // Zamar's own pictures need no credit line on the big screen; moving ones go round and round, silently.
+      m = updateMedia(db, m.id, a.kind === 'video' ? { showCredit: false, loop: true, sound: false } : { showCredit: false }) ?? m
     }
-    items.push(m)
+    items.unshift(m)
   }
   return { items, added }
 }

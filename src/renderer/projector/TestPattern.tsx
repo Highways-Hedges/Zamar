@@ -144,7 +144,7 @@ export function drawPattern(ctx: CanvasRenderingContext2D, id: TestPatternId, W:
           const v = Math.round((p / 100) * 255)
           ctx.fillStyle = `rgb(${v},${v},${v})`
           ctx.fillRect(Math.round(i * sw), Math.round(r * rh), Math.ceil(sw), Math.ceil(rh))
-          ctx.fillStyle = p > 50 ? '#000' : '#888'
+          ctx.fillStyle = p >= 50 ? '#000' : '#CCC'
           ctx.fillText(`${p}%`, i * sw + 12 * u, r * rh + rh - 14 * u)
         })
         ctx.fillStyle = r === 2 ? '#000' : '#AAA'
@@ -167,7 +167,7 @@ export function drawPattern(ctx: CanvasRenderingContext2D, id: TestPatternId, W:
       ctx.setLineDash([])
       ctx.fillStyle = '#F2A33A'
       ctx.font = `600 ${Math.round(24 * u)}px ${FONT}`
-      ctx.fillText('5% safe area: keep words inside', W * 0.05 + 12 * u, H * 0.05 + 34 * u)
+      ctx.fillText('5% safe area: keep words inside', W * 0.05 + 170 * u, H * 0.05 + 34 * u)
       // Arrows whose tips touch each corner.
       const len = 150 * u
       const corners: [number, number, number, number][] = [
@@ -253,10 +253,10 @@ export function drawPattern(ctx: CanvasRenderingContext2D, id: TestPatternId, W:
       let y = 40 * u
       for (const s of sizes) {
         const px = s * u
-        y += px * 1.08
+        y += px * 1.3
         if (y > H - 10 * u) break
         ctx.font = `600 ${Math.round(px)}px ${FONT}`
-        ctx.fillText(`${s}  Amazing grace, how sweet`, 60 * u, y)
+        ctx.fillText(`${s}  Amazing grace`, 60 * u, y)
       }
       label(ctx, id, W, H)
       return

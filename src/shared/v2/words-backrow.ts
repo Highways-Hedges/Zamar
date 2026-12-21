@@ -28,6 +28,10 @@ export const BACKROW_WORDS = {
     pro: 'Text may be too small for the back row: set the size to at least {min} ({good} is comfortable).',
     simple: 'Words may be too small for the back row. Make them at least {min}.'
   },
+  'backrow.bigger': {
+    pro: 'Even the largest text is small for this room: a bigger projected picture helps most.',
+    simple: 'Even the biggest words are small for this room. A bigger picture on the wall helps most.'
+  },
   'backrow.shrinkNote': {
     pro: 'Long slides shrink to fit, and verses are 80% of this size: keep slides short.',
     simple: 'Long slides get smaller to fit, so keep slides short.'

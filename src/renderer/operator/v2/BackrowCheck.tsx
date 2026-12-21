@@ -19,6 +19,8 @@ export function BackrowCheck({ theme, stage }: { theme: Theme; stage: StageSize 
     <div className="hint" role="status" data-backrow={r.state} style={{ color: colour, lineHeight: 1.45 }}>
       {r.state === 'ok' ? '✓ ' : '⚠ '}
       {text}
+      {/* The size slider stops at 140. */}
+      {r.state !== 'ok' && r.goodPx > 140 ? ' ' + t('backrow.bigger') : null}
     </div>
   )
 }

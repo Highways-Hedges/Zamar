@@ -80,11 +80,14 @@ describe('adding the starter pack', () => {
       expect(m.credit).toBe(STARTER_CREDIT)
       expect(m.licence).toBe(STARTER_LICENCE)
       expect(m.freeToUse).toBe(true)
+      expect(m.showCredit).toBe(false)
       if (m.kind === 'video') {
         expect(m.loop).toBe(true)
         expect(m.sound).toBe(false)
       }
     }
+    expect(first.items.map((m) => m.name)).toEqual(STARTER_PACK.map((a) => a.name))
+    expect(listMedia(d).map((m) => m.name)).toEqual(STARTER_PACK.map((a) => a.name))
     const second = addPack(d, PACK, media)
     expect(second.added).toBe(0)
     expect(second.items.map((m) => m.id)).toEqual(first.items.map((m) => m.id))

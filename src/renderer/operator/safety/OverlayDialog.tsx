@@ -3,6 +3,7 @@ import { clockText, nextClockTime, type OverlayState } from '../../../shared/saf
 import { useUi } from '../ui'
 import { Modal } from './Modal'
 import { useNow } from './store'
+import { StarterCountdowns } from '../v2/StarterCountdowns'
 
 interface Props {
   overlay: OverlayState
@@ -110,6 +111,8 @@ export function OverlayDialog({ overlay, onClose }: Props) {
             ) : null}
           </div>
           {overlay.countdown ? <div className="overnow">{t('over.running', { time: clockText(overlay.countdown.endsAt - now) })}</div> : null}
+          {/* Version 2: ready-made countdowns on starter backgrounds. */}
+          <StarterCountdowns />
         </section>
 
         <section className="overcard">

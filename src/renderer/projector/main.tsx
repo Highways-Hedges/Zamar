@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import type { ProjectorFrame } from '../../shared/types'
 import { SlideView } from '../common/SlideView'
 import { StageOverlay } from '../common/StageOverlay'
+import { TestPattern } from './TestPattern'
 import '@fontsource-variable/inter'
 
 function Projector() {
@@ -44,6 +45,8 @@ function Projector() {
       />
       {/* Countdown and message, over whatever is showing. */}
       <StageOverlay overlay={frame.overlay} stage={size} hidden={frame.black} />
+      {/* Version 2: a test pattern while setting up, over everything. */}
+      {frame.testPattern ? <TestPattern id={frame.testPattern} /> : null}
     </div>
   )
 }

@@ -315,7 +315,14 @@ export class ShareEngine {
     }
     let rows: { id: number; uuid: string; updated_at: string }[] = []
     if (kind === 'song') rows = this.db.prepare('SELECT id, uuid, updated_at FROM songs WHERE uuid IS NOT NULL').all() as typeof rows
-    else if (kind === 'service') rows = this.db.prepare('SELECT id, uuid, updated_at FROM services WHERE uuid IS NOT NULL').all() as typeof rows
+    else if (kind === 'service') {
+      // An empty list (like the "Sunday service" every new Zamar starts with) is shared once it has something in it.
+      rows = (
+        this.db
+          .prepare('SELECT id, uuid, updated_at, (SELECT COUNT(*) FROM service_items i WHERE i.service_id = s.id) AS n FROM services s WHERE uuid IS NOT NULL')
+          .all() as (typeof rows[number] & { n: number })[]
+      ).filter((r) => r.n > 0 || states.has(r.uuid) || remote.has(r.uuid))
+    }
     else {
       // Pictures and slide shows used by a list, and those shared before.
       const used = this.usedIds(kind === 'media' ? 'media' : 'presentation')

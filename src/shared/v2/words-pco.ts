@@ -83,7 +83,7 @@ export const PCO_WORDS = {
   'pco.skipItem': { pro: 'Skipped: not a song and no scripture reference found', simple: 'Left out: not a song or a Bible reading' },
   'pco.skipNobible': { pro: 'Skipped: no Bible translation installed', simple: 'Left out: there is no Bible on this computer' },
   'pco.skipEmpty': same('Left out: empty'),
-  'pco.commit': same('Bring in {n} items'),
+  'pco.commit': { pro: 'Import {n} items', simple: 'Bring in {n} items' },
   'pco.commitUpdate': same('Update the list ({n} items)'),
   'pco.doneNew': { pro: 'Created “{name}” with {n} items', simple: 'Made the list “{name}” with {n} items' },
   'pco.doneUpdated': { pro: 'Updated “{name}” ({n} items)', simple: 'Updated the list “{name}” ({n} items)' },

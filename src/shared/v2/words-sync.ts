@@ -22,7 +22,7 @@ export const SYNC_WORDS = {
   'share.stWorking': same('Sharing…'),
   'share.stOk': same('Last shared {when}.'),
   'share.stNever': same('Not shared yet.'),
-  'share.counts': same('{songs} songs, {services} lists and {media} pictures or videos in the folder.'),
+  'share.counts': same('In the folder: songs {songs} · lists {services} · pictures and videos {media}.'),
   'share.received': same('{n} changes came from other computers.'),
   'share.missing': {
     pro: 'The folder cannot be reached (drive unplugged, network down or cloud app not running). Sharing is paused and resumes by itself.',

@@ -531,7 +531,6 @@ export const WORDS = {
   ...V1B_SYSTEM_WORDS,
   ...V1B_EFFECTS_WORDS,
   ...V1B_SAFETY_WORDS,
-  ...SAFETY_WORDS
   ...SAFETY_WORDS,
   // ---- version 1 live-operation leftovers (src/shared/words-v1a.ts)
   ...V1A_WORDS,

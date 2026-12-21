@@ -8,6 +8,7 @@ import { useOverlay } from './safety/store'
 import { useContrast, useSlow, useTransitions } from './useExtras'
 import { buildSteps } from '../../shared/transitions/units'
 import { fallbackTransitions } from '../../shared/transitions'
+import { CameraButton } from './v2/CameraButton'
 
 interface Props {
   live: LiveState
@@ -63,6 +64,8 @@ export function LivePanel({ live, theme, stage }: Props) {
       <LiveExtras live={live} />
       {/* Version 2: back-row readability. */}
       <BackrowLive live={live} theme={theme} stage={stage} />
+      {/* Version 2: the camera behind the words, once one was chosen in Settings. */}
+      <CameraButton />
       <div className="hint" style={{ marginTop: 8 }}>
         {next ? t('livepanel.next', { label: next.label, text: nextText ?? '' }) : live.item ? t('livepanel.last') : t('livepanel.nothing')}
       </div>

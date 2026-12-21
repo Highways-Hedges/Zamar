@@ -1,7 +1,8 @@
 // Version 2 "control" feature: main-process side. Wired up from src/main/v2.ts.
 // Stream Deck / Companion over the web, OSC, and MIDI presses from the main window.
 
-import { clipboard, ipcMain, session, type WebContents } from 'electron'
+import { addPermissionRule } from './permissions'
+import { clipboard, ipcMain, type WebContents } from 'electron'
 import { getSetting, setSetting } from '../library'
 import { isControlButton, type ControlPatch, type MidiTrigger } from '../../shared/v2/control'
 import type { V2Feature, V2Parts } from '../v2'
@@ -59,11 +60,9 @@ export function setupControl(p: V2Parts): V2Feature {
   // asks for plain MIDI (sysex: false), so both are allowed for the main window only; Zamar never
   // sends anything to a device, it only listens. Every other permission keeps Electron's usual answer.
   try {
-    const ses = session.defaultSession
     const operatorPage = (wc: WebContents | null | undefined) => !!wc && (isMain(wc) || /\/operator\/index\.html/.test(wc.getURL()))
     const isMidi = (permission: string) => permission === 'midi' || permission === 'midiSysex'
-    ses.setPermissionRequestHandler((wc, permission, cb) => cb(isMidi(permission) ? operatorPage(wc) : true))
-    ses.setPermissionCheckHandler((wc, permission) => (isMidi(permission) ? operatorPage(wc) : true))
+    addPermissionRule((ask) => (isMidi(ask.permission) ? operatorPage(ask.wc) : undefined))
   } catch (e) {
     console.error('Zamar: MIDI permission could not be set', e)
   }

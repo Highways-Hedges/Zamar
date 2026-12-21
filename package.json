@@ -38,6 +38,7 @@
     "vitest": "^3.2.7"
   },
   "dependencies": {
-    "fflate": "^0.8.4"
+    "fflate": "^0.8.4",
+    "koffi": "^2.16.4"
   }
 }

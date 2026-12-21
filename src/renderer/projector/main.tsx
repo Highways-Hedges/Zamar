@@ -4,6 +4,7 @@ import type { ProjectorFrame } from '../../shared/types'
 import { SlideView } from '../common/SlideView'
 import { StageOverlay } from '../common/StageOverlay'
 import { TestPattern } from './TestPattern'
+import { useCamera } from './camera'
 import '@fontsource-variable/inter'
 
 function Projector() {
@@ -20,6 +21,8 @@ function Projector() {
       window.removeEventListener('resize', onResize)
     }
   }, [])
+  // Version 2: a live camera behind the words, when one is switched on.
+  const camera = useCamera(frame?.camera)
   if (!frame) return null
   return (
     <div style={{ position: 'relative', width: size.width, height: size.height }}>
@@ -38,6 +41,7 @@ function Projector() {
         transitions={frame.transitions}
         build={frame.build}
         guardDim={frame.guardDim}
+        camera={camera}
         // Two transitions in a row that could not keep up: ask for plain fades instead.
         onStutter={() => {
           if (++stutters.current === 2) window.zamarProjector.slow()

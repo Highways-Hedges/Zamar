@@ -18,5 +18,13 @@ export const V2_HELP_TOPICS: HelpTopic[] = [
   { id: 'starter', title: 'help.starter.title', body: 'help.starter.body', also: 'starter pack free backgrounds motion moving loop video countdown pre-service welcome christmas easter' },
   // ---- backrow
   { id: 'backrow', title: 'help.backrow.title', body: 'help.backrow.body', also: 'back row readable font size text too small distance far eyesight room' },
-  { id: 'patterns', title: 'help.patterns.title', body: 'help.patterns.body', also: 'test pattern focus keystone colour color bars grey gray brightness contrast overscan edges cut off aspect ratio circle' }
+  { id: 'patterns', title: 'help.patterns.title', body: 'help.patterns.body', also: 'test pattern focus keystone colour color bars grey gray brightness contrast overscan edges cut off aspect ratio circle' },
+  // ---- ndi
+  {
+    id: 'ndi',
+    title: 'help.ndi.title',
+    body: 'help.ndi.body',
+    also: 'ndi camera webcam capture card hdmi video background behind words vmix obs tricaster switcher network send receive input output key alpha',
+    proOnly: true
+  }
 ]

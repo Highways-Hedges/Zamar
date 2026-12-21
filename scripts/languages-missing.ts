@@ -30,10 +30,12 @@ export function missingKeys(words: Record<string, Partial<Word> | undefined>): M
   const out: Missing = { keys: [], texts: [], unknown: Object.keys(words).filter((k) => !Object.hasOwn(ENGLISH, k)) }
   for (const [key, en] of Object.entries(ENGLISH)) {
     const w = words[key]
+    // Both texts still exactly the English ones: nobody has translated this word yet.
+    // (A word that reads the same in both languages, like "Logo" or "PIN", counts once either text was touched.)
+    const untouched = !!w && w.pro === en.pro && w.simple === en.simple && en.pro !== en.simple
     const ok = (mode: 'pro' | 'simple') => {
       const text = w?.[mode]
-      // Words that are the same in English and here (like "OK") still count when the other mode is translated.
-      return typeof text === 'string' && !!text.trim() && holes(text) === holes(en[mode]) && (text !== en[mode] || (en.pro === en.simple && !!w?.pro && !!w?.simple))
+      return !untouched && typeof text === 'string' && !!text.trim() && holes(text) === holes(en[mode])
     }
     const pro = ok('pro')
     const simple = ok('simple')

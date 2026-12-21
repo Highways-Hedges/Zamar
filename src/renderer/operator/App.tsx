@@ -298,7 +298,11 @@ export function App() {
           <div className="brand">
             <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
               <rect x="1" y="1" width="24" height="24" rx="6" fill="#F2A33A" />
-              <path d="M8 8h10L8 18h10" stroke="#101217" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              {/* The Zamar "Z of light" (build/icon.svg) */}
+              <svg x="4.5" y="4.5" width="17" height="17" viewBox="0 0 100 100">
+                <path fill="#101217" d="M18 18H82V32H18Z M18 68H82V82H18Z M72 32H82L38 68H22Z" />
+                <path fill="#101217" opacity="0.35" d="M64 32H72L28 68H18Z" />
+              </svg>
             </svg>
             Zamar
           </div>

@@ -22,7 +22,8 @@ fileAssociations:
     role: Editor
 artifactName: ${productName}-${version}-${os}-${arch}.${ext}
 win:
-  icon: build/icon.png
+  # Hand-tuned small sizes (16-32 px) live in the .ico.
+  icon: build/icon.ico
   target:
     - target: nsis
       arch: [x64, arm64]

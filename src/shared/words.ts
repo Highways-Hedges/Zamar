@@ -537,8 +537,17 @@ export type WordKey = keyof typeof WORDS
 /** Words of the chosen language, where a translation exists (see languages.ts). English when null. */
 let translated: Record<string, Partial<Word>> | null = null
 
+const translationListeners = new Set<() => void>()
+
 export function setTranslation(words: Record<string, Partial<Word>> | null): void {
   translated = words
+  for (const fn of translationListeners) fn()
+}
+
+/** Run fn whenever the language changes (e.g. to rebuild the menu bar). Returns a function that stops it. */
+export function onTranslationChange(fn: () => void): () => void {
+  translationListeners.add(fn)
+  return () => translationListeners.delete(fn)
 }
 
 /** The text for a key in the given mode, with {name} holes filled in. */

@@ -11,6 +11,8 @@ import {
   safeMediaName,
   SERVICE_FILE_FORMAT,
   SERVICE_FILE_VERSION,
+  type PackedBible,
+  type PackedFont,
   type PackedMedia,
   type PackedPresentation,
   type PackedRef,
@@ -21,8 +23,11 @@ import type { BibleStore } from '../bibles'
 import { duplicateKey, getSong, saveSong } from '../songs'
 import { addMedia, getMedia, updateMedia } from '../media'
 import { getPresentation, savePresentation } from '../presentations'
+import { buildItem } from '../items'
 import * as services from '../services'
 import { MAX_ZIP_BYTES, writeZip, ZipReader, type ZipSource } from './zipfile'
+import { BIBLE_EXT, writeBibleFile, type BibleData } from '../bible-file'
+import { familyNames, FONT_EXTENSIONS, fontFileName, mayTravel, safeFontName, type FontStore, type FoundFont } from '../v1b/fontfile'
 
 export class ServiceFileError extends Error {
   constructor(public code: 'notZamar' | 'newer' | 'tooBig' | 'damaged') {
@@ -37,6 +42,8 @@ export interface PackContext {
   appVersion: string
   theme: Theme
   logo: LogoSettings
+  /** Font files on this computer for a family name (see v1b/fontfile.ts). Leave out to pack no fonts. */
+  findFonts?: (family: string) => FoundFont[]
 }
 
 export interface Packed {
@@ -44,6 +51,55 @@ export interface Packed {
   /** Media file names to put in the zip. */
   files: string[]
   skipped: string[]
+  /** Font files to put in the zip: name inside fonts/ and the file on disk. */
+  fontFiles: { name: string; path: string }[]
+  fontsPacked: string[]
+  fontsNotAllowed: string[]
+}
+
+/** Fonts that come with Zamar itself: every computer with Zamar has them. */
+export const BUNDLED_FONTS = ['inter variable', 'inter']
+
+/** The font families a look and its items ask for: the first one named in each font list. */
+export function wantedFamilies(theme: Theme, extra: string[] = []): string[] {
+  const out: string[] = []
+  for (const css of [theme.fontFamily, ...extra]) {
+    const first = familyNames(String(css ?? ''))[0]
+    if (first && !BUNDLED_FONTS.includes(first.toLowerCase()) && !out.some((f) => f.toLowerCase() === first.toLowerCase())) out.push(first)
+  }
+  return out
+}
+
+/** Font lists used by the slides themselves (any "fontFamily" a slide carries). */
+export function slideFonts(value: unknown, out: string[] = [], depth = 0): string[] {
+  if (!value || typeof value !== 'object' || depth > 6) return out
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (k === 'fontFamily' && typeof v === 'string') out.push(v)
+    else if (v && typeof v === 'object') slideFonts(v, out, depth + 1)
+  }
+  return out
+}
+
+/** Only the verses a passage shows, for the service file. Adds to what is already there. */
+function packVerses(bibles: BibleStore, bibleId: string, ref: Extract<ItemRef, { kind: 'bible' }>['ref'], into: Map<string, PackedBible>): void {
+  const info = bibles.get(bibleId)
+  // Bibles that come with Zamar are on every computer: nothing to carry.
+  if (!info || info.bundled) return
+  const verses = bibles.verses(bibleId, ref)
+  if (!verses.length) return
+  let packed = into.get(bibleId)
+  if (!packed) {
+    packed = { bibleId, name: info.name, abbreviation: info.abbreviation, language: info.language, copyright: info.copyright, books: [] }
+    into.set(bibleId, packed)
+  }
+  for (const v of verses) {
+    let book = packed.books.find((b) => b.code === v.book)
+    if (!book) {
+      book = { code: v.book, name: bibles.bookName(bibleId, v.book), verses: [] }
+      packed.books.push(book)
+    }
+    if (!book.verses.some((x) => x.chapter === v.chapter && x.verse === v.verse)) book.verses.push({ chapter: v.chapter, verse: v.verse, text: v.text })
+  }
 }
 
 /** Gather everything a service needs into a manifest. */
@@ -59,6 +115,8 @@ export function packService(ctx: PackContext, serviceId: number): Packed {
   const files = new Set<string>()
   const skipped: string[] = []
   const items: ServiceManifest['items'] = []
+  const packedBibles = new Map<string, PackedBible>()
+  const itemFonts: string[] = []
   const has = (file: string | null): file is string => !!file && fs.existsSync(path.join(ctx.mediaDir, file))
 
   for (const it of services.serviceItems(ctx.db, serviceId)) {
@@ -78,6 +136,8 @@ export function packService(ctx: PackContext, serviceId: number): Packed {
     } else if (ref.kind === 'bible') {
       const info = ctx.bibles.get(ref.bibleId)
       const second = ref.parallelBibleId ? ctx.bibles.get(ref.parallelBibleId) : undefined
+      packVerses(ctx.bibles, ref.bibleId, ref.ref, packedBibles)
+      if (ref.parallelBibleId) packVerses(ctx.bibles, ref.parallelBibleId, ref.ref, packedBibles)
       packed = {
         kind: 'bible',
         bibleId: ref.bibleId,
@@ -115,6 +175,43 @@ export function packService(ctx: PackContext, serviceId: number): Packed {
     }
     if (packed) items.push({ title: it.title, ref: packed })
     else skipped.push(it.title)
+    if (ctx.findFonts && ref.kind !== 'bible') {
+      try {
+        slideFonts(buildItem(ctx.db, ctx.bibles, ref, ctx.theme)?.slides, itemFonts)
+      } catch {
+        // no fonts to add from this item
+      }
+    }
+  }
+
+  // fonts the look uses, where their licence allows them to travel
+  const fonts: PackedFont[] = []
+  const fontFiles: Packed['fontFiles'] = []
+  const fontsPacked: string[] = []
+  const fontsNotAllowed: string[] = []
+  if (ctx.findFonts) {
+    for (const family of wantedFamilies(ctx.theme, itemFonts)) {
+      const found = ctx.findFonts(family)
+      if (!found.length) continue
+      const allowed = found.filter((f) => mayTravel(f.embedding))
+      if (!allowed.length) {
+        fontsNotAllowed.push(family)
+        continue
+      }
+      for (const f of allowed) {
+        const ext = path.extname(f.file).slice(1).toLowerCase()
+        if (!FONT_EXTENSIONS.includes(ext)) continue
+        let name: string
+        try {
+          name = fontFileName(fs.readFileSync(f.file), ext)
+        } catch {
+          continue
+        }
+        if (!fontFiles.some((x) => x.name === name)) fontFiles.push({ name, path: f.file })
+        fonts.push({ family, file: name })
+      }
+      if (fonts.some((x) => x.family === family)) fontsPacked.push(family)
+    }
   }
 
   for (const f of [ctx.theme.backgroundImage, ctx.theme.backgroundVideo, ctx.logo.file]) if (has(f)) files.add(f)
@@ -129,19 +226,23 @@ export function packService(ctx: PackContext, serviceId: number): Packed {
     media,
     presentations,
     theme: ctx.theme,
-    logo: ctx.logo
+    logo: ctx.logo,
+    bibles: [...packedBibles.values()],
+    fonts
   }
-  return { manifest, files: [...files], skipped }
+  return { manifest, files: [...files], skipped, fontFiles, fontsPacked, fontsNotAllowed }
 }
 
 export function saveServiceFile(ctx: PackContext, serviceId: number, dest: string): Packed {
   const packed = packService(ctx, serviceId)
   let total = 0
   for (const f of packed.files) total += fs.statSync(path.join(ctx.mediaDir, f)).size
+  for (const f of packed.fontFiles) total += fs.statSync(f.path).size
   if (total > MAX_ZIP_BYTES) throw new ServiceFileError('tooBig')
   const sources: ZipSource[] = [
     { name: 'manifest.json', data: new TextEncoder().encode(JSON.stringify(packed.manifest, null, 2)) },
-    ...packed.files.map((f) => ({ name: `media/${f}`, path: path.join(ctx.mediaDir, f) }))
+    ...packed.files.map((f) => ({ name: `media/${f}`, path: path.join(ctx.mediaDir, f) })),
+    ...packed.fontFiles.map((f) => ({ name: `fonts/${f.name}`, path: f.path }))
   ]
   writeZip(dest, sources)
   return packed
@@ -151,6 +252,84 @@ export interface UnpackContext {
   db: DatabaseSync
   bibles: BibleStore
   mediaDir: string
+  /** The library's Bible folder: verses that came in the file are kept here when their Bible is missing. Leave out to skip. */
+  biblesDir?: string
+  /** The library's fonts: fonts that came in the file are kept here. Leave out to skip. */
+  fonts?: FontStore
+  /** The name a Bible made only of verses from service files gets. */
+  partialName?: (name: string) => string
+}
+
+/** A Bible made only of verses that came in service files has its id end with this. */
+export const PARTIAL_BIBLE = '-from-services'
+
+export function isPartialBible(id: string): boolean {
+  return id.endsWith(PARTIAL_BIBLE)
+}
+
+const clean = (v: unknown, max: number) => str(v, max).replace(/[\u0000-\u001f]/g, ' ').trim()
+
+/**
+ * Keep the verses a service file carries for a Bible this computer lacks, in a
+ * small Bible of its own (merged with verses from earlier files). Returns its id.
+ */
+function keepPackedBible(ctx: UnpackContext, b: PackedBible): string | null {
+  if (!ctx.biblesDir || !b || !Array.isArray(b.books)) return null
+  const abbreviation = clean(b.abbreviation, 40) || clean(b.bibleId, 40) || 'Bible'
+  const base = abbreviation.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'bible'
+  const fileName = base + PARTIAL_BIBLE + BIBLE_EXT
+  const id = 'my-' + base + PARTIAL_BIBLE
+  const dest = path.join(ctx.biblesDir, fileName)
+  const name = clean(b.name, 120) || abbreviation
+  const books = new Map<string, BibleData['books'][number]>()
+  // what earlier files brought
+  const before = ctx.bibles.get(id)
+  if (before) {
+    for (const bk of before.books) {
+      const verses = ctx.bibles.verses(id, { book: bk.code, chapter: 1, chapterEnd: 9999 } as never)
+      books.set(bk.code, { code: bk.code, name: bk.name, verses: verses.map((v) => ({ chapter: v.chapter, verse: v.verse, text: v.text })) })
+    }
+  }
+  let added = 0
+  for (const bk of b.books.slice(0, 100)) {
+    const code = clean(bk?.code, 8).toUpperCase()
+    if (!/^[1-4A-Z][A-Z0-9]{2}$/.test(code) || !Array.isArray(bk.verses)) continue
+    let into = books.get(code)
+    if (!into) {
+      into = { code, name: clean(bk.name, 80) || code, verses: [] }
+      books.set(code, into)
+    }
+    for (const v of bk.verses.slice(0, 5000)) {
+      const chapter = Math.round(Number(v?.chapter))
+      const verse = Math.round(Number(v?.verse))
+      const text = str(v?.text, 5000).trim()
+      if (!(chapter > 0 && chapter < 200 && verse > 0 && verse < 200 && text)) continue
+      const same = into.verses.find((x) => x.chapter === chapter && x.verse === verse)
+      if (same) continue
+      into.verses.push({ chapter, verse, text })
+      added++
+    }
+  }
+  if (!books.size) return null
+  if (!added && before) return id
+  for (const bk of books.values()) bk.verses.sort((x, y) => x.chapter - y.chapter || x.verse - y.verse)
+  fs.mkdirSync(ctx.biblesDir, { recursive: true })
+  const tmp = dest + '.part'
+  writeBibleFile(tmp, {
+    meta: {
+      name: ctx.partialName ? ctx.partialName(name) : `${name} (service file verses only)`,
+      abbreviation,
+      language: clean(b.language, 20),
+      copyright: clean(b.copyright, 500),
+      source: 'service file'
+    },
+    books: [...books.values()]
+  })
+  // The open copy must be closed before it is replaced (Windows will not replace an open file).
+  ctx.bibles.closeAll()
+  fs.renameSync(tmp, dest)
+  ctx.bibles.refresh()
+  return ctx.bibles.get(id) ? id : null
 }
 
 export interface Unpacked {
@@ -162,6 +341,8 @@ export interface Unpacked {
   mediaAdded: number
   slidesAdded: number
   biblesMissing: string[]
+  biblesFromFile: string[]
+  fontsAdded: string[]
   skipped: string[]
   look: { theme: Theme; logo: LogoSettings } | null
 }
@@ -204,9 +385,10 @@ function findSong(db: DatabaseSync, s: SongInput): number | null {
 }
 
 function findBible(bibles: BibleStore, id: string, abbreviation: string): string | null {
-  if (bibles.get(id)) return id
+  if (bibles.get(id) && !isPartialBible(id)) return id
   const abbr = abbreviation.trim().toLowerCase()
-  return (abbr && bibles.list().find((b) => b.abbreviation.trim().toLowerCase() === abbr)?.id) || null
+  // A whole Bible wins over one made of verses from service files.
+  return (abbr && bibles.list().find((b) => !isPartialBible(b.id) && b.abbreviation.trim().toLowerCase() === abbr)?.id) || null
 }
 
 /** Open a service file and add its list, songs and pictures to this computer's Zamar. */
@@ -310,6 +492,21 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
     const svc = services.createService(ctx.db, name)
     const skipped: string[] = []
     const biblesMissing = new Set<string>()
+    const biblesFromFile = new Set<string>()
+    const packedBibles = Array.isArray(m.bibles) ? m.bibles : []
+    const fromFile = new Map<string, string | null>()
+    /** A Bible this computer lacks: use the verses that came in the file, if any. */
+    const missing = (bibleId: string, abbreviation: string, name: string): string | null => {
+      const label = name || abbreviation || bibleId
+      if (!fromFile.has(bibleId)) {
+        const b = packedBibles.find((x) => x && str(x.bibleId, 200) === bibleId)
+        fromFile.set(bibleId, b ? keepPackedBible(ctx, b) : null)
+      }
+      const id = fromFile.get(bibleId) ?? null
+      if (id) biblesFromFile.add(label)
+      else biblesMissing.add(label)
+      return id
+    }
     let count = 0
     for (const it of m.items) {
       const title = str(it?.title, 300) || '?'
@@ -319,13 +516,13 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
       else if (r?.kind === 'media' && mediaIds[r.media] != null) ref = { kind: 'media', mediaId: mediaIds[r.media]! }
       else if (r?.kind === 'presentation' && presentationIds[r.presentation] != null) ref = { kind: 'presentation', presentationId: presentationIds[r.presentation]! }
       else if (r?.kind === 'bible' && r.ref && typeof r.ref.book === 'string') {
-        const id = findBible(ctx.bibles, str(r.bibleId, 200), str(r.abbreviation, 40))
-        if (!id) biblesMissing.add(str(r.name, 120) || str(r.abbreviation, 40) || str(r.bibleId, 200))
+        const id = findBible(ctx.bibles, str(r.bibleId, 200), str(r.abbreviation, 40)) ?? missing(str(r.bibleId, 200), str(r.abbreviation, 40), str(r.name, 120))
         ref = { kind: 'bible', bibleId: id ?? str(r.bibleId, 200), ref: r.ref }
         if (r.parallel) {
-          const second = findBible(ctx.bibles, str(r.parallel.bibleId, 200), str(r.parallel.abbreviation, 40))
+          const second =
+            findBible(ctx.bibles, str(r.parallel.bibleId, 200), str(r.parallel.abbreviation, 40)) ??
+            missing(str(r.parallel.bibleId, 200), str(r.parallel.abbreviation, 40), str(r.parallel.name, 120))
           if (second) ref.parallelBibleId = second
-          else biblesMissing.add(str(r.parallel.name, 120) || str(r.parallel.abbreviation, 40))
         }
       }
       if (!ref) {
@@ -347,7 +544,40 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
       logo.file = file(logo.file)
       look = { theme, logo }
     }
-    return { serviceId: svc.id, name, items: count, songsAdded, songsMatched, mediaAdded, slidesAdded, biblesMissing: [...biblesMissing], skipped, look }
+    // fonts the look uses
+    const fontsAdded = new Set<string>()
+    if (ctx.fonts && Array.isArray(m.fonts)) {
+      for (const f of m.fonts.slice(0, 40)) {
+        const name = str(f?.file, 60)
+        if (!safeFontName(name)) continue
+        const entry = zip.find(`fonts/${name}`)
+        if (!entry || entry.size > 40 * 1024 * 1024) continue
+        let data: Buffer
+        try {
+          data = zip.read(entry)
+        } catch {
+          continue
+        }
+        // The contents must match the name, like media files.
+        if (fontFileName(data, path.extname(name).slice(1)) !== name) continue
+        const kept = ctx.fonts.add(data, path.extname(name).slice(1))
+        if (kept) fontsAdded.add(str(f.family, 120) || kept.family)
+      }
+    }
+    return {
+      serviceId: svc.id,
+      name,
+      items: count,
+      songsAdded,
+      songsMatched,
+      mediaAdded,
+      slidesAdded,
+      biblesMissing: [...biblesMissing],
+      biblesFromFile: [...biblesFromFile],
+      fontsAdded: [...fontsAdded],
+      skipped,
+      look
+    }
   } finally {
     zip.close()
   }

@@ -68,8 +68,13 @@ jobs:
             files: dist/*.dmg
     runs-on: ${{ matrix.os }}
     env:
-      # No signing certificates yet: build unsigned (Windows) and ad-hoc signed (Mac).
+      # Signing switches itself on when the certificates are saved as repository secrets
+      # (see docs/SIGNING.md). Without them the build is unsigned (Windows) and ad-hoc signed (Mac), as before.
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      HAS_WIN_CERT: ${{ secrets.WIN_CSC_LINK != '' && secrets.WIN_CSC_KEY_PASSWORD != '' }}
+      HAS_SIGNPATH: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+      HAS_MAC_CERT: ${{ secrets.CSC_LINK != '' && secrets.CSC_KEY_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
+      HAS_NOTARY: ${{ secrets.APPLE_ID != '' && secrets.APPLE_APP_SPECIFIC_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -82,7 +87,79 @@ jobs:
           name: bundled-bibles
           path: resources/bibles
       - run: npm run build
-      - run: npx electron-builder ${{ matrix.target }} --publish never
+      - name: Choose how to sign
+        id: sign
+        shell: bash
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          ARGS=""
+          # Hand a value to the later steps; safe for long or multi-line values such as a base64 certificate.
+          put() { { echo "$1<<ZAMAR_END"; printf '%s\n' "$2"; echo "ZAMAR_END"; } >> "$GITHUB_ENV"; }
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            if [ "$HAS_WIN_CERT" = "true" ]; then
+              echo "Windows: signing with the certificate from WIN_CSC_LINK."
+              # Only handed to electron-builder when they exist, so an unsigned build never sees empty values.
+              put WIN_CSC_LINK "$WIN_CSC_LINK"; put WIN_CSC_KEY_PASSWORD "$WIN_CSC_KEY_PASSWORD"
+            elif [ "$HAS_SIGNPATH" = "true" ]; then
+              echo "Windows: the installer will be signed by SignPath after it is built."
+            else
+              echo "::notice::Windows build is not signed (no WIN_CSC_LINK or SignPath secrets). See docs/SIGNING.md."
+            fi
+          fi
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            if [ "$HAS_MAC_CERT" = "true" ]; then
+              echo "Mac: signing with the Developer ID certificate from CSC_LINK."
+              put CSC_LINK "$CSC_LINK"; put CSC_KEY_PASSWORD "$CSC_KEY_PASSWORD"; put CSC_IDENTITY_AUTO_DISCOVERY true
+              # The team id picks the right certificate; hardened runtime is required for notarisation.
+              ARGS="-c.mac.identity=$APPLE_TEAM_ID -c.mac.hardenedRuntime=true -c.mac.entitlements=build/entitlements.mac.plist -c.mac.entitlementsInherit=build/entitlements.mac.plist"
+              if [ "$HAS_NOTARY" = "true" ]; then
+                echo "Mac: notarising with Apple."
+                put APPLE_ID "$APPLE_ID"; put APPLE_APP_SPECIFIC_PASSWORD "$APPLE_APP_SPECIFIC_PASSWORD"; put APPLE_TEAM_ID "$APPLE_TEAM_ID"
+              else
+                echo "::notice::Mac build is signed but not notarised (no APPLE_ID / APPLE_APP_SPECIFIC_PASSWORD secrets)."
+                ARGS="$ARGS -c.mac.notarize=false"
+              fi
+            else
+              echo "::notice::Mac build is ad-hoc signed only (no CSC_LINK / CSC_KEY_PASSWORD / APPLE_TEAM_ID secrets). See docs/SIGNING.md."
+              ARGS="-c.mac.notarize=false"
+            fi
+          fi
+          echo "args=$ARGS" >> "$GITHUB_OUTPUT"
+      - run: npx electron-builder ${{ matrix.target }} --publish never ${{ steps.sign.outputs.args }}
+        shell: bash
+      # SignPath (free for open-source projects): used for Windows when there is no certificate of our own.
+      - name: Upload the unsigned Windows installer for SignPath
+        id: unsigned
+        if: runner.os == 'Windows' && env.HAS_WIN_CERT != 'true' && env.HAS_SIGNPATH == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-windows
+          path: dist/*.exe
+          retention-days: 1
+      - name: Sign with SignPath
+        if: steps.unsigned.outcome == 'success'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'zamar' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist/signed
+      - name: Use the signed installer
+        if: steps.unsigned.outcome == 'success'
+        shell: bash
+        run: |
+          ls -la dist/signed
+          cp -f dist/signed/*.exe dist/
       - uses: actions/upload-artifact@v4
         with:
           name: zamar-${{ matrix.name }}

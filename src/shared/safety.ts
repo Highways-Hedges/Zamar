@@ -4,6 +4,7 @@
 
 import type { ItemRef, Theme, LogoSettings, SongInput, MediaInfo, PresentationMode, PresentationSlide } from './types'
 import type { SafetyWordKey } from './words06'
+import type { V1bSafetyWordKey } from './words-v1b-safety'
 
 // ---------------------------------------------------------------- Sunday lock
 
@@ -136,7 +137,7 @@ export type CheckFix = 'screen' | 'lost' | 'lock' | 'item' | 'removeItem'
 
 export interface CheckLine {
   level: CheckLevel
-  key: SafetyWordKey
+  key: SafetyWordKey | V1bSafetyWordKey
   vars?: Record<string, string | number>
   fix?: CheckFix
   /** The item in today's list this line is about. */
@@ -286,6 +287,28 @@ export interface ServiceManifest {
   /** The look in use when the file was saved. Its picture files are inside the file too. */
   theme?: Theme
   logo?: LogoSettings
+  /**
+   * Only the verses the list shows, with the Bible's name and copyright, so the
+   * list still works on a computer without that Bible. Never whole Bibles.
+   */
+  bibles?: PackedBible[]
+  /** Font files the look uses, where their licence allows it. Stored under fonts/ in the file. */
+  fonts?: PackedFont[]
+}
+
+export interface PackedBible {
+  bibleId: string
+  name: string
+  abbreviation: string
+  language: string
+  copyright: string
+  books: { code: string; name: string; verses: { chapter: number; verse: number; text: string }[] }[]
+}
+
+export interface PackedFont {
+  family: string
+  /** Name inside the file's fonts/ folder. */
+  file: string
 }
 
 /** Only names Zamar itself gives media files are accepted from a service file. */
@@ -306,6 +329,10 @@ export interface ServiceSaveResult {
   items: number
   /** Titles left out because they could not be found or cannot travel yet. */
   skipped: string[]
+  /** Fonts packed into the file. */
+  fontsPacked?: string[]
+  /** Fonts that stay behind because their licence does not allow it. */
+  fontsNotAllowed?: string[]
 }
 
 export interface ServiceOpenResult {
@@ -319,6 +346,10 @@ export interface ServiceOpenResult {
   slidesAdded: number
   /** Bibles the list uses that are not on this computer. */
   biblesMissing: string[]
+  /** Bibles not on this computer whose verses came inside the file instead. */
+  biblesFromFile?: string[]
+  /** Fonts that came inside the file and are now ready to use. */
+  fontsAdded?: string[]
   skipped: string[]
   /** The file carries a look (background and logo) that can be used too. */
   hasLook: boolean

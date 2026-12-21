@@ -5,6 +5,7 @@ import type { RemoteApi } from './remote'
 import type { LanguageApi, LookApi } from './languages'
 import type { OverlayState, SafetyApi } from './safety'
 import type { TransitionSettings } from './transitions/types'
+import type { SpanFrame, SpanStatus } from './later/span-tiles'
 
 export interface Song {
   id: number
@@ -330,6 +331,8 @@ export interface ProjectorFrame {
   guardDim?: number
   /** Livestream only: how the caption is drawn. */
   stream?: StreamLook
+  /** Joined screens only: this window's part of the wide picture (src/shared/later/span-tiles.ts). */
+  span?: SpanFrame
 }
 
 /** Can the words be read on the background? Worked out by the contrast guard. */
@@ -431,6 +434,8 @@ export interface DisplayStatus {
   activeId: number | null
   projectorOn: boolean
   stage: StageSize
+  /** Set while several screens are joined into one wide picture. */
+  span?: SpanStatus
 }
 
 export interface Service {

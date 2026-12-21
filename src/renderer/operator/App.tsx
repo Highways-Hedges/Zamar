@@ -20,6 +20,7 @@ import { HelpDialog } from './HelpDialog'
 import { SafetyPanel } from './safety/SafetyPanel'
 import { refuseIfLocked, useLock } from './safety/store'
 import { LaterToolbar } from './later'
+import { SpanScreenNote } from './later/span'
 
 const api = window.zamar
 
@@ -350,7 +351,9 @@ export function App() {
               <rect x="2" y="4" width="20" height="13" rx="2" />
               <path d="M8 21h8M12 17v4" />
             </svg>
-            {display?.projectorOn
+            {display?.span ? (
+              <SpanScreenNote status={display} />
+            ) : display?.projectorOn
               ? t('screen.on', { screen: activeScreen?.label ?? t('screen.second') })
               : projectorScreens < 2
                 ? t('screen.one')
@@ -477,7 +480,7 @@ export function App() {
               onMove={async (id, d) => setItems(await api.services.move(id, d))}
               onRemove={async (id) => setItems(await api.services.removeItem(id))}
             />
-            <LivePanel live={live} theme={theme} stage={display?.stage ?? { width: 1920, height: 1080 }} />
+            <LivePanel live={live} theme={theme} stage={display?.stage ?? { width: 1920, height: 1080 }} span={display?.span} />
             <SafetyPanel
               serviceId={serviceId}
               onSettings={() => setDialog('settings')}

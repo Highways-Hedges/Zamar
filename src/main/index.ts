@@ -161,7 +161,7 @@ function storeMedia(src: string): string {
 }
 
 function frame(): ProjectorFrame {
-  return { ...baseFrame(), ...extras.frameExtras() }
+  return { ...baseFrame(), ...extras.frameExtras(), ...v2?.frameExtras() }
 }
 
 function baseFrame(): ProjectorFrame {

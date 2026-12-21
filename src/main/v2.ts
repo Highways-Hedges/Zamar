@@ -51,10 +51,14 @@ export interface V2Feature {
   wordsChanged?(): void
   /** Zamar is closing. */
   stop?(): void | Promise<void>
+  /** Fields this feature adds to the big screen's frame. */
+  frameExtras?(): Partial<ProjectorFrame>
 }
 
 export interface V2 {
   wordsChanged(): void
+  /** What the features add to the big screen's frame. */
+  frameExtras(): Partial<ProjectorFrame>
   stop(): void
 }
 
@@ -77,6 +81,17 @@ export function setupV2(p: V2Parts): V2 {
   add('back-row preview', setupBackrow)
   return {
     wordsChanged: () => features.forEach((f) => f.wordsChanged?.()),
+    frameExtras: () => {
+      const extra: Partial<ProjectorFrame> = {}
+      for (const f of features) {
+        try {
+          Object.assign(extra, f.frameExtras?.())
+        } catch {
+          // the slide still shows without it
+        }
+      }
+      return extra
+    },
     stop: () => {
       for (const f of features) {
         try {

@@ -3,6 +3,7 @@ import type { LiveState, MediaInfo, MediaPatch, Theme } from '../../shared/types
 import { SlideView } from '../common/SlideView'
 import type { Selected } from './App'
 import { useUi } from './ui'
+import { Need } from './later/roles'
 
 interface Props {
   selected: Selected | null
@@ -98,13 +99,15 @@ export function ItemView({ selected, theme: usual, stage, live, onGoLive, onEdit
                 <span style={{ order: 0, fontWeight: 700, fontSize: 13, padding: '0 4px' }}>{t('live2.key', { key: item.key })}</span>
               </div>
             ) : null}
-            <button className="btn" onClick={() => item.ref.kind === 'song' && onEdit(item.ref.songId)}>
-              {t('item.edit')}
-            </button>
+            <Need action="songs:save">
+              <button className="btn" onClick={() => item.ref.kind === 'song' && onEdit(item.ref.songId)}>
+                {t('item.edit')}
+              </button>
+            </Need>
           </>
         ) : null}
         {item.ref.kind === 'presentation' ? (
-          <>
+          <Need action="presentations:rename">
             {renaming !== null ? (
               <form
                 style={{ display: 'flex', gap: 6 }}
@@ -143,12 +146,14 @@ export function ItemView({ selected, theme: usual, stage, live, onGoLive, onEdit
                 {t('item.delete')}
               </button>
             )}
-          </>
+          </Need>
         ) : null}
         {extra}
-        <button className="btn" data-tour="add" onClick={onAddToService}>
-          {t('item.add')}
-        </button>
+        <Need action="services:add">
+          <button className="btn" data-tour="add" onClick={onAddToService}>
+            {t('item.add')}
+          </button>
+        </Need>
       </div>
       {item.ref.kind === 'media' && media ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -157,6 +162,7 @@ export function ItemView({ selected, theme: usual, stage, live, onGoLive, onEdit
           ) : media.source === 'web' ? (
             <span className="webwarn">⚠ {t('media.webWarn')}</span>
           ) : null}
+          <Need action="media:update">
           <div className="mediactl">
             {media.kind !== 'audio' ? (
               <label>
@@ -216,6 +222,7 @@ export function ItemView({ selected, theme: usual, stage, live, onGoLive, onEdit
             )}
             {note ? <span className="saved">{note}</span> : null}
           </div>
+          </Need>
           {media.kind === 'audio' ? <div className="hint">{t('media.soundNote')}</div> : null}
         </div>
       ) : null}

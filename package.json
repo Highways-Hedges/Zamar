@@ -37,6 +37,7 @@
     "@fontsource-variable/noto-sans-tamil": "^5.3.1",
     "@fontsource-variable/noto-sans-telugu": "^5.3.1",
     "@fontsource-variable/noto-sans-thai": "^5.3.1",
+    "@huggingface/transformers": "^4.3.2",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -54,6 +55,7 @@
     "vitest": "^3.2.7"
   },
   "dependencies": {
-    "fflate": "^0.8.4"
+    "fflate": "^0.8.4",
+    "koffi": "^2.16.4"
   }
 }

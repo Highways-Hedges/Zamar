@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { LanguageInfo, Look, OnlineLanguage } from '../../shared/languages'
 import { RemoteSettingsSection } from './RemoteSettings'
 import { useUi } from './ui'
+import { Need } from './later/roles'
 
 /** Put the chosen look on the page. styles in v1.css key off this. */
 export function applyLook(look: Look): void {
@@ -147,9 +148,13 @@ function LanguageSection() {
 export function V1Settings() {
   return (
     <>
-      <RemoteSettingsSection />
+      <Need action="remote:setOn">
+        <RemoteSettingsSection />
+      </Need>
       <LookSection />
-      <LanguageSection />
+      <Need action="language:choose">
+        <LanguageSection />
+      </Need>
     </>
   )
 }

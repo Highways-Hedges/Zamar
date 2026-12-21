@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { clockText, type OverlayState } from '../../shared/safety'
 import { withScriptFonts } from '../../shared/scripts'
+import { mediaUrl, mediaKindOf } from '../../shared/media'
 
 interface Props {
   overlay: OverlayState | null | undefined
@@ -44,14 +45,16 @@ export function StageOverlay({ overlay, stage, hidden }: Props) {
   const font = withScriptFonts('"Inter Variable", Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif')
   const inner: CSSProperties = { position: 'absolute', left: 0, top: 0, width: stage.width, height: stage.height, transform: `scale(${scale})`, transformOrigin: 'top left', fontFamily: font, color: '#fff' }
   const time = countdown ? clockText(countdown.endsAt - now) : ''
+  const shade = countdown?.background ? `0 ${3 * unit}px ${14 * unit}px rgba(0,0,0,0.75)` : undefined
   return (
     <div ref={holder} style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }} aria-hidden="true">
       {show && width > 0 ? (
         <div style={inner}>
           {countdown && countdown.place === 'full' ? (
             <div style={{ position: 'absolute', inset: 0, background: '#070B14', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10 * unit }}>
-              {countdown.label ? <div style={{ fontSize: 64 * unit, fontWeight: 500, opacity: 0.85, maxWidth: '85%', textAlign: 'center' }}>{countdown.label}</div> : null}
-              <div style={{ fontSize: 300 * unit, fontWeight: 700, lineHeight: 1.05, fontVariantNumeric: 'tabular-nums', letterSpacing: -4 * unit }}>{time}</div>
+              {countdown.background ? <CountdownBackground file={countdown.background} /> : null}
+              {countdown.label ? <div style={{ position: 'relative', fontSize: 64 * unit, fontWeight: 500, opacity: 0.85, maxWidth: '85%', textAlign: 'center', textShadow: shade }}>{countdown.label}</div> : null}
+              <div style={{ position: 'relative', fontSize: 300 * unit, fontWeight: 700, lineHeight: 1.05, fontVariantNumeric: 'tabular-nums', letterSpacing: -4 * unit, textShadow: shade }}>{time}</div>
             </div>
           ) : null}
           {countdown && countdown.place === 'corner' ? (
@@ -96,5 +99,16 @@ export function StageOverlay({ overlay, stage, hidden }: Props) {
         </div>
       ) : null}
     </div>
+  )
+}
+
+/** A starter countdown's picture or moving background, darkened a little so the numbers stand out. */
+function CountdownBackground({ file }: { file: string }) {
+  const fill: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }
+  return (
+    <>
+      {mediaKindOf(file) === 'video' ? <video src={mediaUrl(file)} autoPlay loop muted playsInline style={fill} /> : <img src={mediaUrl(file)} alt="" style={fill} />}
+      <div style={{ ...fill, background: 'rgba(0,0,0,0.3)' }} />
+    </>
   )
 }

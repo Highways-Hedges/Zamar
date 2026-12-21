@@ -2,6 +2,7 @@
 // shortcuts, moving the Zamar folder, restoring a backup and the quiet
 // "new version" note. Called once from setupV1b.
 
+import { checkGate } from '../later/gate'
 import { app, dialog, ipcMain, net, shell, type IpcMainInvokeEvent } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -45,6 +46,8 @@ export function setupSystem(p: V1Parts): { stop(): void } {
   const handle = (channel: string, fn: (e: IpcMainInvokeEvent, ...a: never[]) => unknown) => {
     ipcMain.handle(channel, (e, ...args) => {
       if (blockedWhenLocked(channel) && locked()) throw new Error(LOCKED_ERROR)
+      const refused = checkGate(channel)
+      if (refused) throw new Error(refused)
       return (fn as (e: IpcMainInvokeEvent, ...a: unknown[]) => unknown)(e, ...args)
     })
   }

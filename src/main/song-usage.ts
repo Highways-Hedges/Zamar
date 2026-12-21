@@ -6,7 +6,7 @@ import { clipboard, dialog, shell, type BrowserWindow } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { LiveState } from '../shared/types'
-import { CCLI_REPORTING_URL, cleanSongExtras, reportCsv, reportText, type SongExtraSettings } from '../shared/song-usage'
+import { CCLI_REPORTING_URL, cleanSongExtras, songOnAir, reportCsv, reportText, type SongExtraSettings } from '../shared/song-usage'
 import { addUse, recordUse, removeUse, usageReport, usesOfSong } from './song-usage-db'
 import { getSetting, setSetting, type Library } from './library'
 
@@ -74,16 +74,10 @@ export function setupSongUse(d: SongUseDeps): { liveChanged(s: LiveState): void 
 
   return {
     liveChanged(s: LiveState) {
-      const ref = s.item?.ref
-      if (!ref || ref.kind !== 'song') {
-        lastKey = ''
-        return
-      }
-      // Only what the room actually sees counts: not a blank screen, and not with the big screen off.
-      if (s.black || s.logo || !d.projectorOn()) return
-      const key = `${ref.songId}`
-      if (key === lastKey) return
-      lastKey = key
+      const next = songOnAir(s, lastKey, d.projectorOn())
+      if (next.key !== undefined) lastKey = next.key
+      if (next.songId === null) return
+      const ref = { songId: next.songId }
       if (!songExtras(lib).record) return
       const svc = d.serviceOf(s.serviceItemId)
       const translated = s.item!.slides.some((sl) => sl.content.kind === 'song' && !!sl.content.second)

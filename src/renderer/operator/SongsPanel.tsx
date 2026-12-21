@@ -1,6 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react'
 import type { SongSummary } from '../../shared/types'
 import { useUi } from './ui'
+import { Need } from './later/roles'
 import { useAgo } from './SongsV2'
 import { TagChips } from './v1a/TagChips'
 
@@ -74,9 +75,11 @@ export function SongsPanel({ inputRef, version, selectedSongId, onPick, onNew, o
           </div>
         ) : null}
       </div>
-      <button className="dashed" onClick={onNew}>
-        {t('songs.new')}
-      </button>
+      <Need action="songs:save">
+        <button className="dashed" onClick={onNew}>
+          {t('songs.new')}
+        </button>
+      </Need>
       <button className="linkbtn" style={{ alignSelf: 'flex-start', fontSize: 12 }} onClick={onReport}>
         {t('use.button')} →
       </button>

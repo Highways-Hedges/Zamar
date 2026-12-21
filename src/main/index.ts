@@ -47,6 +47,10 @@ import * as services from './services'
 import { onTranslationChange, word, type UiMode, type WordKey } from '../shared/words'
 import { setupV1, type V1 } from './v1'
 import { setupV1b } from './v1b'
+import { setupLater } from './later'
+import { openAddonFromOutside } from './later/addons'
+import type { LaterFeature } from './later/parts'
+import { setupV2, type V2 } from './v2'
 import { cleanSteps } from '../shared/chords'
 import { setupSongUse } from './song-usage'
 import { serviceOfItem } from './song-usage-db'
@@ -75,6 +79,8 @@ let openEarly: string | null = null
 let recovered = false
 let runningMarker = ''
 let v1: V1 | null = null
+let later: LaterFeature | null = null
+let v2: V2 | null = null
 let songUse: ReturnType<typeof setupSongUse> | null = null
 /** Typed slides, saved looks, rehearse, tags, clear background, fix for today (src/main/v1a.ts). */
 let v1a: V1a | null = null
@@ -170,7 +176,7 @@ function storeMedia(src: string): string {
 }
 
 function frame(): ProjectorFrame {
-  return { ...baseFrame(), ...extras.frameExtras() }
+  return { ...baseFrame(), ...extras.frameExtras(), ...v2?.frame() }
 }
 
 function baseFrame(): ProjectorFrame {
@@ -413,6 +419,7 @@ function registerIpc(): void {
     setSetting(lib, 'ui.mode', mode)
     v1?.wordsChanged()
     buildMenu()
+    v2?.wordsChanged()
     return mode
   })
   // pictures, videos and sound
@@ -582,7 +589,7 @@ function registerIpc(): void {
   h('app:openLibrary', () => void shell.openPath(lib.root))
   h('app:recovered', () => recovered)
   // projector page
-  ipcMain.on('projector:ready', (e) => projector.isProjectorContents(e.sender.id) && projector.markReady())
+  ipcMain.on('projector:ready', (e) => projector.isProjectorContents(e.sender.id) && projector.markReady(e.sender.id))
   extras.registerIpc((id) => projector.isProjectorContents(id), h)
 }
 
@@ -741,7 +748,8 @@ async function start(): Promise<void> {
     projector.send()
     extras.send()
     broadcast('live:state', s)
-    songUse?.liveChanged(s)
+    // Song history counts what the room sees, never a rehearsal.
+    songUse?.liveChanged(live.onAir())
   })
 
   registerIpc()
@@ -776,6 +784,42 @@ async function start(): Promise<void> {
   const v1Parts = { lib, bibles, live, theme, logo, t, broadcast, window: () => (operator && !operator.isDestroyed() ? operator : null) }
   v1 = setupV1(v1Parts)
   v1b = setupV1b(v1Parts)
+  v2 = setupV2({
+    lib,
+    bibles,
+    live,
+    projector,
+    extras,
+    safety,
+    theme,
+    logo,
+    frame,
+    mode: () => uiMode() ?? 'simple',
+    t,
+    broadcast,
+    window: () => (operator && !operator.isDestroyed() ? operator : null),
+    loadPage,
+    refreshLive
+  })
+  later = setupLater({
+    lib,
+    bibles,
+    live,
+    projector,
+    extras,
+    theme,
+    logo,
+    frame,
+    t,
+    handle: safety.handle,
+    broadcast,
+    window: () => (operator && !operator.isDestroyed() ? operator : null),
+    lookChanged: () => {
+      themeChanged()
+      logoChanged()
+    },
+    loadPage: (win, page, query) => loadPage(win, page as Parameters<typeof loadPage>[1], query)
+  })
   buildMenu()
   onTranslationChange(buildMenu)
   createOperator()
@@ -788,6 +832,7 @@ async function start(): Promise<void> {
 
 app.on('open-file', (e, file) => {
   e.preventDefault()
+  if (openAddonFromOutside(file)) return
   if (safety) safety.openFromOutside(file)
   else openEarly = file
 })
@@ -810,6 +855,8 @@ app.on('before-quit', (e) => {
   try {
     v1?.stop()
     v1b?.stop()
+    later?.stop()
+    v2?.stop()
     projector?.destroy()
     safety?.stop()
     void extras?.destroy()

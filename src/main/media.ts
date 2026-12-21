@@ -133,6 +133,9 @@ export function getMedia(db: DatabaseSync, id: number): MediaInfo | null {
   return r ? toInfo(r) : null
 }
 
+/** Pictures and videos from add-ons that are turned off: left out of the list, but a service that uses one still works. */
+export const hiddenMedia = new Set<number>()
+
 export function listMedia(db: DatabaseSync, q = ''): MediaInfo[] {
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
   const where = words.map(() => "(lower(name) LIKE ? ESCAPE '\\' OR lower(credit) LIKE ? ESCAPE '\\')").join(' AND ')
@@ -141,7 +144,7 @@ export function listMedia(db: DatabaseSync, q = ''): MediaInfo[] {
     return [like, like]
   })
   const rows = db.prepare(`SELECT * FROM media ${where ? 'WHERE ' + where : ''} ORDER BY id DESC LIMIT 500`).all(...args) as unknown as Row[]
-  return rows.map(toInfo)
+  return rows.filter((r) => !hiddenMedia.has(r.id)).map(toInfo)
 }
 
 export function updateMedia(db: DatabaseSync, id: number, patch: MediaPatch): MediaInfo | null {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { ImportBatch, ImportPickKind, ImportPreview, ImportProgress, PictureTool } from '../../shared/types'
 import type { WordKey } from '../../shared/words'
 import { useUi } from './ui'
+import { PcoImport } from './v2/PcoImport'
 
 interface Props {
   onClose(): void
@@ -10,6 +11,8 @@ interface Props {
   onPasteLyrics(): void
   /** A preview already made, e.g. from a file dropped on the window. */
   initial?: ImportPreview | null
+  /** A list was made from Planning Center: show it. */
+  onShowService?(serviceId: number): void
 }
 
 const TOOL_WORD: Record<PictureTool, WordKey> = {
@@ -22,9 +25,14 @@ const TOOL_WORD: Record<PictureTool, WordKey> = {
 
 const TOOL_NAME: Record<PictureTool, string> = { powerpoint: 'PowerPoint', keynote: 'Keynote', libreoffice: 'LibreOffice', zamar: 'Zamar', pdf: 'PDF' }
 
-export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial }: Props) {
+export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onShowService }: Props) {
   const { t, pro } = useUi()
-  const [kind, setKind] = useState<ImportPickKind>(initial?.kind ?? 'songs')
+  const [kind, setKind] = useState<ImportPickKind | 'pco'>(initial?.kind ?? 'songs')
+  // Planning Center: Pro always sees it; Simple once someone has connected it in Pro.
+  const [pcoReady, setPcoReady] = useState(false)
+  useEffect(() => {
+    void window.zamar.v2.pco.status().then((s) => setPcoReady(s.connected))
+  }, [])
   const [preview, setPreviewState] = useState<ImportPreview | null>(null)
   const [chosen, setChosen] = useState<Set<number>>(new Set())
   const [done, setDone] = useState<ImportBatch | null>(null)
@@ -153,7 +161,32 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial }: Pro
               <div className="sub">{t('import.appsHint')}</div>
             </button>
           ) : null}
+          {pro || pcoReady ? (
+            <button
+              className={`card ${kind === 'pco' ? 'active' : ''}`}
+              disabled={busy}
+              onClick={() => {
+                setKind('pco')
+                setPreview(null)
+                setDone(null)
+                setError('')
+              }}
+            >
+              <div style={{ fontWeight: 600 }}>{t('pco.card')}</div>
+              <div className="sub">{t('pco.cardHint')}</div>
+            </button>
+          ) : null}
         </div>
+
+        {kind === 'pco' ? (
+          <PcoImport
+            onDone={() => onChanged()}
+            onShowList={(id) => {
+              onShowService?.(id)
+              onClose()
+            }}
+          />
+        ) : null}
 
         {kind === 'apps' && pro && !preview && !done ? <div className="hint">{t('import.appsHelp')}</div> : null}
         {busy ? (
@@ -316,7 +349,7 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial }: Pro
           </div>
         ) : null}
 
-        {batches.filter((b) => !b.undone).length && !preview ? (
+        {batches.filter((b) => !b.undone).length && !preview && kind !== 'pco' ? (
           <div>
             <div className="label" style={{ marginBottom: 6 }}>
               {t('import.recent')}

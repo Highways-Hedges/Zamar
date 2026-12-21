@@ -7,6 +7,7 @@ import { App } from './App'
 import { setTranslation } from '../../shared/words'
 import { isRightToLeft } from '../../shared/languages'
 import { applyLook } from './V1Settings'
+import { startMidiControl } from './v2/controlMidi'
 
 // The chosen language and look are set before the first screen is drawn.
 const language = window.zamar.language.current
@@ -16,6 +17,8 @@ if (language) {
   document.documentElement.dir = isRightToLeft(language.code) ? 'rtl' : 'ltr'
 }
 void window.zamar.look.get().then(applyLook)
+// MIDI pads and pedals (version 2): listens only when turned on in Settings.
+startMidiControl()
 
 
 createRoot(document.getElementById('root')!).render(<App />)

@@ -54,6 +54,9 @@ function ftsQuery(q: string): string | null {
   return tokens.map((t) => `"${t}"*`).join(' ')
 }
 
+/** Songs from add-ons that are turned off: left out of searches, but a service that uses one still works. */
+export const hiddenSongs = new Set<number>()
+
 export function searchSongs(db: DatabaseSync, q: string, limit = 300): SongSummary[] {
   // "#christmas joy" = songs tagged christmas (or christmas-something) with "joy" in them.
   const { tags, words } = parseSongQuery(q)
@@ -83,6 +86,7 @@ export function searchSongs(db: DatabaseSync, q: string, limit = 300): SongSumma
     }
   }
   if (tags.length) rows = rows.filter((r) => hasTags(r.tags, tags)).slice(0, limit)
+  if (hiddenSongs.size) rows = rows.filter((r) => !hiddenSongs.has(r.id))
   const tokens = query ? fold(words).split(/[^\p{L}\p{N}]+/u).filter(Boolean) : []
   const last = lastUsedFor(db, rows.map((r) => r.id))
   return rows.map((r) => {

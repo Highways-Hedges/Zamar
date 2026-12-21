@@ -109,8 +109,8 @@ export const SONGS2_WORDS = {
   'songs2.off': { pro: 'Hidden (main language only)', simple: 'Show only the first language' },
   'songs2.record': { pro: 'Count songs shown on the projector (song history and CCLI report)', simple: 'Write down the songs we show' },
   'songs2.recordHint': {
-    pro: 'Counts only while the projector is on and not black. A song shown again within 4 hours counts once.',
-    simple: 'Only counts when the big screen is on. Showing a song again the same morning counts once.'
+    pro: 'Counts only while the projector is on and not black, and never while rehearsing. A song shown again within 4 hours counts once.',
+    simple: 'Only counts when the big screen is on, and never while practising. Showing a song again the same morning counts once.'
   },
   // ---- help page
   'help.songs2.title': { pro: 'Chords, two languages and the CCLI report', simple: 'Chords, two languages and song counts' },

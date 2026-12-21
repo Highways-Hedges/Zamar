@@ -11,6 +11,8 @@ import { V1B_EDITOR_WORDS } from './words-v1b-editor'
 import { V1B_SYSTEM_WORDS } from './words-v1b-system'
 import { V1B_EFFECTS_WORDS } from './words-v1b-effects'
 import { V1B_SAFETY_WORDS } from './words-v1b-safety'
+import { LATER_WORDS } from './words-later'
+import { V2_WORDS } from './words-v2'
 import { SONGS2_WORDS } from './words-songs2'
 import { V1A_WORDS } from './words-v1a'
 
@@ -24,6 +26,8 @@ export interface Word {
 const same = (text: string): Word => ({ pro: text, simple: text })
 
 export const WORDS = {
+  // ---- later features: listening, recording, permissions, add-ons, joined projectors (src/shared/later/)
+  ...LATER_WORDS,
   // ---- release 0.5: transitions, singers' screen, livestream (src/shared/words05.ts)
   ...WORDS_05,
   // ---- header
@@ -535,6 +539,7 @@ export const WORDS = {
   ...V1B_EFFECTS_WORDS,
   ...V1B_SAFETY_WORDS,
   ...SAFETY_WORDS,
+  ...V2_WORDS,
   // ---- version 1 live-operation leftovers (src/shared/words-v1a.ts)
   ...V1A_WORDS,
   // ---- version 2 songs: two languages, chords and key, song history (src/shared/words-songs2.ts)

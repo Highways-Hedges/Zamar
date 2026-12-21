@@ -55,6 +55,14 @@ interface Props {
   band?: boolean
   /** Told when a transition could not keep up on this computer. */
   onStutter?: () => void
+  /**
+   * Joined screens: where the words (and the corner logo) are laid out, inside a stage
+   * that is the whole wide picture. Several areas = the same words in each.
+   * Left out = the whole stage, as on a single screen.
+   */
+  wordsBoxes?: { x: number; y: number; width: number; height: number }[]
+  /** Version 2: a live camera behind the words, in place of the background picture (big screen only). */
+  camera?: { stream: MediaStream; dim: number } | null
 }
 
 /**
@@ -107,7 +115,9 @@ function FixedSlide({
   layout = 'full',
   bare = null,
   band = false,
-  onStutter
+  onStutter,
+  wordsBoxes,
+  camera = null
 }: Props) {
   const scale = displayWidth ? displayWidth / stage.width : 1
   const unit = stage.height / 1080
@@ -144,12 +154,10 @@ function FixedSlide({
   const blank = !!black
   const logoOnly = !blank && !!logoScreen && !!logo
   const showing = slide && !clear && !blank && !logoOnly ? slide : null
-  const box = logo && !blank && !logoOnly && logoShows(logo.settings, showing ? showing.kind : 'empty') ? logoBox(logo.settings, stage) : null
+  const areas = wordsBoxes?.length ? wordsBoxes : null
   const fullScreen = !isBare && showing && (showing.kind === 'image' || showing.kind === 'video') ? showing : null
   const dim = Math.max(0, Math.min(80, Math.max(theme.backgroundDim ?? 0, guardDim)))
   const hasBackgroundPicture = !!theme.backgroundVideo || !!backgroundUrl
-  // Keeps words (and a bottom logo) clear of the bottom of the screen, where heads get in the way.
-  const safe = layout === 'full' ? (stage.height * Math.max(0, Math.min(25, theme.safeBottom ?? 0))) / 100 : 0
 
   // ---- background layer
   let backKey: string
@@ -204,6 +212,16 @@ function FixedSlide({
         ) : null}
       </div>
     )
+  } else if (camera) {
+    // The camera stands in for the background picture; the darkening keeps the words readable.
+    const camDim = Math.max(dim, camera.dim)
+    backKey = 'camera'
+    back = (
+      <div style={{ ...FILL, background: theme.background }}>
+        <CameraVideo stream={camera.stream} />
+        {camDim ? <div style={{ ...FILL, background: `rgba(0,0,0,${camDim / 100})`, transition: animate ? 'background 400ms' : undefined }} /> : null}
+      </div>
+    )
   } else {
     backKey = `theme|${theme.background}|${backgroundUrl ?? ''}|${theme.backgroundVideo ?? ''}`
     back = (
@@ -224,32 +242,46 @@ function FixedSlide({
     )
   }
 
-  // ---- words layer
+  // ---- words layer (and the corner logo), once per words area
   const words = showing && (showing.kind === 'song' || showing.kind === 'bible') ? showing : null
   const effectOn = animate && !!words && tr.effect.id !== 'none'
-  let wordsKey = ''
-  let front: ReactNode = null
-  if (words) {
-    wordsKey = JSON.stringify(words)
-    front = (
-      <SlideBody
-        slide={words}
-        theme={theme}
-        unit={unit}
-        stage={stage}
-        reserveTop={box?.reserveTop ?? 0}
-        reserveBottom={(box?.reserveBottom ?? 0) + safe}
-        lift={safe}
-        logoCentred={box?.horizontal === 'center'}
-        layout={layout}
-        band={band}
-        effect={effectOn ? tr.effect : null}
-        build={build}
-      />
+  const wordsLayer = (area: { width: number; height: number }) => {
+    const aUnit = area.height / 1080
+    const box = logo && !blank && !logoOnly && logoShows(logo.settings, showing ? showing.kind : 'empty') ? logoBox(logo.settings, area) : null
+    // Keeps words (and a bottom logo) clear of the bottom of the screen, where heads get in the way.
+    const safe = layout === 'full' ? (area.height * Math.max(0, Math.min(25, theme.safeBottom ?? 0))) / 100 : 0
+    let wordsKey = ''
+    let front: ReactNode = null
+    if (words) {
+      wordsKey = JSON.stringify(words)
+      front = (
+        <SlideBody
+          slide={words}
+          theme={theme}
+          unit={aUnit}
+          stage={area}
+          reserveTop={box?.reserveTop ?? 0}
+          reserveBottom={(box?.reserveBottom ?? 0) + safe}
+          lift={safe}
+          logoCentred={box?.horizontal === 'center'}
+          layout={layout}
+          band={band}
+          effect={effectOn ? tr.effect : null}
+          build={build}
+        />
+      )
+    } else if (showing && showing.kind === 'audio' && media !== 'play' && !isBare) {
+      wordsKey = `audio|${showing.title}`
+      front = <SoundBadge title={showing.title} unit={aUnit} />
+    }
+    return (
+      <>
+        <TransitionLayer k={wordsKey} spec={tr.words} animate={animate} stage={area} seeThrough outOnly={effectOn} onStutter={onStutter}>
+          {front}
+        </TransitionLayer>
+        {logo && box ? <CornerLogo url={logo.url} box={box} lift={safe} filter={logoFilter} /> : null}
+      </>
     )
-  } else if (showing && showing.kind === 'audio' && media !== 'play' && !isBare) {
-    wordsKey = `audio|${showing.title}`
-    front = <SoundBadge title={showing.title} unit={unit} />
   }
 
   return (
@@ -260,13 +292,28 @@ function FixedSlide({
         <TransitionLayer k={backKey} spec={tr.background} animate={animate} stage={stage} onStutter={onStutter}>
           {back}
         </TransitionLayer>
-        <TransitionLayer k={wordsKey} spec={tr.words} animate={animate} stage={stage} seeThrough outOnly={effectOn} onStutter={onStutter}>
-          {front}
-        </TransitionLayer>
-        {logo && box ? <CornerLogo url={logo.url} box={box} lift={safe} filter={logoFilter} /> : null}
+        {areas
+          ? areas.map((a, i) => (
+              <div key={i} style={{ position: 'absolute', left: a.x, top: a.y, width: a.width, height: a.height }}>
+                {wordsLayer(a)}
+              </div>
+            ))
+          : wordsLayer(stage)}
       </div>
     </div>
   )
+}
+
+/** A live camera picture, filling the screen, without sound. */
+function CameraVideo({ stream }: { stream: MediaStream }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const v = ref.current
+    if (!v) return
+    v.srcObject = stream
+    void v.play().catch(() => undefined)
+  }, [stream])
+  return <video ref={ref} muted autoPlay playsInline style={{ ...FILL, objectFit: 'cover' }} />
 }
 
 function CornerLogo({ url, box, lift, filter }: { url: string; box: LogoBox; lift: number; filter?: string }) {

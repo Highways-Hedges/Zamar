@@ -1,6 +1,10 @@
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
 import type { ZamarApi } from '../shared/types'
 import { mediaUrl } from '../shared/media'
+import { v2Api } from './v2'
+
+/** The later features talk to the main process only on their own channels. */
+const LATER_CHANNEL = /^(listen|record|roles|addons|span):[\w:.-]+$/
 
 const call = (ch: string, ...args: unknown[]) => ipcRenderer.invoke(ch, ...args)
 function listen<T>(ch: string, cb: (v: T) => void): () => void {
@@ -190,6 +194,13 @@ const api: ZamarApi = {
       return () => offs.forEach((o) => o())
     }
   },
+  later: {
+    call: (ch, ...args) => {
+      if (!LATER_CHANNEL.test(ch)) return Promise.reject(new Error('Unknown action: ' + ch))
+      return call(ch, ...args)
+    },
+    on: (ch, cb) => (LATER_CHANNEL.test(ch) ? listen(ch, cb) : () => {})
+  },
   v1a: {
     songTags: () => call('v1a:songTags'),
     looks: {
@@ -241,7 +252,8 @@ const api: ZamarApi = {
       open: () => call('system:updates:open'),
       onChange: (cb) => listen('system:updates', cb)
     }
-  }
+  },
+  v2: v2Api
 }
 
 contextBridge.exposeInMainWorld('zamar', api)

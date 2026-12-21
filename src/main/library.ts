@@ -109,8 +109,21 @@ export function pruneBackups(dir: string, now = new Date()): string[] {
 
 // ---------------------------------------------------------------- settings
 
+let settingKey: (key: string) => string = (key) => key
+
+/**
+ * Campuses (src/main/later/roles.ts) keep their own look and logo: they move
+ * those settings to a key of their own. A campus that has not changed one yet
+ * reads the usual one.
+ */
+export function setSettingKeys(map: (key: string) => string): void {
+  settingKey = map
+}
+
 export function getSetting<T>(lib: Library, key: string, fallback: T): T {
-  const row = lib.db.prepare('SELECT value FROM settings WHERE key = ?').get(key) as { value: string } | undefined
+  const own = settingKey(key)
+  const get = (k: string) => lib.db.prepare('SELECT value FROM settings WHERE key = ?').get(k) as { value: string } | undefined
+  const row = get(own) ?? (own !== key ? get(key) : undefined)
   if (!row) return fallback
   try {
     return JSON.parse(row.value) as T
@@ -122,5 +135,5 @@ export function getSetting<T>(lib: Library, key: string, fallback: T): T {
 export function setSetting(lib: Library, key: string, value: unknown): void {
   lib.db
     .prepare('INSERT INTO settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
-    .run(key, JSON.stringify(value))
+    .run(settingKey(key), JSON.stringify(value))
 }

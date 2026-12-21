@@ -15,11 +15,18 @@ import { SongReport } from './SongsV2'
 import { ImportDialog } from './ImportDialog'
 import { SettingsDialog } from './SettingsDialog'
 import { MediaPanel } from './MediaPanel'
+import { TestPatternBar } from './v2/TestPatterns'
 import { PictureFinder } from './PictureFinder'
 import { CropDialog } from './CropDialog'
 import { HelpDialog } from './HelpDialog'
 import { SafetyPanel } from './safety/SafetyPanel'
 import { refuseIfLocked, useLock } from './safety/store'
+import { LaterToolbar } from './later'
+import { can, onRolesChanged, refuseByRole, useRoles } from './later/roles'
+import { offerAddonFile } from './later/addons'
+import { SpanScreenNote } from './later/span'
+import { ListenCards } from './later/listen'
+import { PreacherToast } from './v2/PreacherToast'
 import { TextSlideDialog } from './v1a/TextSlideDialog'
 import { ItemExtras, LookSwitch } from './v1a/ItemExtras'
 import type { TextItemRef } from '../../shared/v1a'
@@ -63,6 +70,7 @@ export function App() {
   const shortcuts = useShortcuts()
   const update = useUpdate()
   const [tour, setTour] = useState<'offer' | 'on' | null>(null)
+  const roles = useRoles()
   const songSearch = useRef<HTMLInputElement>(null)
   const bibleInput = useRef<HTMLInputElement>(null)
 
@@ -87,7 +95,9 @@ export function App() {
         setLibraryVersion((v) => v + 1)
         setTab('media')
         void select({ kind: 'media', mediaId: m.id })
-      })
+      }),
+      // An add-on was added, turned on or off, or removed: lists show or hide its things.
+      api.later.on('addons:changed', () => setLibraryVersion((v) => v + 1))
     ]
     return () => offs.forEach((o) => o())
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -96,6 +106,13 @@ export function App() {
   async function loadServices(preferId?: number) {
     let list = await api.services.list()
     if (!list.length) {
+      // Someone who may not make lists (or nobody signed in yet) just sees none until a list exists.
+      if (!can('services:create')) {
+        setServices([])
+        setServiceId(null)
+        setItems([])
+        return
+      }
       await api.services.create(t('header.firstServiceName'))
       list = await api.services.list()
     }
@@ -103,7 +120,28 @@ export function App() {
     const remembered = preferId ?? Number(localStorage.getItem('zamar.service'))
     const id = list.find((s) => s.id === remembered)?.id ?? list[0].id
     setServiceId(id)
+    return id
   }
+
+  // Someone signed in, or this computer moved to another campus: its lists, and what may be changed.
+  useEffect(
+    () =>
+      onRolesChanged(() => {
+        void loadServices()
+        setLibraryVersion((v) => v + 1)
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  )
+  // Version 2: songs or lists changed from outside this window (another computer
+  // through the shared folder, or Planning Center). Reload them; the big screen keeps what it shows.
+  async function reloadLists(preferId?: number) {
+    setLibraryVersion((v) => v + 1)
+    const id = await loadServices(preferId)
+    // Nothing comes back when this person may not see or make any list (permissions on).
+    if (id != null) setItems(await api.services.items(id))
+  }
+  useEffect(() => api.v2.sync.onChanged(() => void reloadLists()), [])
 
   useEffect(() => {
     if (serviceId == null) return
@@ -276,6 +314,10 @@ export function App() {
       setDragging(false)
       const paths = [...(e.dataTransfer?.files ?? [])].map((f) => api.importer.pathForFile(f)).filter(Boolean)
       if (!paths.length) return
+      // An add-on asks "Add this?" itself instead of going through bringing in files.
+      const addon = paths.find((p) => /\.zamaraddon$/i.test(p))
+      if (addon) return offerAddonFile(addon)
+      if (refuseByRole('import:openPaths')) return
       setDialog('import')
       try {
         const p = await api.importer.openPaths(paths)
@@ -370,7 +412,7 @@ export function App() {
                   {s.name}
                 </option>
               ))}
-              <option value="new">{t('header.newService')}</option>
+              {can('services:create', roles) ? <option value="new">{t('header.newService')}</option> : null}
             </select>
           </label>
           <LookSwitch onTheme={setTheme} />
@@ -391,7 +433,9 @@ export function App() {
               <rect x="2" y="4" width="20" height="13" rx="2" />
               <path d="M8 21h8M12 17v4" />
             </svg>
-            {display?.projectorOn
+            {display?.span ? (
+              <SpanScreenNote status={display} />
+            ) : display?.projectorOn
               ? t('screen.on', { screen: activeScreen?.label ?? t('screen.second') })
               : projectorScreens < 2
                 ? t('screen.one')
@@ -409,6 +453,7 @@ export function App() {
             </button>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }} data-tour="screen-buttons">
+            <LaterToolbar />
             {topButton(t('header.black'), t('header.blackHint'), keysText(shortcuts, 'black'), live.black, () => void api.live.setBlack(!live.black))}
             {topButton(t('header.clear'), t('header.clearHint'), keysText(shortcuts, 'clear'), live.clear, () => void api.live.setClear(!live.clear))}
             {topButton(t('nobg.button'), t('nobg.hint'), keysText(shortcuts, 'clearBackground'), !!live.noBackground, () => void api.v1a.setNoBackground(!live.noBackground))}
@@ -448,7 +493,7 @@ export function App() {
               <button role="tab" aria-selected={tab === 'slides'} className={`tab ${tab === 'slides' ? 'active' : ''}`} onClick={() => setTab('slides')}>
                 {t('tab.slides')}
               </button>
-              <button className="tab" onClick={() => refuseIfLocked(lock) || setDialog('import')}>
+              <button className="tab" onClick={() => refuseIfLocked(lock) || refuseByRole('import:pick') || setDialog('import')}>
                 {t('tab.import')}
               </button>
             </div>
@@ -458,7 +503,7 @@ export function App() {
                 version={libraryVersion}
                 selectedSongId={selected?.item.ref.kind === 'song' ? selected.item.ref.songId : null}
                 onPick={(id) => void select({ kind: 'song', songId: id })}
-                onNew={() => refuseIfLocked(lock) || setEditor({ songId: null })}
+                onNew={() => refuseIfLocked(lock) || refuseByRole('songs:save') || setEditor({ songId: null })}
                 onReport={() => setDialog('songReport')}
               />
             ) : tab === 'slides' ? (
@@ -466,10 +511,10 @@ export function App() {
                 version={libraryVersion}
                 selectedId={selected?.item.ref.kind === 'presentation' ? selected.item.ref.presentationId : null}
                 onPick={(id) => void select({ kind: 'presentation', presentationId: id })}
-                onImport={() => refuseIfLocked(lock) || setDialog('import')}
+                onImport={() => refuseIfLocked(lock) || refuseByRole('import:pick') || setDialog('import')}
               />
             ) : tab === 'bible' ? (
-              <BiblePanel inputRef={bibleInput} version={libraryVersion} onPick={(ref) => void select(ref)} />
+              <BiblePanel inputRef={bibleInput} version={libraryVersion} onPick={(ref) => void select(ref)} onListChanged={setItems} />
             ) : (
               <MediaPanel
                 version={libraryVersion}
@@ -482,6 +527,16 @@ export function App() {
                 }}
               />
             )}
+            <ListenCards
+              onShow={async (ref) => {
+                const item = await select(ref)
+                if (item) void api.live.show(item, 0, null)
+              }}
+              onAdd={async (ref) => {
+                const item = await api.items.build(ref)
+                if (item && serviceId != null) setItems(await api.services.add(serviceId, ref, item.title))
+              }}
+            />
           </aside>
 
           <main className="center" data-tour="slides">
@@ -491,7 +546,7 @@ export function App() {
               stage={display?.stage ?? { width: 1920, height: 1080 }}
               live={live}
               onGoLive={goLive}
-              onEdit={(songId) => refuseIfLocked(lock) || setEditor({ songId })}
+              onEdit={(songId) => refuseIfLocked(lock) || refuseByRole('songs:save') || setEditor({ songId })}
               onChanged={() => setLibraryVersion((v) => v + 1)}
               onDeleted={() => {
                 setSelected(null)
@@ -550,7 +605,7 @@ export function App() {
               onAddText={() => setTextDialog({ itemId: null, ref: null })}
               onAddBlank={() => void saveText({ kind: 'text', title: '', slides: [''] }, false, null)}
             />
-            <LivePanel live={live} theme={theme} stage={display?.stage ?? { width: 1920, height: 1080 }} />
+            <LivePanel live={live} theme={theme} stage={display?.stage ?? { width: 1920, height: 1080 }} span={display?.span} />
             <SafetyPanel
               serviceId={serviceId}
               onSettings={() => setDialog('settings')}
@@ -621,6 +676,7 @@ export function App() {
               // An imported schedule made a service list (open it), or an undo may have removed one.
               void loadServices(madeService ?? serviceId ?? undefined)
             }}
+            onShowService={(id) => void reloadLists(id)}
             onPasteLyrics={() => {
               setDialog(null)
               setEditor({ songId: null })
@@ -663,6 +719,9 @@ export function App() {
         ) : null}
         {tour === 'offer' ? <TourOffer onStart={() => setTour('on')} onClose={() => setTour(null)} /> : null}
         {tour === 'on' ? <Tour onClose={() => setTour(null)} /> : null}
+        <PreacherToast onOpen={() => setTab('bible')} />
+        {/* Version 2: a test pattern is on the big screen. */}
+        <TestPatternBar />
         {textDialog ? (
           <TextSlideDialog
             initial={textDialog.ref}

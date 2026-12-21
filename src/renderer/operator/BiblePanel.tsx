@@ -1,11 +1,14 @@
 import { useEffect, useState, type RefObject } from 'react'
-import type { BibleInfo, BibleQueryResult, ItemRef } from '../../shared/types'
+import type { BibleInfo, BibleQueryResult, ItemRef, ServiceItem } from '../../shared/types'
 import { useUi } from './ui'
+import { PreacherVerses } from './v2/PreacherVerses'
 
 interface Props {
   inputRef: RefObject<HTMLInputElement | null>
   version: number
   onPick(ref: ItemRef): void
+  /** Today's list changed (the preacher's verses were added to it). */
+  onListChanged?(items: ServiceItem[]): void
 }
 
 interface Recent {
@@ -28,7 +31,7 @@ function loadRecent(): Recent[] {
   }
 }
 
-export function BiblePanel({ inputRef, version, onPick }: Props) {
+export function BiblePanel({ inputRef, version, onPick, onListChanged }: Props) {
   const { t, pro } = useUi()
   const [bibles, setBibles] = useState<BibleInfo[]>([])
   const [bibleId, setBibleId] = useState(() => localStorage.getItem('zamar.bible') ?? '')
@@ -52,6 +55,13 @@ export function BiblePanel({ inputRef, version, onPick }: Props) {
   useEffect(() => {
     if (bibleId) localStorage.setItem('zamar.bible', bibleId)
   }, [bibleId])
+
+  // This computer moved to a campus with its own default Bible (src/renderer/operator/later/roles).
+  useEffect(() => {
+    const onDefault = (e: Event) => setBibleId(String((e as CustomEvent<string>).detail))
+    window.addEventListener('zamar:bible', onDefault)
+    return () => window.removeEventListener('zamar:bible', onDefault)
+  }, [])
 
   useEffect(() => {
     localStorage.setItem('zamar.bible2', secondId)
@@ -117,6 +127,7 @@ export function BiblePanel({ inputRef, version, onPick }: Props) {
 
   return (
     <div className="panel">
+      <PreacherVerses bibleId={bibleId} second={second} bibleName={bibles.find((b) => b.id === bibleId)?.abbreviation ?? ''} onPick={(ref, label) => pick(ref, label)} onListChanged={onListChanged} />
       <label className="field">
         {t('bible.search')}
         <input

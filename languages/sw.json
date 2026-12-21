@@ -2637,6 +2637,622 @@
       "pro": "Hakuna kitu kwenye projekta: angalia kichwa. “Skrini moja tu imepatikana” inamaanisha kompyuta inaakisi au kebo imetoka; “Projekta imezimwa” inamaanisha ilizimwa katika Mipangilio.\nZamar ilifungika ghafla: iwashe tena. Hufunguka tena kwenye slaidi iliyokuwa ikionyeshwa.\nSimu haiwezi kuunganishwa: hakikisha vifaa vyote viwili viko kwenye mtandao mmoja, si Wi-Fi ya wageni, na uruhusu Zamar kupitia firewall ikiulizwa.\nUtafutaji wa picha unashindwa: kagua muunganisho wa intaneti na ufunguo katika Mipangilio.",
       "simple": "Hakuna kitu kwenye skrini kubwa? Angalia juu ya Zamar. Inakuambia kama skrini kubwa haijachomekwa.\nZamar ilifungika kwa bahati mbaya? Ifungue tena. Inarudi kwenye slaidi ile ile.\nSimu haiunganishwi? Hakikisha inatumia Wi-Fi ile ile na kompyuta hii.\nUtafutaji wa picha haufanyi kazi? Kagua intaneti."
     },
+    "import.serviceWill": {
+      "pro": "Ratiba hii pia inakuwa mpangilio wa ibada “{name}” (vipengele {n}).",
+      "simple": "Pia utapata orodha ya ibada inayoitwa “{name}”, yenye nyimbo hizi kwa mpangilio."
+    },
+    "import.serviceSkipped": {
+      "pro": "Vimeachwa (si nyimbo): {names}",
+      "simple": "Sehemu hizi si nyimbo, kwa hiyo zimeachwa: {names}"
+    },
+    "import.serviceMade": {
+      "pro": "Mpangilio wa ibada “{name}” uko tayari, na nyimbo kwa mpangilio.",
+      "simple": "Orodha yako “{name}” iko tayari, na nyimbo kwa mpangilio."
+    },
+    "import.videos": {
+      "pro": "Video {n} zinakuja pamoja na kucheza kwenye slaidi zake.",
+      "simple": "Video {n} zitacheza kwenye slaidi zake."
+    },
+    "import.videosMissing": {
+      "pro": "Video hizi haziko ndani ya faili, kwa hiyo haziwezi kuja: {names}. Ziongeze kwenye Midia.",
+      "simple": "Video hizi haziko ndani ya faili: {names}. Ziongeze mwenyewe kwenye Picha."
+    },
+    "import.videosOdd": {
+      "pro": "Zamar haiwezi kucheza video hizi: {names}. Zihifadhi kama .mp4 na uziongeze kwenye Midia.",
+      "simple": "Zamar haiwezi kucheza video hizi: {names}. Zihifadhi kama .mp4 na uziongeze kwenye Picha."
+    },
+    "import.videosAdded": {
+      "pro": "Video {n} kutoka kwenye slaidi zimeongezwa kwenye Midia.",
+      "simple": "Video {n} kutoka kwenye slaidi zimeongezwa kwenye Picha."
+    },
+    "editor.undo": {
+      "pro": "↶ Tendua",
+      "simple": "↶ Tendua"
+    },
+    "editor.redo": {
+      "pro": "↷ Rudia",
+      "simple": "↷ Rudia"
+    },
+    "editor.undoHint": {
+      "pro": "Tendua ({key}+Z)",
+      "simple": "Rudisha badiliko la mwisho ({key}+Z)"
+    },
+    "editor.redoHint": {
+      "pro": "Rudia ({key}+Shift+Z)",
+      "simple": "Rudisha badiliko tena ({key}+Shift+Z)"
+    },
+    "settings.rtl": {
+      "pro": "Kulia kwenda kushoto",
+      "simple": "Maandishi ya kulia kwenda kushoto"
+    },
+    "settings.rtlAuto": {
+      "pro": "Otomatiki (kwa kila mstari)",
+      "simple": "Jitambulie yenyewe"
+    },
+    "settings.rtlOn": {
+      "pro": "Daima",
+      "simple": "Daima"
+    },
+    "settings.rtlOff": {
+      "pro": "Kamwe",
+      "simple": "Kamwe"
+    },
+    "settings.rtlHint": {
+      "pro": "Mistari ya Kiarabu, Kiebrania, Kiurdu na Kiajemi husomwa kutoka kulia kwenda kushoto. Otomatiki hutambua kila mstari.",
+      "simple": "Kiarabu, Kiebrania, Kiurdu na Kiajemi husomwa kutoka kulia kwenda kushoto. Zamar hupata mistari hiyo yenyewe."
+    },
+    "bible.third": {
+      "pro": "Tafsiri ya tatu",
+      "simple": "Biblia ya tatu"
+    },
+    "bible.layout": {
+      "pro": "Mpangilio wa tafsiri",
+      "simple": "Onyesha Biblia"
+    },
+    "bible.layoutUnder": {
+      "pro": "Moja juu ya nyingine",
+      "simple": "Moja chini ya nyingine"
+    },
+    "bible.layoutSide": {
+      "pro": "Kando kwa kando (safu)",
+      "simple": "Kando kwa kando"
+    },
+    "sys.key.next": {
+      "pro": "Slaidi inayofuata",
+      "simple": "Slaidi inayofuata"
+    },
+    "sys.key.prev": {
+      "pro": "Slaidi iliyotangulia",
+      "simple": "Slaidi iliyotangulia"
+    },
+    "sys.key.black": {
+      "pro": "Skrini nyeusi (washa/zima)",
+      "simple": "Skrini tupu (washa/zima)"
+    },
+    "sys.key.clear": {
+      "pro": "Ondoa maandishi (washa/zima)",
+      "simple": "Ficha maneno (washa/zima)"
+    },
+    "sys.key.hideWords": {
+      "pro": "Ondoa maandishi",
+      "simple": "Ficha maneno"
+    },
+    "sys.key.clearBackground": {
+      "pro": "Ondoa mandharinyuma (washa/zima)",
+      "simple": "Ficha picha (washa/zima)"
+    },
+    "sys.key.logo": {
+      "pro": "Skrini ya nembo (washa/zima)",
+      "simple": "Onyesha nembo (washa/zima)"
+    },
+    "sys.key.findSong": {
+      "pro": "Tafuta nyimbo",
+      "simple": "Tafuta wimbo"
+    },
+    "sys.key.findBible": {
+      "pro": "Tafuta Biblia",
+      "simple": "Tafuta mstari wa Biblia"
+    },
+    "sys.key.help": {
+      "pro": "Msaada",
+      "simple": "Msaada"
+    },
+    "sys.key.slideNumber": {
+      "pro": "Nenda moja kwa moja kwenye slaidi 1 hadi 9",
+      "simple": "Nenda moja kwa moja kwenye slaidi 1 hadi 9"
+    },
+    "sys.keys.title": {
+      "pro": "Njia za mkato za kibodi",
+      "simple": "Vitufe vya kibodi"
+    },
+    "sys.keys.hint": {
+      "pro": "Bofya kitufe ili kukibadilisha, kisha bonyeza kitufe kipya. “+ Ongeza kitufe” huipa kitendo kitufe cha pili.",
+      "simple": "Bofya kitufe ili kukibadilisha, kisha bonyeza kitufe kipya."
+    },
+    "sys.keys.proOnly": {
+      "pro": "Badili hadi Pro ili kubadilisha vitufe hivi.",
+      "simple": "Badili hadi Pro juu ya dirisha ili kubadilisha vitufe hivi."
+    },
+    "sys.keys.action": {
+      "pro": "Kitendo",
+      "simple": "Kinachofanya"
+    },
+    "sys.keys.keys": {
+      "pro": "Vitufe",
+      "simple": "Vitufe"
+    },
+    "sys.keys.fixed": {
+      "pro": "hakibadiliki",
+      "simple": "hakiwezi kubadilishwa"
+    },
+    "sys.keys.add": {
+      "pro": "+ Ongeza kitufe",
+      "simple": "+ Ongeza kitufe"
+    },
+    "sys.keys.press": {
+      "pro": "Bonyeza kitufe kipya…",
+      "simple": "Bonyeza kitufe kipya sasa…"
+    },
+    "sys.keys.remove": {
+      "pro": "Ondoa kitufe hiki",
+      "simple": "Ondoa kitufe hiki"
+    },
+    "sys.keys.change": {
+      "pro": "Bofya kubadilisha",
+      "simple": "Bofya kubadilisha"
+    },
+    "sys.keys.reset": {
+      "pro": "Rudisha vitufe vya kawaida",
+      "simple": "Tumia vitufe vya kawaida tena"
+    },
+    "sys.keys.resetDone": {
+      "pro": "Vitufe vya kawaida vimerudi.",
+      "simple": "Vitufe vya kawaida vimerudi."
+    },
+    "sys.keys.saved": {
+      "pro": "Imehifadhiwa",
+      "simple": "Imehifadhiwa"
+    },
+    "sys.keys.never": {
+      "pro": "Kitufe hicho hutumika kusogea ndani ya dirisha, kwa hiyo hakiwezi kutumika. Chagua kitufe kingine.",
+      "simple": "Kitufe hicho hutumika kusogea ndani ya dirisha, kwa hiyo hakiwezi kutumika. Chagua kitufe kingine."
+    },
+    "sys.keys.reserved": {
+      "pro": "{key} kimehifadhiwa (nakili, bandika, kuza, funga…). Chagua kitufe kingine.",
+      "simple": "Kompyuta tayari inatumia {key}. Chagua kitufe kingine."
+    },
+    "sys.keys.slideNumber": {
+      "pro": "Vitufe vya namba 1 hadi 9 huruka kwenye slaidi. Chagua kitufe kingine.",
+      "simple": "Vitufe vya namba 1 hadi 9 huruka kwenye slaidi. Chagua kitufe kingine."
+    },
+    "sys.keys.needsModifier": {
+      "pro": "Hiki pia hufanya kazi wakati wa kuandika, kwa hiyo kinahitaji Ctrl, Alt au kitufe cha kazi (F1–F12).",
+      "simple": "Kitufe hiki pia hufanya kazi wakati wa kuandika, kwa hiyo shikilia Ctrl au Alt pamoja nacho, au tumia F1 hadi F12."
+    },
+    "sys.keys.onlyKey": {
+      "pro": "{key} ndicho kitufe pekee cha “{action}”. Kwanza kipe kitendo hicho kitufe kingine.",
+      "simple": "{key} ndicho kitufe pekee cha “{action}”. Badilisha hicho kwanza."
+    },
+    "sys.keys.conflict": {
+      "pro": "{key} tayari kinatumika kwa “{action}”. Kitumie hapa badala yake?",
+      "simple": "{key} tayari hufanya “{action}”. Kitumie kwa hiki badala yake?"
+    },
+    "sys.keys.useHere": {
+      "pro": "Ndiyo, kitumie hapa",
+      "simple": "Ndiyo, kitumie hapa"
+    },
+    "sys.keys.conflicts": {
+      "pro": "Mgongano: {key} kimewekwa kwa zaidi ya kitendo kimoja.",
+      "simple": "{key} kimewekwa kwa mambo mawili. Badilisha mojawapo."
+    },
+    "sys.foot.or": {
+      "pro": "au",
+      "simple": "au"
+    },
+    "sys.foot.next": {
+      "pro": "{key} slaidi inayofuata",
+      "simple": "{key} slaidi inayofuata"
+    },
+    "sys.foot.prev": {
+      "pro": "{key} iliyotangulia",
+      "simple": "{key} iliyotangulia"
+    },
+    "sys.foot.black": {
+      "pro": "{key} skrini nyeusi",
+      "simple": "{key} skrini tupu"
+    },
+    "sys.foot.clear": {
+      "pro": "{key} ondoa maandishi",
+      "simple": "{key} ficha maneno"
+    },
+    "sys.foot.nobg": {
+      "pro": "{key} ondoa mandharinyuma",
+      "simple": "{key} ficha picha"
+    },
+    "sys.foot.logo": {
+      "pro": "{key} skrini ya nembo",
+      "simple": "{key} onyesha nembo"
+    },
+    "sys.foot.find": {
+      "pro": "{key} tafuta wimbo",
+      "simple": "{key} tafuta wimbo"
+    },
+    "sys.foot.bible": {
+      "pro": "{key} Biblia",
+      "simple": "{key} Biblia"
+    },
+    "sys.update.section": {
+      "pro": "Masasisho",
+      "simple": "Matoleo mapya ya Zamar"
+    },
+    "sys.update.title": {
+      "pro": "Toleo jipya linapatikana",
+      "simple": "Zamar mpya iko tayari"
+    },
+    "sys.update.body": {
+      "pro": "Zamar {version} inapatikana (una {current}). Ipakue kutoka kwenye tovuti wakati unaofaa, si wakati wa ibada.",
+      "simple": "Zamar {version} imetoka. Una {current}. Ipate kutoka kwenye tovuti ya Zamar baada ya ibada."
+    },
+    "sys.update.get": {
+      "pro": "Fungua ukurasa wa kupakua",
+      "simple": "Fungua tovuti ya Zamar"
+    },
+    "sys.update.later": {
+      "pro": "Ondoa",
+      "simple": "Si sasa"
+    },
+    "sys.update.setting": {
+      "pro": "Tafuta toleo jipya mara moja kwa siku (inahitaji intaneti)",
+      "simple": "Tafuta Zamar mpya mara moja kwa siku (inahitaji intaneti)"
+    },
+    "sys.update.settingHint": {
+      "pro": "Zamar hukuambia hapa tu. Haipakui kitu chochote yenyewe.",
+      "simple": "Zamar hukuambia hapa tu. Haipakui kitu chochote yenyewe."
+    },
+    "sys.update.current": {
+      "pro": "Una Zamar {current}.",
+      "simple": "Una Zamar {current}."
+    },
+    "sys.update.dot": {
+      "pro": "Toleo jipya linapatikana",
+      "simple": "Zamar mpya iko tayari"
+    },
+    "sys.folder.title": {
+      "pro": "Folda ya maktaba na nakala",
+      "simple": "Nyimbo zako zinahifadhiwa wapi"
+    },
+    "sys.folder.where": {
+      "pro": "Folda ya maktaba: {path}",
+      "simple": "Nyimbo na mipangilio yako iko katika: {path}"
+    },
+    "sys.busy": {
+      "pro": "Kwanza ondoa kila kitu kwenye projekta (au bonyeza Nyeusi).",
+      "simple": "Kwanza ondoa kila kitu kwenye skrini kubwa, au iache tupu."
+    },
+    "sys.restarting": {
+      "pro": "Zamar inaanza upya…",
+      "simple": "Zamar inaanza upya…"
+    },
+    "sys.move.button": {
+      "pro": "Hamishia maktaba kwenye folda nyingine…",
+      "simple": "Hamishia nyimbo na mipangilio yangu kwenye folda nyingine…"
+    },
+    "sys.move.explain": {
+      "pro": "Zamar inanakili kila kitu kwenye folda mpya, inakagua kila faili, kisha inaanza upya ikiitumia. Folda ya zamani inabaki hadi uiondoe.",
+      "simple": "Zamar inanakili kila kitu, inakagua nakala, kisha inaanza upya. Folda yako ya zamani inabaki hadi uiondoe."
+    },
+    "sys.move.choose": {
+      "pro": "Chagua folda na uhamishe…",
+      "simple": "Chagua folda mpya…"
+    },
+    "sys.move.pickTitle": {
+      "pro": "Chagua folda mpya ya maktaba",
+      "simple": "Chagua mahali pa kuweka nyimbo zako"
+    },
+    "sys.move.copying": {
+      "pro": "Inanakili… {n}%",
+      "simple": "Inanakili nyimbo zako… {n}%"
+    },
+    "sys.move.checking": {
+      "pro": "Inathibitisha nakala… {n}%",
+      "simple": "Inakagua nakala… {n}%"
+    },
+    "sys.move.done": {
+      "pro": "Imekamilika. Zamar inaanza upya kutoka {path}…",
+      "simple": "Imekamilika. Zamar inaanza upya…"
+    },
+    "sys.move.inside": {
+      "pro": "Chagua folda iliyo nje ya folda ya maktaba ya sasa.",
+      "simple": "Chagua folda nyingine, isiyo ndani ya ile inayotumika sasa."
+    },
+    "sys.move.notEmpty": {
+      "pro": "Folda hiyo tayari ina maktaba ya Zamar. Chagua folda tupu.",
+      "simple": "Folda hiyo tayari ina nyimbo za Zamar. Chagua folda tupu."
+    },
+    "sys.move.space": {
+      "pro": "Hakuna nafasi ya kutosha kwenye diski hiyo.",
+      "simple": "Hakuna nafasi ya kutosha kwenye diski hiyo."
+    },
+    "sys.move.failed": {
+      "pro": "Kunakili kumeshindwa ({detail}). Hakuna kilichobadilishwa: Zamar bado inatumia folda ya zamani.",
+      "simple": "Kunakili hakukufanya kazi. Hakuna kilichobadilika. Zamar bado inatumia folda ya zamani."
+    },
+    "sys.move.movedNote": {
+      "pro": "Maktaba imehamishwa. Folda ya zamani bado iko {path}.",
+      "simple": "Nyimbo zako zimehamia hapa. Folda ya zamani bado iko {path}."
+    },
+    "sys.move.removeOld": {
+      "pro": "Hamishia folda ya zamani kwenye Pipa la Taka",
+      "simple": "Weka folda ya zamani kwenye pipa la taka"
+    },
+    "sys.move.keepOld": {
+      "pro": "Iache",
+      "simple": "Iache"
+    },
+    "sys.move.removedOld": {
+      "pro": "Folda ya zamani iko kwenye pipa la taka.",
+      "simple": "Folda ya zamani iko kwenye pipa la taka."
+    },
+    "sys.move.removeFailed": {
+      "pro": "Zamar haikuweza kuondoa folda ya zamani. Unaweza kuifuta mwenyewe.",
+      "simple": "Zamar haikuweza kuondoa folda ya zamani. Unaweza kuifuta mwenyewe."
+    },
+    "sys.restore.button": {
+      "pro": "Rejesha nakala…",
+      "simple": "Rudi kwenye nakala ya awali…"
+    },
+    "sys.restore.explain": {
+      "pro": "Zamar hutengeneza nakala kila siku. Kurejesha hubadilisha nyimbo zote, ibada na mipangilio kwa nakala hiyo. Hali ya sasa huhifadhiwa kwanza.",
+      "simple": "Zamar huhifadhi nakala kila siku. Kurudi hubadilisha nyimbo, orodha na mipangilio yako kwa nakala hiyo. Zamar kwanza huhifadhi jinsi mambo yalivyo sasa."
+    },
+    "sys.restore.none": {
+      "pro": "Bado hakuna nakala. Zamar hutengeneza moja kila siku inapokuwa wazi.",
+      "simple": "Bado hakuna nakala. Zamar hutengeneza moja kila siku inapokuwa wazi."
+    },
+    "sys.restore.row": {
+      "pro": "{date} · nyimbo {songs} · ibada {services}",
+      "simple": "{date} · nyimbo {songs} · orodha {services}"
+    },
+    "sys.restore.kindUpdate": {
+      "pro": "(kabla ya sasisho)",
+      "simple": "(kabla ya sasisho)"
+    },
+    "sys.restore.kindRestore": {
+      "pro": "(kabla ya kurejesha)",
+      "simple": "(kabla ya kurudi)"
+    },
+    "sys.restore.use": {
+      "pro": "Rejesha",
+      "simple": "Rudi kwenye hii"
+    },
+    "sys.restore.confirm": {
+      "pro": "Badilisha kila kitu kwa nakala ya {date}? Zamar itaanza upya.",
+      "simple": "Rudi kwenye nakala ya {date}? Zamar itaanza upya."
+    },
+    "sys.restore.yes": {
+      "pro": "Rejesha na uanze upya",
+      "simple": "Ndiyo, rudi"
+    },
+    "sys.restore.done": {
+      "pro": "Nakala {file} imerejeshwa. Hali ya kabla tu pia imehifadhiwa kama nakala.",
+      "simple": "Nakala ya awali imerudi. Jinsi mambo yalivyokuwa kabla tu pia imehifadhiwa."
+    },
+    "sys.restore.failed": {
+      "pro": "Nakala haikuweza kurejeshwa. Hakuna kilichobadilishwa.",
+      "simple": "Nakala hiyo haikuweza kurudishwa. Hakuna kilichobadilika."
+    },
+    "sys.restore.broken": {
+      "pro": "Faili hiyo ya nakala imeharibika. Chagua nyingine.",
+      "simple": "Faili hiyo ya nakala imeharibika. Chagua nyingine."
+    },
+    "sys.restore.missing": {
+      "pro": "Nakala hiyo haipo tena. Chagua nyingine.",
+      "simple": "Nakala hiyo haipo tena. Chagua nyingine."
+    },
+    "sys.tour.offerTitle": {
+      "pro": "Ungependa mzunguko mfupi wa kujifunza?",
+      "simple": "Ungependa mzunguko mfupi wa kujifunza?"
+    },
+    "sys.tour.offerBody": {
+      "pro": "Hatua sita fupi zinaonyesha vidhibiti vikuu. Inachukua karibu dakika moja.",
+      "simple": "Hatua sita fupi zinakuonyesha jinsi ya kuweka nyimbo na mistari kwenye skrini kubwa."
+    },
+    "sys.tour.start": {
+      "pro": "Anza mzunguko",
+      "simple": "Nionyeshe"
+    },
+    "sys.tour.noThanks": {
+      "pro": "Hapana, asante",
+      "simple": "Hapana, asante"
+    },
+    "sys.tour.next": {
+      "pro": "Inayofuata",
+      "simple": "Inayofuata"
+    },
+    "sys.tour.back": {
+      "pro": "Nyuma",
+      "simple": "Nyuma"
+    },
+    "sys.tour.skip": {
+      "pro": "Ruka mzunguko",
+      "simple": "Funga mzunguko"
+    },
+    "sys.tour.finish": {
+      "pro": "Maliza",
+      "simple": "Tayari"
+    },
+    "sys.tour.step": {
+      "pro": "Hatua {n} kati ya {total}",
+      "simple": "Hatua {n} kati ya {total}"
+    },
+    "sys.tour.again": {
+      "pro": "Pitia mzunguko tena",
+      "simple": "Nionyeshe mzunguko tena"
+    },
+    "sys.tour.find.title": {
+      "pro": "Tafuta wimbo",
+      "simple": "Tafuta wimbo"
+    },
+    "sys.tour.find.body": {
+      "pro": "Tafuta kwa jina au mstari wowote wa maneno. Vichupo hubadilisha kwenda Biblia, Midia na Mawasilisho.",
+      "simple": "Andika maneno yoyote ya wimbo hapa. Bofya wimbo kuona slaidi zake katikati."
+    },
+    "sys.tour.add.title": {
+      "pro": "Andaa ibada",
+      "simple": "Iongeze kwenye orodha ya leo"
+    },
+    "sys.tour.add.body": {
+      "pro": "Bonyeza “+ Ongeza kwenye ibada” kuweka wimbo au mstari uliochaguliwa kwenye mpangilio upande wa kulia.",
+      "simple": "Bonyeza “+ Ongeza kwenye orodha ya leo”. Wimbo unaingia kwenye orodha upande wa kulia, tayari kwa ibada."
+    },
+    "sys.tour.show.title": {
+      "pro": "Nenda mubashara",
+      "simple": "Ionyeshe kwenye skrini kubwa"
+    },
+    "sys.tour.show.body": {
+      "pro": "Bofya slaidi kuituma kwenye projekta. {key} huenda kwenye slaidi inayofuata.",
+      "simple": "Bofya slaidi kuiweka kwenye skrini kubwa. Bonyeza {key} kwa inayofuata."
+    },
+    "sys.tour.bible.title": {
+      "pro": "Maandiko",
+      "simple": "Mistari ya Biblia"
+    },
+    "sys.tour.bible.body": {
+      "pro": "Fungua kichupo cha Biblia, andika rejea kama Yohana 3:16 na ubonyeze Enter.",
+      "simple": "Bofya Biblia, andika mstari kama Yohana 3:16, kisha bonyeza Enter."
+    },
+    "sys.tour.screen.title": {
+      "pro": "Nyeusi, Ondoa maandishi na Nembo",
+      "simple": "Kitu kikienda vibaya"
+    },
+    "sys.tour.screen.body": {
+      "pro": "Zima mwanga wa projekta, ondoa maandishi lakini acha mandharinyuma, au onyesha nembo kwenye skrini nzima.",
+      "simple": "Bonyeza Skrini tupu ili usionyeshe kitu. Ficha maneno huacha mandharinyuma. Onyesha nembo huonyesha nembo ya kanisa tu."
+    },
+    "sys.tour.help.title": {
+      "pro": "Msaada",
+      "simple": "Msaada uko hapa daima"
+    },
+    "sys.tour.help.body": {
+      "pro": "Bonyeza {key} wakati wowote kwa msaada unaotafutika. Unaweza kupitia mzunguko huu tena kutoka hapo.",
+      "simple": "Bonyeza {key} au bofya Msaada wakati wowote. Unaweza kuona mzunguko huu tena kutoka hapo."
+    },
+    "trs.byLetter": {
+      "pro": "Kwa herufi",
+      "simple": "Herufi kwa herufi"
+    },
+    "fx.typewriter": {
+      "pro": "Taipureta",
+      "simple": "Taipureta"
+    },
+    "fx.letterFade": {
+      "pro": "Herufi kufifia",
+      "simple": "Herufi zinaingia taratibu"
+    },
+    "fx.letterDrop": {
+      "pro": "Herufi kudondoka",
+      "simple": "Herufi zinadondoka"
+    },
+    "fx.underline": {
+      "pro": "Pigia mstari",
+      "simple": "Pigia mstari"
+    },
+    "fx.boldReveal": {
+      "pro": "Funua kwa herufi nzito",
+      "simple": "Kuwa nzito"
+    },
+    "fx.fontColor": {
+      "pro": "Rangi ya herufi",
+      "simple": "Badilisha rangi"
+    },
+    "fx.fillColor": {
+      "pro": "Rangi ya kujaza",
+      "simple": "Angazia"
+    },
+    "fx.lineColor": {
+      "pro": "Rangi ya mstari",
+      "simple": "Ukingo wa rangi"
+    },
+    "fx.colorWave": {
+      "pro": "Wimbi la rangi",
+      "simple": "Wimbi la rangi"
+    },
+    "fx.pathLoop": {
+      "pro": "Kitanzi",
+      "simple": "Zunguka kitanzi"
+    },
+    "fx.pathZigzag": {
+      "pro": "Zigizaga",
+      "simple": "Zigizaga"
+    },
+    "fx.pathBounceIn": {
+      "pro": "Ingia kwa kudunda",
+      "simple": "Ingia kwa kudunda"
+    },
+    "fx.pathCustom": {
+      "pro": "Njia maalum",
+      "simple": "Chora njia yangu mwenyewe"
+    },
+    "trs.repeat": {
+      "pro": "Rudia",
+      "simple": "Mara ngapi"
+    },
+    "trs.repeatOnce": {
+      "pro": "Mara moja",
+      "simple": "Mara moja"
+    },
+    "trs.repeatTimes": {
+      "pro": "Mara {n}",
+      "simple": "Mara {n}"
+    },
+    "trs.repeatNext": {
+      "pro": "Hadi slaidi inayofuata",
+      "simple": "Hadi slaidi inayofuata"
+    },
+    "trs.color": {
+      "pro": "Rangi ya madoido",
+      "simple": "Rangi"
+    },
+    "trs.colorDefault": {
+      "pro": "Dhahabu (chaguo-msingi)",
+      "simple": "Rudi kwenye dhahabu"
+    },
+    "trs.path": {
+      "pro": "Njia ya mwendo",
+      "simple": "Njia ambayo maneno yanapita"
+    },
+    "trs.pathHint": {
+      "pro": "Buruta nukta kuunda njia. Maneno yanafuata mstari na kutulia kwenye nukta ya dhahabu; umbo pekee ndilo muhimu, kwa hiyo bado yanamalizia mahali pao pa kawaida.",
+      "simple": "Buruta nukta kubadilisha njia. Maneno yanafuata mstari na kusimama kwenye nukta ya dhahabu."
+    },
+    "trs.pathAdd": {
+      "pro": "Ongeza nukta",
+      "simple": "Ongeza nukta"
+    },
+    "trs.pathRemove": {
+      "pro": "Ondoa nukta",
+      "simple": "Toa nukta"
+    },
+    "trs.pathReset": {
+      "pro": "Weka upya njia",
+      "simple": "Anza tena"
+    },
+    "trs.pathPoint": {
+      "pro": "Nukta {n}",
+      "simple": "Nukta {n}"
+    },
+    "finder.unsplashCredit": {
+      "pro": "Picha na {name} kwenye Unsplash",
+      "simple": "Picha na {name} kwenye Unsplash"
+    },
+    "finder.unsplashKey": {
+      "pro": "Bandika Access Key (si Secret Key)",
+      "simple": "Bandika Access Key hapa, si Secret Key"
+    },
+    "finder.unsplashSteps": {
+      "pro": "Kwenye Unsplash, chagua New Application, kubali masharti, ipe jina (mf. kanisa lako), kisha nakili Access Key yake.",
+      "simple": "Kwenye Unsplash, bonyeza New Application na ukubali masharti. Ipe jina la kanisa lako. Kisha nakili Access Key."
+    },
     "check.mediaOk": {
       "pro": "Video na faili zote {n} za sauti zinacheza.",
       "simple": "Video na sauti zote zinafanya kazi ({n})."
@@ -3564,6 +4180,654 @@
     "bible.secondNone": {
       "pro": "Hakuna",
       "simple": "Moja tu"
+    },
+    "text.add": {
+      "pro": "+ Slaidi ya maandishi",
+      "simple": "+ Andika slaidi"
+    },
+    "text.addHint": {
+      "pro": "Tangazo, makaribisho au maneno yoyote unayoandika",
+      "simple": "Kwa tangazo, makaribisho au maneno yoyote"
+    },
+    "text.blank": {
+      "pro": "+ Slaidi tupu",
+      "simple": "+ Slaidi tupu"
+    },
+    "text.blankHint": {
+      "pro": "Mandharinyuma na nembo tu, bila maandishi",
+      "simple": "Mandharinyuma tu, bila maneno"
+    },
+    "text.blankName": {
+      "pro": "Slaidi tupu",
+      "simple": "Slaidi tupu"
+    },
+    "text.defaultName": {
+      "pro": "Slaidi ya maandishi",
+      "simple": "Slaidi iliyoandikwa"
+    },
+    "text.slideLabel": {
+      "pro": "Slaidi {n}",
+      "simple": "Slaidi {n}"
+    },
+    "text.kind": {
+      "pro": "Maandishi",
+      "simple": "Maneno"
+    },
+    "text.kindBlank": {
+      "pro": "Tupu",
+      "simple": "Tupu"
+    },
+    "text.newTitle": {
+      "pro": "Slaidi mpya ya maandishi",
+      "simple": "Andika slaidi"
+    },
+    "text.editTitle": {
+      "pro": "Hariri slaidi ya maandishi",
+      "simple": "Badilisha maneno"
+    },
+    "text.name": {
+      "pro": "Jina kwenye mpangilio wa ibada (si lazima)",
+      "simple": "Jina kwenye orodha (unaweza kuliacha tupu)"
+    },
+    "text.namePlaceholder": {
+      "pro": "mf. Karibu, Matangazo, Sadaka",
+      "simple": "mf. Karibu, Matangazo, Sadaka"
+    },
+    "text.slide": {
+      "pro": "Slaidi {n}",
+      "simple": "Slaidi {n}"
+    },
+    "text.placeholder": {
+      "pro": "Andika maneno. Acha tupu kwa slaidi tupu.",
+      "simple": "Andika maneno hapa. Iache tupu kwa slaidi tupu."
+    },
+    "text.addSlide": {
+      "pro": "+ Ongeza slaidi nyingine",
+      "simple": "+ Slaidi moja zaidi"
+    },
+    "text.removeSlide": {
+      "pro": "Ondoa slaidi {n}",
+      "simple": "Ondoa slaidi {n}"
+    },
+    "text.save": {
+      "pro": "Hifadhi",
+      "simple": "Hifadhi"
+    },
+    "text.addToList": {
+      "pro": "Ongeza kwenye ibada",
+      "simple": "Ongeza kwenye orodha"
+    },
+    "text.addAndShow": {
+      "pro": "Ongeza na uende mubashara",
+      "simple": "Ongeza na uonyeshe sasa"
+    },
+    "text.saveAndShow": {
+      "pro": "Hifadhi na uende mubashara",
+      "simple": "Hifadhi na uonyeshe sasa"
+    },
+    "text.edit": {
+      "pro": "Hariri maandishi",
+      "simple": "Badilisha maneno"
+    },
+    "text.tip": {
+      "pro": "Dokezo: Shift+Enter huanza mstari mpya. Maandishi marefu hupungua ili yatoshe kwenye skrini.",
+      "simple": "Maneno marefu hujipunguza yenyewe ili yatoshe."
+    },
+    "service.dragHint": {
+      "pro": "Buruta vipengele kupanga upya",
+      "simple": "Buruta kipengele juu au chini kukisogeza"
+    },
+    "service.dragAria": {
+      "pro": "Sogeza {title}",
+      "simple": "Sogeza {title}"
+    },
+    "rehearse.button": {
+      "pro": "Fanya mazoezi",
+      "simple": "Jizoeze"
+    },
+    "rehearse.hint": {
+      "pro": "Pitia slaidi bila kubadilisha projekta",
+      "simple": "Jaribu slaidi hapa. Skrini kubwa inabaki ilivyo."
+    },
+    "rehearse.banner": {
+      "pro": "MAZOEZI · projekta haifuati. Bado inaonyesha: {shown}",
+      "simple": "MAZOEZI · skrini kubwa haibadiliki. Bado inaonyesha: {shown}"
+    },
+    "rehearse.stop": {
+      "pro": "Acha mazoezi",
+      "simple": "Acha kujizoeza"
+    },
+    "rehearse.panelTitle": {
+      "pro": "Mazoezi (hayako kwenye projekta)",
+      "simple": "Mazoezi (hayako kwenye skrini kubwa)"
+    },
+    "rehearse.nothingShown": {
+      "pro": "hakuna kitu",
+      "simple": "hakuna kitu"
+    },
+    "nobg.button": {
+      "pro": "Ondoa mandharinyuma",
+      "simple": "Ficha picha"
+    },
+    "nobg.hint": {
+      "pro": "Ondoa picha au video ya mandharinyuma, acha maandishi",
+      "simple": "Huacha maneno, huficha picha"
+    },
+    "nobg.cleared": {
+      "pro": " · mandharinyuma yameondolewa",
+      "simple": " · picha imefichwa"
+    },
+    "foot.nobg": {
+      "pro": "G ondoa mandharinyuma",
+      "simple": "G ficha picha"
+    },
+    "tags.label": {
+      "pro": "Lebo:",
+      "simple": "Makundi:"
+    },
+    "tags.all": {
+      "pro": "Zote",
+      "simple": "Zote"
+    },
+    "tags.searchHint": {
+      "pro": "Andika #lebo kuchuja kwa lebo, mf. #krismasi",
+      "simple": "Andika # na jina la kundi kupata nyimbo hizo tu, kama #krismasi"
+    },
+    "tags.none": {
+      "pro": "Hakuna nyimbo zenye lebo hizi.",
+      "simple": "Hakuna nyimbo katika kundi hilo."
+    },
+    "tags.more": {
+      "pro": "+{n} zaidi",
+      "simple": "+{n} zaidi"
+    },
+    "tags.less": {
+      "pro": "Chache",
+      "simple": "Chache"
+    },
+    "looks.title": {
+      "pro": "Mandhari yaliyohifadhiwa",
+      "simple": "Mionekano iliyohifadhiwa"
+    },
+    "looks.intro": {
+      "pro": "Hifadhi mandhari ya sasa kwa jina, badili kati ya mandhari, au mpe kipengele kimoja cha ibada mandhari yake.",
+      "simple": "Hifadhi mwonekano kwa jina (kama Krismasi), na uubadilishe kwa mbofyo mmoja."
+    },
+    "looks.none": {
+      "pro": "Bado hakuna mandhari yaliyohifadhiwa.",
+      "simple": "Bado hakuna mionekano iliyohifadhiwa."
+    },
+    "looks.namePlaceholder": {
+      "pro": "mf. Krismasi, Pasaka, Usiku wa vijana",
+      "simple": "mf. Krismasi, Pasaka, Usiku wa vijana"
+    },
+    "looks.save": {
+      "pro": "Hifadhi mandhari ya sasa",
+      "simple": "Hifadhi mwonekano huu"
+    },
+    "looks.apply": {
+      "pro": "Tumia",
+      "simple": "Utumie"
+    },
+    "looks.inUse": {
+      "pro": "Ya sasa",
+      "simple": "Inatumika"
+    },
+    "looks.update": {
+      "pro": "Sasisha kutoka ya sasa",
+      "simple": "Badilisha kwa mwonekano huu"
+    },
+    "looks.rename": {
+      "pro": "Badilisha jina",
+      "simple": "Badilisha jina"
+    },
+    "looks.remove": {
+      "pro": "Futa",
+      "simple": "Futa"
+    },
+    "looks.removeYes": {
+      "pro": "Ndiyo, futa",
+      "simple": "Ndiyo, futa"
+    },
+    "looks.full": {
+      "pro": "Kikomo cha mandhari kimefikiwa (40).",
+      "simple": "Huwezi kuhifadhi zaidi ya mionekano 40."
+    },
+    "looks.forItem": {
+      "pro": "Mandhari",
+      "simple": "Mwonekano"
+    },
+    "looks.usual": {
+      "pro": "Mandhari chaguo-msingi",
+      "simple": "Mwonekano wa kawaida"
+    },
+    "looks.forItemHint": {
+      "pro": "Tumia mandhari yaliyohifadhiwa kwa kipengele hiki tu",
+      "simple": "Tumia mwonekano tofauti kwa kipengele hiki tu"
+    },
+    "looks.missingHint": {
+      "pro": "Hifadhi mandhari kwenye Mipangilio kwanza",
+      "simple": "Hifadhi mwonekano kwenye Mipangilio kwanza"
+    },
+    "looks.header": {
+      "pro": "Mandhari",
+      "simple": "Mwonekano"
+    },
+    "looks.headerHint": {
+      "pro": "Badili mandhari ya kila kitu",
+      "simple": "Badilisha mwonekano wa kila slaidi"
+    },
+    "looks.choose": {
+      "pro": "Badili mandhari…",
+      "simple": "Badilisha mwonekano…"
+    },
+    "look.outline": {
+      "pro": "Ukingo wa maandishi",
+      "simple": "Ukingo kuzunguka maneno"
+    },
+    "look.outlineNone": {
+      "pro": "Hakuna",
+      "simple": "Hakuna"
+    },
+    "look.outlineThin": {
+      "pro": "Mwembamba",
+      "simple": "Mwembamba"
+    },
+    "look.outlineMedium": {
+      "pro": "Wa kati",
+      "simple": "Wa kati"
+    },
+    "look.outlineThick": {
+      "pro": "Mnene",
+      "simple": "Mnene"
+    },
+    "look.outlineColor": {
+      "pro": "Rangi ya ukingo",
+      "simple": "Rangi ya ukingo"
+    },
+    "look.logoWhite": {
+      "pro": "Nembo nyeupe (kwa mandharinyuma meusi)",
+      "simple": "Fanya nembo iwe nyeupe (kwa picha nyeusi)"
+    },
+    "fix.today": {
+      "pro": "Kwa leo tu",
+      "simple": "Leo peke yake"
+    },
+    "fix.todayHint": {
+      "pro": "Inabadilisha projekta hadi usiku wa manane tu. Wimbo haubadilishwi.",
+      "simple": "Leo tu. Wimbo wenyewe unabaki vile vile."
+    },
+    "fix.always": {
+      "pro": "Hifadhi kwenye wimbo",
+      "simple": "Rekebisha wimbo kabisa"
+    },
+    "fix.fixedToday": {
+      "pro": "Imerekebishwa kwa leo tu",
+      "simple": "Imebadilishwa kwa leo tu"
+    },
+    "fix.undoToday": {
+      "pro": "Rejesha ya asili",
+      "simple": "Rudisha maneno ya wimbo"
+    },
+    "over.who": {
+      "pro": "Onyesha kwenye",
+      "simple": "Nani anaona"
+    },
+    "over.whoAll": {
+      "pro": "Projekta na skrini ya jukwaa",
+      "simple": "Kila mtu"
+    },
+    "over.whoStage": {
+      "pro": "Skrini ya jukwaa tu",
+      "simple": "Skrini ya waimbaji tu"
+    },
+    "over.stageOnly": {
+      "pro": "(jukwaa tu)",
+      "simple": "(waimbaji tu)"
+    },
+    "help.typed.title": {
+      "pro": "Slaidi za maandishi, matangazo na slaidi tupu",
+      "simple": "Andika tangazo, au ongeza slaidi tupu"
+    },
+    "help.typed.body": {
+      "pro": "Chini ya mpangilio wa ibada, “+ Slaidi ya maandishi” hufungua kisanduku kwa kila slaidi: andika makaribisho, matangazo au ujumbe wa sadaka, ongeza slaidi zaidi, kisha ongeza kwenye ibada au nenda mubashara mara moja. “+ Slaidi tupu” huongeza slaidi yenye mandharinyuma na nembo tu, inafaa kati ya vipengele.\nZote mbili huingia baada ya kipengele ulichochagua. Bofya mojawapo kwenye mpangilio na utumie “Hariri maandishi” kuibadilisha, hata wakati wa ibada na Kufuli ya Jumapili ikiwa imewashwa. Zinasafiri ndani ya faili ya ibada ya .zamar.",
+      "simple": "Chini ya orodha ya leo, bonyeza “+ Andika slaidi”. Andika maneno, kisanduku kimoja kwa kila slaidi. Bonyeza “Ongeza kwenye orodha”, au “Ongeza na uonyeshe sasa”.\n“+ Slaidi tupu” huongeza slaidi yenye mandharinyuma tu. Itumie kati ya nyimbo.\nKubadilisha maneno baadaye, ibofye kwenye orodha na ubonyeze “Badilisha maneno”."
+    },
+    "help.rehearse.title": {
+      "pro": "Hali ya mazoezi",
+      "simple": "Jizoeze bila kubadilisha skrini kubwa"
+    },
+    "help.rehearse.body": {
+      "pro": "Bonyeza Fanya mazoezi (juu kulia) kupitia ibada bila projekta, skrini ya jukwaa, maelezo ya matangazo mubashara au simu kufuata. Projekta inabaki na kile ilichokuwa nacho, kwa mfano muda uliobaki au nembo. Utepe wa rangi ya kahawia-njano unaonyesha kile ambacho bado inaonyesha.\nBonyeza “Acha mazoezi” na Zamar inarudi kwenye kile ukumbi unachokiona. Inafaa nyumbani kwa skrini moja, na kabla ya ibada wakati muda uliobaki unaendelea.",
+      "simple": "Bonyeza Jizoeze juu kulia. Sasa unaweza kupitia nyimbo na slaidi, na skrini kubwa haibadiliki.\nUtepe wa rangi ya kahawia-njano unaonyesha kile ambacho skrini kubwa bado inaonyesha.\nBonyeza “Acha kujizoeza” ukimaliza. Zamar inarudi kwenye kile watu wanachoweza kuona."
+    },
+    "help.tags.title": {
+      "pro": "Tafuta nyimbo kwa lebo",
+      "simple": "Tafuta nyimbo kwa kundi"
+    },
+    "help.tags.body": {
+      "pro": "Zipe nyimbo lebo kwenye kihariri cha wimbo, kwa mfano “krismasi, meza ya Bwana, tenzi”. Lebo zinazotumika zaidi huonekana chini ya utafutaji wa nyimbo: bofya moja kuona nyimbo hizo tu, bofya zaidi kupunguza.\nUnaweza pia kuandika #krismasi au tag:tenzi kwenye utafutaji, na maneno mengine baadaye: “#krismasi furaha”. Kuandika jina la lebo bila # pia hupata nyimbo zenye lebo hiyo.",
+      "simple": "Nyimbo zinaweza kuwa katika makundi, kama krismasi au meza ya Bwana. Chini ya utafutaji wa nyimbo, bofya kundi kuona nyimbo hizo tu.\nUnaweza pia kuandika # na jina la kundi kwenye utafutaji, kama #krismasi.\nMakundi huwekwa unapobadilisha wimbo (Pro huonyesha kisanduku)."
+    },
+    "help.looks.title": {
+      "pro": "Mandhari yaliyohifadhiwa, ukingo na nembo nyeupe",
+      "simple": "Mionekano iliyohifadhiwa"
+    },
+    "help.looks.body": {
+      "pro": "Kwenye Mipangilio, weka fonti, rangi na mandharinyuma, kisha “Hifadhi mandhari ya sasa” kwa jina kama Krismasi au Vijana. Badili mandhari kwa mbofyo mmoja kutoka Mipangilio au menyu ya mandhari juu.\nKumpa kipengele kimoja cha ibada mandhari yake, kichague kwenye mpangilio wa ibada na uchague mandhari kando ya jina lake; kipengele huonyesha ◐ kwenye mpangilio.\nUkingo wa maandishi huchora mstari kuzunguka herufi ili zisomeke juu ya picha zenye vitu vingi. Nembo nyeupe hufanya nembo yoyote iwe nyeupe kwa mandharinyuma meusi.",
+      "simple": "Kwenye Mipangilio, chagua rangi na mandharinyuma unayopenda. Kisha andika jina, kama Krismasi, na ubonyeze “Hifadhi mwonekano huu”.\nBaadaye, uchague kwenye menyu ya juu kubadilisha kila slaidi kwa mara moja.\nUnaweza pia kumpa kipengele kimoja kwenye orodha ya leo mwonekano wake. Kibofye kwenye orodha, kisha chagua mwonekano kando ya jina lake."
+    },
+    "help.hidepicture.title": {
+      "pro": "Ondoa mandharinyuma tu",
+      "simple": "Ficha picha, acha maneno"
+    },
+    "help.hidepicture.body": {
+      "pro": "Ondoa mandharinyuma (kitufe G) huondoa picha au video ya mandharinyuma, au kipengele cha picha au video cha skrini nzima, na kuacha maandishi juu ya rangi tupu ya mandhari. Sauti inaendelea. Bonyeza tena kurudisha mandharinyuma; kuonyesha picha au video mpya pia huyarudisha.\nUjumbe unaweza kwenda kwenye skrini ya jukwaa tu: kwenye Muda uliobaki na ujumbe, chagua “Skrini ya jukwaa tu”, mf. “Kiitikio mara mbili zaidi”.\nRekebisha kosa kwenye skrini sasa kunaweza kuhifadhi kwenye wimbo au kubadilisha kwa leo tu.",
+      "simple": "Bonyeza “Ficha picha” (au kitufe G) kuficha picha inayosonga au yenye vitu vingi. Maneno yanabaki.\nBonyeza tena kurudisha picha.\nUjumbe unaweza kwenda kwenye skrini ya waimbaji tu. Chagua “Skrini ya waimbaji tu” unapouandika."
+    },
+    "editor2.first": {
+      "pro": "Lugha kuu",
+      "simple": "Maneno"
+    },
+    "editor2.second": {
+      "pro": "Lugha ya pili",
+      "simple": "Lugha ya pili"
+    },
+    "editor2.secondHint": {
+      "pro": "Andika wimbo huo huo kwa lugha nyingine ukitumia majina yale yale ya sehemu ([Verse 1], [Chorus]). Kila slaidi inaonyesha mistari inayolingana ya zote mbili.",
+      "simple": "Andika wimbo tena kwa lugha nyingine. Tumia majina yale yale ya sehemu, kama [Verse 1] na [Chorus]. Kila slaidi kisha inaonyesha zote mbili."
+    },
+    "editor2.copyParts": {
+      "pro": "Anza na majina ya sehemu",
+      "simple": "Nakili majina ya sehemu kuanza"
+    },
+    "editor2.uneven": {
+      "pro": "{part}: mistari {a} hapa, {b} kwa lugha kuu. Mistari inagawanywa sawasawa.",
+      "simple": "{part} ina mistari {a} hapa na {b} kwa lugha ya kwanza. Zamar inaigawa sawasawa."
+    },
+    "editor2.missing": {
+      "pro": "Hakuna maandishi ya lugha ya pili kwa: {parts}",
+      "simple": "Bado haijaandikwa: {parts}"
+    },
+    "editor2.secondOff": {
+      "pro": "Lugha za pili zimefichwa kwenye Mipangilio, kwa hiyo slaidi zinaonyesha lugha kuu tu.",
+      "simple": "Mipangilio inasema uonyeshe lugha ya kwanza tu, kwa hiyo hii haiko kwenye slaidi."
+    },
+    "editor2.chords": {
+      "pro": "Kodi za bendi",
+      "simple": "Kodi za bendi"
+    },
+    "editor2.chordsHint": {
+      "pro": "Weka kila kodi kwenye mabano ya mraba kabla ya silabi yake: [G]Neema [D]ya ajabu. Kodi zinaonekana kwenye skrini ya waimbaji tu, kamwe si kwenye skrini kubwa.",
+      "simple": "Kodi huingia kwenye mabano ya mraba, kama [G]Neema [D]ya ajabu. Bendi pekee ndiyo inayoziona, kamwe si watu ukumbini."
+    },
+    "editor2.keepChords": {
+      "pro": "Acha kodi wakati wa kusafisha",
+      "simple": "Acha kodi wakati wa kupanga"
+    },
+    "editor2.hasChords": {
+      "pro": "Wimbo huu una kodi. Zinabaki kwenye kila mstari usioubadilisha.",
+      "simple": "Wimbo huu una kodi za bendi. Zinabaki kwenye kila mstari usioubadilisha."
+    },
+    "editor2.key": {
+      "pro": "Ufunguo",
+      "simple": "Sauti"
+    },
+    "editor2.keyAuto": {
+      "pro": "otomatiki ({key})",
+      "simple": "imepatikana: {key}"
+    },
+    "editor2.keyNone": {
+      "pro": "haijawekwa",
+      "simple": "haijawekwa"
+    },
+    "editor2.plays": {
+      "pro": "Bendi inapiga kwa {key}",
+      "simple": "Bendi inapiga kwa {key}"
+    },
+    "editor2.steps": {
+      "pro": "nusu hatua {n}",
+      "simple": "hatua {n}"
+    },
+    "editor2.down": {
+      "pro": "Shusha nusu hatua",
+      "simple": "Chini zaidi"
+    },
+    "editor2.up": {
+      "pro": "Panda nusu hatua",
+      "simple": "Juu zaidi"
+    },
+    "editor2.original": {
+      "pro": "Ufunguo wa asili",
+      "simple": "Rudi kama ulivyoandikwa"
+    },
+    "editor2.showChords": {
+      "pro": "Onyesha kodi",
+      "simple": "Onyesha kodi"
+    },
+    "live2.key": {
+      "pro": "Ufunguo {key}",
+      "simple": "Sauti {key}"
+    },
+    "live2.keyHint": {
+      "pro": "Panda au shusha kodi za bendi kwa nusu hatua",
+      "simple": "Fanya kodi za bendi ziwe juu zaidi au chini zaidi"
+    },
+    "use.today": {
+      "pro": "leo",
+      "simple": "leo"
+    },
+    "use.days": {
+      "pro": "siku {n} zilizopita",
+      "simple": "siku {n} zilizopita"
+    },
+    "use.weeks": {
+      "pro": "wiki {n} zilizopita",
+      "simple": "wiki {n} zilizopita"
+    },
+    "use.months": {
+      "pro": "miezi {n} iliyopita",
+      "simple": "miezi {n} iliyopita"
+    },
+    "use.years": {
+      "pro": "miaka {n} iliyopita",
+      "simple": "miaka {n} iliyopita"
+    },
+    "use.last": {
+      "pro": "Ilitumika mwisho {ago}",
+      "simple": "Uliimbwa mwisho {ago}"
+    },
+    "use.never": {
+      "pro": "Bado haujatumika",
+      "simple": "Bado haujaimbwa"
+    },
+    "use.count": {
+      "pro": "Umetumika mara {n}",
+      "simple": "Umeimbwa mara {n}"
+    },
+    "use.history": {
+      "pro": "Matumizi",
+      "simple": "Tulipouimba"
+    },
+    "use.historyHide": {
+      "pro": "Ficha matumizi",
+      "simple": "Ficha tarehe"
+    },
+    "use.songTitle": {
+      "pro": "Matumizi (mapya kwanza)",
+      "simple": "Siku ambazo wimbo huu ulionyeshwa"
+    },
+    "use.inService": {
+      "pro": "katika {name}",
+      "simple": "katika {name}"
+    },
+    "use.remove": {
+      "pro": "Ondoa",
+      "simple": "Toa"
+    },
+    "use.add": {
+      "pro": "Ongeza matumizi",
+      "simple": "Ongeza siku"
+    },
+    "use.addHint": {
+      "pro": "Kwa ibada ambapo wimbo uliimbwa bila Zamar",
+      "simple": "Kwa siku ambayo wimbo uliimbwa bila skrini"
+    },
+    "use.button": {
+      "pro": "Ripoti ya CCLI",
+      "simple": "Nyimbo tulizoimba"
+    },
+    "use.title": {
+      "pro": "Matumizi ya nyimbo na ripoti ya CCLI",
+      "simple": "Nyimbo tulizoimba"
+    },
+    "use.intro": {
+      "pro": "Zamar huhesabu wimbo mara moja kwa kila ibada unapoenda kwenye projekta. Weka hesabu hizi kwenye tovuti ya ripoti ya CCLI, chini ya Digital.",
+      "simple": "Zamar huandika kila wimbo unaoonyeshwa kwenye skrini kubwa, mara moja kwa kila ibada. Kanisa lako linaweza kuhitaji hesabu hizi kwa leseni yake ya nyimbo."
+    },
+    "use.period": {
+      "pro": "Kipindi",
+      "simple": "Muda"
+    },
+    "use.pMonth": {
+      "pro": "Mwezi uliopita",
+      "simple": "Mwezi uliopita"
+    },
+    "use.pQuarter": {
+      "pro": "Miezi 3 iliyopita",
+      "simple": "Miezi 3 iliyopita"
+    },
+    "use.pHalf": {
+      "pro": "Miezi 6 iliyopita",
+      "simple": "Miezi 6 iliyopita"
+    },
+    "use.pYear": {
+      "pro": "Mwaka huu",
+      "simple": "Mwaka huu"
+    },
+    "use.pLastYear": {
+      "pro": "Mwaka jana",
+      "simple": "Mwaka jana"
+    },
+    "use.pAll": {
+      "pro": "Kila kitu",
+      "simple": "Kila kitu"
+    },
+    "use.from": {
+      "pro": "Kuanzia",
+      "simple": "Kuanzia"
+    },
+    "use.to": {
+      "pro": "Hadi",
+      "simple": "Hadi"
+    },
+    "use.colSong": {
+      "pro": "Wimbo",
+      "simple": "Wimbo"
+    },
+    "use.colNumber": {
+      "pro": "Namba ya CCLI",
+      "simple": "Namba ya leseni"
+    },
+    "use.colTimes": {
+      "pro": "Digital",
+      "simple": "Mara zilizoonyeshwa"
+    },
+    "use.colTranslated": {
+      "pro": "Umetafsiriwa",
+      "simple": "Lugha mbili"
+    },
+    "use.colLast": {
+      "pro": "Ulitumika mwisho",
+      "simple": "Uliimbwa mwisho"
+    },
+    "use.total": {
+      "pro": "Nyimbo: {songs} · Matumizi: {n}",
+      "simple": "Nyimbo: {songs} · Mara zilizoonyeshwa: {n}"
+    },
+    "use.missing": {
+      "pro": "Nyimbo zisizo na namba ya wimbo ya CCLI: {n}. Iongeze kwenye kihariri cha wimbo ili ziweze kuripotiwa.",
+      "simple": "Nyimbo ambazo bado hazina namba ya leseni: {n}. Iongeze unapobadilisha wimbo."
+    },
+    "use.none": {
+      "pro": "Hakuna nyimbo zilizotumika katika kipindi hiki.",
+      "simple": "Hakuna nyimbo zilizoonyeshwa katika muda huu."
+    },
+    "use.export": {
+      "pro": "Hifadhi kama CSV…",
+      "simple": "Hifadhi kama jedwali…"
+    },
+    "use.saved": {
+      "pro": "Imehifadhiwa: {file}",
+      "simple": "Imehifadhiwa: {file}"
+    },
+    "use.copy": {
+      "pro": "Nakili kama maandishi",
+      "simple": "Nakili kama maandishi"
+    },
+    "use.copied": {
+      "pro": "Imenakiliwa",
+      "simple": "Imenakiliwa"
+    },
+    "use.openCcli": {
+      "pro": "Fungua ripoti za CCLI",
+      "simple": "Fungua tovuti ya CCLI"
+    },
+    "use.saveTitle": {
+      "pro": "Hifadhi ripoti ya nyimbo",
+      "simple": "Hifadhi ripoti ya nyimbo"
+    },
+    "use.fileName": {
+      "pro": "Ripoti ya nyimbo",
+      "simple": "Ripoti ya nyimbo"
+    },
+    "use.edit": {
+      "pro": "Hariri wimbo",
+      "simple": "Badilisha wimbo"
+    },
+    "songs2.settings": {
+      "pro": "Nyimbo",
+      "simple": "Nyimbo"
+    },
+    "songs2.secondTitle": {
+      "pro": "Nyimbo kwa lugha mbili",
+      "simple": "Nyimbo kwa lugha mbili"
+    },
+    "songs2.lines": {
+      "pro": "Chini ya kila mstari",
+      "simple": "Chini ya kila mstari"
+    },
+    "songs2.block": {
+      "pro": "Chini ya slaidi nzima",
+      "simple": "Zote pamoja chini ya lugha ya kwanza"
+    },
+    "songs2.off": {
+      "pro": "Imefichwa (lugha kuu tu)",
+      "simple": "Onyesha lugha ya kwanza tu"
+    },
+    "songs2.record": {
+      "pro": "Hesabu nyimbo zilizoonyeshwa kwenye projekta (historia ya nyimbo na ripoti ya CCLI)",
+      "simple": "Andika nyimbo tunazoonyesha"
+    },
+    "songs2.recordHint": {
+      "pro": "Huhesabu tu wakati projekta imewashwa na si nyeusi. Wimbo ulioonyeshwa tena ndani ya saa 4 huhesabiwa mara moja.",
+      "simple": "Huhesabu tu wakati skrini kubwa imewashwa. Kuonyesha wimbo tena asubuhi ile ile huhesabiwa mara moja."
+    },
+    "help.songs2.title": {
+      "pro": "Kodi, lugha mbili na ripoti ya CCLI",
+      "simple": "Kodi, lugha mbili na hesabu za nyimbo"
+    },
+    "help.songs2.body": {
+      "pro": "Kodi: ziandike kwenye mabano ya mraba kabla ya silabi, kwa mtindo wa ChordPro: [G]Neema [D/F#]ya ajabu. Faili za ChordPro huhifadhi kodi zake zinapoingizwa, na “Acha kodi wakati wa kusafisha” hugeuza karatasi ya kodi iliyobandikwa kuwa katika umbo hili. Kodi huonekana kwenye skrini ya waimbaji tu.\nUfunguo: weka ufunguo kwenye kihariri cha wimbo, au acha Zamar iusome kutoka kwenye kodi ya kwanza. Vitufe − na + husogeza kila kodi nusu hatua kwa ajili ya bendi yako; badiliko linahifadhiwa kwenye wimbo na pia hufanya kazi Kufuli ya Jumapili ikiwa imewashwa.\nLugha mbili: fungua “Lugha ya pili” kwenye kihariri cha wimbo na uandike wimbo huo huo kwa majina yale yale ya sehemu. Mipangilio huchagua kama iwe chini ya kila mstari, chini ya slaidi nzima, au ifichwe.\nRipoti ya CCLI: Zamar huhesabu wimbo mara moja kwa kila ibada unapoenda kwenye projekta. Fungua “Ripoti ya CCLI” chini ya orodha ya nyimbo, chagua kipindi, kisha nakili hesabu kwenye tovuti ya ripoti ya CCLI au uzihifadhi kama faili ya CSV.",
+      "simple": "Kodi: bendi pekee ndiyo inayoziona, kwenye skrini ya waimbaji. Badili hadi Pro kuziongeza au kuzibadilisha.\nSauti ya bendi: bonyeza − au + kando ya wimbo kuufanya uwe chini zaidi au juu zaidi.\nLugha mbili: bonyeza “Badilisha wimbo”, kisha “Lugha ya pili”. Andika wimbo tena kwa lugha nyingine, ukitumia majina yale yale ya sehemu.\nNyimbo tulizoimba: Zamar huandika kila wimbo unaoonyeshwa kwenye skrini kubwa. Bonyeza “Nyimbo tulizoimba” chini ya orodha ya nyimbo kuona hesabu kwa ajili ya leseni yako ya nyimbo."
+    },
+    "stage2.chords": {
+      "pro": "Onyesha kodi za bendi",
+      "simple": "Onyesha kodi za bendi (wimbo ukiwa nazo)"
+    },
+    "stage2.key": {
+      "pro": "Ufunguo {key}",
+      "simple": "Sauti {key}"
     }
   }
 }

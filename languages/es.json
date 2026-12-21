@@ -2637,6 +2637,622 @@
       "pro": "Nada en el proyector: mire arriba. “Solo se encontró una pantalla” significa que la computadora está duplicando o el cable está suelto; “El proyector está apagado” significa que se apagó en Configuración.\nZamar se cerró inesperadamente: ábralo de nuevo. Vuelve a la diapositiva que se mostraba.\nEl teléfono no se conecta: revise que ambos aparatos estén en la misma red, no en la Wi-Fi de invitados, y permita a Zamar en el cortafuegos cuando se lo pida.\nFalla una búsqueda de imágenes: revise la conexión a internet y la clave en Configuración.",
       "simple": "¿Nada en la pantalla grande? Mire arriba en Zamar. Le dice si la pantalla grande no está conectada.\n¿Zamar se cerró por accidente? Ábralo de nuevo. Vuelve a la misma diapositiva.\n¿El teléfono no se conecta? Revise que use la misma Wi-Fi que esta computadora.\n¿No funciona una búsqueda de imágenes? Revise el internet."
     },
+    "import.serviceWill": {
+      "pro": "Este programa también se convierte en el orden del culto “{name}” ({n} elementos).",
+      "simple": "También tendrá una lista para el culto llamada “{name}”, con estos cantos en orden."
+    },
+    "import.serviceSkipped": {
+      "pro": "Se dejaron fuera (no son cantos): {names}",
+      "simple": "Estas partes no son cantos, así que se dejaron fuera: {names}"
+    },
+    "import.serviceMade": {
+      "pro": "El orden del culto “{name}” está listo, con los cantos en orden.",
+      "simple": "Su lista “{name}” está lista, con los cantos en orden."
+    },
+    "import.videos": {
+      "pro": "{n} videos vienen incluidos y se reproducen en sus diapositivas.",
+      "simple": "{n} videos se reproducirán en sus diapositivas."
+    },
+    "import.videosMissing": {
+      "pro": "Estos videos no están dentro del archivo, así que no se pueden traer: {names}. Agréguelos en Multimedia.",
+      "simple": "Estos videos no están dentro del archivo: {names}. Agréguelos usted mismo en Imágenes."
+    },
+    "import.videosOdd": {
+      "pro": "Zamar no puede reproducir estos videos: {names}. Guárdelos como .mp4 y agréguelos en Multimedia.",
+      "simple": "Zamar no puede reproducir estos videos: {names}. Guárdelos como .mp4 y agréguelos en Imágenes."
+    },
+    "import.videosAdded": {
+      "pro": "Se agregaron a Multimedia {n} videos de las diapositivas.",
+      "simple": "Se agregaron a Imágenes {n} videos de las diapositivas."
+    },
+    "editor.undo": {
+      "pro": "↶ Deshacer",
+      "simple": "↶ Deshacer"
+    },
+    "editor.redo": {
+      "pro": "↷ Rehacer",
+      "simple": "↷ Rehacer"
+    },
+    "editor.undoHint": {
+      "pro": "Deshacer ({key}+Z)",
+      "simple": "Quitar el último cambio ({key}+Z)"
+    },
+    "editor.redoHint": {
+      "pro": "Rehacer ({key}+Shift+Z)",
+      "simple": "Volver a poner el cambio ({key}+Shift+Z)"
+    },
+    "settings.rtl": {
+      "pro": "De derecha a izquierda",
+      "simple": "Escritura de derecha a izquierda"
+    },
+    "settings.rtlAuto": {
+      "pro": "Automático (por línea)",
+      "simple": "Lo detecta solo"
+    },
+    "settings.rtlOn": {
+      "pro": "Siempre",
+      "simple": "Siempre"
+    },
+    "settings.rtlOff": {
+      "pro": "Nunca",
+      "simple": "Nunca"
+    },
+    "settings.rtlHint": {
+      "pro": "Las líneas en árabe, hebreo, urdu y persa se leen de derecha a izquierda. Automático detecta cada línea.",
+      "simple": "El árabe, el hebreo, el urdu y el persa se leen de derecha a izquierda. Zamar encuentra esas líneas por sí mismo."
+    },
+    "bible.third": {
+      "pro": "Tercera versión",
+      "simple": "Tercera Biblia"
+    },
+    "bible.layout": {
+      "pro": "Disposición de las versiones",
+      "simple": "Cómo mostrar las Biblias"
+    },
+    "bible.layoutUnder": {
+      "pro": "Apiladas",
+      "simple": "Una debajo de otra"
+    },
+    "bible.layoutSide": {
+      "pro": "Lado a lado (columnas)",
+      "simple": "Lado a lado"
+    },
+    "sys.key.next": {
+      "pro": "Siguiente diapositiva",
+      "simple": "Siguiente diapositiva"
+    },
+    "sys.key.prev": {
+      "pro": "Diapositiva anterior",
+      "simple": "Diapositiva anterior"
+    },
+    "sys.key.black": {
+      "pro": "Pantalla negra (sí/no)",
+      "simple": "Pantalla en blanco (sí/no)"
+    },
+    "sys.key.clear": {
+      "pro": "Quitar texto (sí/no)",
+      "simple": "Ocultar palabras (sí/no)"
+    },
+    "sys.key.hideWords": {
+      "pro": "Quitar texto",
+      "simple": "Ocultar palabras"
+    },
+    "sys.key.clearBackground": {
+      "pro": "Quitar fondo (sí/no)",
+      "simple": "Ocultar imagen (sí/no)"
+    },
+    "sys.key.logo": {
+      "pro": "Pantalla de logo (sí/no)",
+      "simple": "Mostrar logo (sí/no)"
+    },
+    "sys.key.findSong": {
+      "pro": "Buscar cantos",
+      "simple": "Buscar un canto"
+    },
+    "sys.key.findBible": {
+      "pro": "Buscar en la Biblia",
+      "simple": "Buscar un versículo"
+    },
+    "sys.key.help": {
+      "pro": "Ayuda",
+      "simple": "Ayuda"
+    },
+    "sys.key.slideNumber": {
+      "pro": "Ir directo a la diapositiva 1 a 9",
+      "simple": "Ir directo a la diapositiva 1 a 9"
+    },
+    "sys.keys.title": {
+      "pro": "Atajos de teclado",
+      "simple": "Teclas"
+    },
+    "sys.keys.hint": {
+      "pro": "Haga clic en una tecla para cambiarla y luego pulse la tecla nueva. “+ Agregar tecla” le da a una acción una segunda tecla.",
+      "simple": "Haga clic en una tecla para cambiarla y luego pulse la tecla nueva."
+    },
+    "sys.keys.proOnly": {
+      "pro": "Cambie a Pro para cambiar estas teclas.",
+      "simple": "Cambie a Pro arriba en la ventana para cambiar estas teclas."
+    },
+    "sys.keys.action": {
+      "pro": "Acción",
+      "simple": "Qué hace"
+    },
+    "sys.keys.keys": {
+      "pro": "Teclas",
+      "simple": "Teclas"
+    },
+    "sys.keys.fixed": {
+      "pro": "fija",
+      "simple": "no se puede cambiar"
+    },
+    "sys.keys.add": {
+      "pro": "+ Agregar tecla",
+      "simple": "+ Agregar tecla"
+    },
+    "sys.keys.press": {
+      "pro": "Pulse la tecla nueva…",
+      "simple": "Pulse ahora la tecla nueva…"
+    },
+    "sys.keys.remove": {
+      "pro": "Quitar esta tecla",
+      "simple": "Quitar esta tecla"
+    },
+    "sys.keys.change": {
+      "pro": "Haga clic para cambiar",
+      "simple": "Haga clic para cambiar"
+    },
+    "sys.keys.reset": {
+      "pro": "Restablecer las teclas estándar",
+      "simple": "Volver a las teclas de siempre"
+    },
+    "sys.keys.resetDone": {
+      "pro": "Las teclas estándar están de vuelta.",
+      "simple": "Las teclas estándar están de vuelta."
+    },
+    "sys.keys.saved": {
+      "pro": "Guardado",
+      "simple": "Guardado"
+    },
+    "sys.keys.never": {
+      "pro": "Esa tecla sirve para moverse por la ventana, así que no se puede usar. Elija otra tecla.",
+      "simple": "Esa tecla sirve para moverse por la ventana, así que no se puede usar. Elija otra tecla."
+    },
+    "sys.keys.reserved": {
+      "pro": "{key} está reservada (copiar, pegar, zoom, salir…). Elija otra tecla.",
+      "simple": "La computadora ya usa {key}. Elija otra tecla."
+    },
+    "sys.keys.slideNumber": {
+      "pro": "Las teclas numéricas 1 a 9 saltan a una diapositiva. Elija otra tecla.",
+      "simple": "Las teclas numéricas 1 a 9 saltan a una diapositiva. Elija otra tecla."
+    },
+    "sys.keys.needsModifier": {
+      "pro": "Esta también funciona mientras se escribe, así que necesita Ctrl, Alt o una tecla de función (F1–F12).",
+      "simple": "Esta tecla también funciona mientras se escribe, así que mantenga Ctrl o Alt con ella, o use F1 a F12."
+    },
+    "sys.keys.onlyKey": {
+      "pro": "{key} es la única tecla para “{action}”. Primero dele otra tecla a esa acción.",
+      "simple": "{key} es la única tecla para “{action}”. Cambie esa primero."
+    },
+    "sys.keys.conflict": {
+      "pro": "{key} ya se usa para “{action}”. ¿Usarla aquí en su lugar?",
+      "simple": "{key} ya hace “{action}”. ¿Usarla para esto en su lugar?"
+    },
+    "sys.keys.useHere": {
+      "pro": "Sí, usarla aquí",
+      "simple": "Sí, usarla aquí"
+    },
+    "sys.keys.conflicts": {
+      "pro": "Conflicto: {key} está asignada a más de una acción.",
+      "simple": "{key} está puesta para dos cosas. Cambie una de ellas."
+    },
+    "sys.foot.or": {
+      "pro": "o",
+      "simple": "o"
+    },
+    "sys.foot.next": {
+      "pro": "{key} siguiente diapositiva",
+      "simple": "{key} siguiente diapositiva"
+    },
+    "sys.foot.prev": {
+      "pro": "{key} anterior",
+      "simple": "{key} anterior"
+    },
+    "sys.foot.black": {
+      "pro": "{key} pantalla negra",
+      "simple": "{key} pantalla en blanco"
+    },
+    "sys.foot.clear": {
+      "pro": "{key} quitar texto",
+      "simple": "{key} ocultar palabras"
+    },
+    "sys.foot.nobg": {
+      "pro": "{key} quitar fondo",
+      "simple": "{key} ocultar imagen"
+    },
+    "sys.foot.logo": {
+      "pro": "{key} pantalla de logo",
+      "simple": "{key} mostrar logo"
+    },
+    "sys.foot.find": {
+      "pro": "{key} buscar canto",
+      "simple": "{key} buscar canto"
+    },
+    "sys.foot.bible": {
+      "pro": "{key} Biblia",
+      "simple": "{key} Biblia"
+    },
+    "sys.update.section": {
+      "pro": "Actualizaciones",
+      "simple": "Nuevas versiones de Zamar"
+    },
+    "sys.update.title": {
+      "pro": "Nueva versión disponible",
+      "simple": "Hay un Zamar nuevo"
+    },
+    "sys.update.body": {
+      "pro": "Zamar {version} está disponible (usted tiene {current}). Descárguelo del sitio web cuando le convenga, no durante un culto.",
+      "simple": "Salió Zamar {version}. Usted tiene {current}. Descárguelo del sitio web de Zamar después del culto."
+    },
+    "sys.update.get": {
+      "pro": "Abrir la página de descarga",
+      "simple": "Abrir el sitio web de Zamar"
+    },
+    "sys.update.later": {
+      "pro": "Descartar",
+      "simple": "Ahora no"
+    },
+    "sys.update.setting": {
+      "pro": "Buscar una nueva versión una vez al día (necesita internet)",
+      "simple": "Buscar un Zamar nuevo una vez al día (necesita internet)"
+    },
+    "sys.update.settingHint": {
+      "pro": "Zamar solo le avisa aquí. Nunca descarga nada por sí mismo.",
+      "simple": "Zamar solo le avisa aquí. Nunca descarga nada por sí mismo."
+    },
+    "sys.update.current": {
+      "pro": "Usted tiene Zamar {current}.",
+      "simple": "Usted tiene Zamar {current}."
+    },
+    "sys.update.dot": {
+      "pro": "Nueva versión disponible",
+      "simple": "Hay un Zamar nuevo"
+    },
+    "sys.folder.title": {
+      "pro": "Carpeta de la biblioteca y copias de seguridad",
+      "simple": "Dónde se guardan sus cantos"
+    },
+    "sys.folder.where": {
+      "pro": "Carpeta de la biblioteca: {path}",
+      "simple": "Sus cantos y su configuración están en: {path}"
+    },
+    "sys.busy": {
+      "pro": "Primero quite todo del proyector (o pulse Negro).",
+      "simple": "Primero quite todo de la pantalla grande, o déjela en blanco."
+    },
+    "sys.restarting": {
+      "pro": "Zamar se está reiniciando…",
+      "simple": "Zamar se está reiniciando…"
+    },
+    "sys.move.button": {
+      "pro": "Mover la biblioteca a otra carpeta…",
+      "simple": "Mover mis cantos y configuración a otra carpeta…"
+    },
+    "sys.move.explain": {
+      "pro": "Zamar copia todo a la carpeta nueva, revisa cada archivo y luego se reinicia usándola. La carpeta antigua se conserva hasta que usted la quite.",
+      "simple": "Zamar copia todo, revisa la copia y luego vuelve a empezar. Su carpeta antigua se queda hasta que usted la quite."
+    },
+    "sys.move.choose": {
+      "pro": "Elegir carpeta y mover…",
+      "simple": "Elegir la carpeta nueva…"
+    },
+    "sys.move.pickTitle": {
+      "pro": "Elija la nueva carpeta de la biblioteca",
+      "simple": "Elija dónde guardar sus cantos"
+    },
+    "sys.move.copying": {
+      "pro": "Copiando… {n}%",
+      "simple": "Copiando sus cantos… {n}%"
+    },
+    "sys.move.checking": {
+      "pro": "Verificando la copia… {n}%",
+      "simple": "Revisando la copia… {n}%"
+    },
+    "sys.move.done": {
+      "pro": "Listo. Zamar se reinicia desde {path}…",
+      "simple": "Listo. Zamar vuelve a empezar…"
+    },
+    "sys.move.inside": {
+      "pro": "Elija una carpeta fuera de la carpeta actual de la biblioteca.",
+      "simple": "Elija otra carpeta, que no esté dentro de la que se usa ahora."
+    },
+    "sys.move.notEmpty": {
+      "pro": "Esa carpeta ya contiene una biblioteca de Zamar. Elija una carpeta vacía.",
+      "simple": "Esa carpeta ya tiene cantos de Zamar. Elija una carpeta vacía."
+    },
+    "sys.move.space": {
+      "pro": "No hay suficiente espacio libre en esa unidad.",
+      "simple": "No hay suficiente lugar en esa unidad."
+    },
+    "sys.move.failed": {
+      "pro": "La copia falló ({detail}). No se cambió nada: Zamar sigue usando la carpeta antigua.",
+      "simple": "La copia no funcionó. No cambió nada. Zamar sigue usando la carpeta antigua."
+    },
+    "sys.move.movedNote": {
+      "pro": "Biblioteca movida. La carpeta antigua sigue en {path}.",
+      "simple": "Sus cantos se movieron aquí. La carpeta antigua sigue en {path}."
+    },
+    "sys.move.removeOld": {
+      "pro": "Mover la carpeta antigua a la papelera de reciclaje",
+      "simple": "Echar la carpeta antigua a la papelera"
+    },
+    "sys.move.keepOld": {
+      "pro": "Conservarla",
+      "simple": "Conservarla"
+    },
+    "sys.move.removedOld": {
+      "pro": "La carpeta antigua está en la papelera.",
+      "simple": "La carpeta antigua está en la papelera."
+    },
+    "sys.move.removeFailed": {
+      "pro": "Zamar no pudo quitar la carpeta antigua. Puede borrarla usted mismo.",
+      "simple": "Zamar no pudo quitar la carpeta antigua. Puede borrarla usted mismo."
+    },
+    "sys.restore.button": {
+      "pro": "Restaurar una copia de seguridad…",
+      "simple": "Volver a una copia anterior…"
+    },
+    "sys.restore.explain": {
+      "pro": "Zamar hace una copia de seguridad cada día. Restaurar reemplaza todos los cantos, cultos y configuración con la copia. Antes se respalda el estado actual.",
+      "simple": "Zamar guarda una copia cada día. Volver atrás reemplaza sus cantos, listas y configuración con esa copia. Zamar primero guarda cómo están las cosas ahora."
+    },
+    "sys.restore.none": {
+      "pro": "Todavía no hay copias de seguridad. Zamar hace una cada día que está abierto.",
+      "simple": "Todavía no hay copias de seguridad. Zamar hace una cada día que está abierto."
+    },
+    "sys.restore.row": {
+      "pro": "{date} · {songs} cantos · {services} cultos",
+      "simple": "{date} · {songs} cantos · {services} listas"
+    },
+    "sys.restore.kindUpdate": {
+      "pro": "(antes de actualizar)",
+      "simple": "(antes de una actualización)"
+    },
+    "sys.restore.kindRestore": {
+      "pro": "(antes de una restauración)",
+      "simple": "(antes de volver atrás)"
+    },
+    "sys.restore.use": {
+      "pro": "Restaurar",
+      "simple": "Volver a esta"
+    },
+    "sys.restore.confirm": {
+      "pro": "¿Reemplazar todo con la copia de seguridad del {date}? Zamar se reiniciará.",
+      "simple": "¿Volver a la copia del {date}? Zamar volverá a empezar."
+    },
+    "sys.restore.yes": {
+      "pro": "Restaurar y reiniciar",
+      "simple": "Sí, volver"
+    },
+    "sys.restore.done": {
+      "pro": "Copia {file} restaurada. El estado justo anterior también se guardó como copia.",
+      "simple": "La copia anterior está de vuelta. Cómo estaba todo justo antes también se guardó."
+    },
+    "sys.restore.failed": {
+      "pro": "No se pudo restaurar la copia de seguridad. No se cambió nada.",
+      "simple": "No se pudo recuperar esa copia. No cambió nada."
+    },
+    "sys.restore.broken": {
+      "pro": "Ese archivo de copia está dañado. Elija otro.",
+      "simple": "Ese archivo de copia está dañado. Elija otro."
+    },
+    "sys.restore.missing": {
+      "pro": "Esa copia ya no está. Elija otra.",
+      "simple": "Esa copia ya no está. Elija otra."
+    },
+    "sys.tour.offerTitle": {
+      "pro": "¿Quiere un recorrido rápido?",
+      "simple": "¿Quiere un recorrido rápido?"
+    },
+    "sys.tour.offerBody": {
+      "pro": "Seis pasos cortos muestran los controles principales. Toma más o menos un minuto.",
+      "simple": "Seis pasos cortos le muestran cómo poner cantos y versículos en la pantalla grande."
+    },
+    "sys.tour.start": {
+      "pro": "Empezar el recorrido",
+      "simple": "Muéstreme"
+    },
+    "sys.tour.noThanks": {
+      "pro": "No, gracias",
+      "simple": "No, gracias"
+    },
+    "sys.tour.next": {
+      "pro": "Siguiente",
+      "simple": "Siguiente"
+    },
+    "sys.tour.back": {
+      "pro": "Atrás",
+      "simple": "Atrás"
+    },
+    "sys.tour.skip": {
+      "pro": "Saltar el recorrido",
+      "simple": "Cerrar el recorrido"
+    },
+    "sys.tour.finish": {
+      "pro": "Terminar",
+      "simple": "Listo"
+    },
+    "sys.tour.step": {
+      "pro": "Paso {n} de {total}",
+      "simple": "Paso {n} de {total}"
+    },
+    "sys.tour.again": {
+      "pro": "Hacer el recorrido otra vez",
+      "simple": "Ver el recorrido otra vez"
+    },
+    "sys.tour.find.title": {
+      "pro": "Buscar un canto",
+      "simple": "Buscar un canto"
+    },
+    "sys.tour.find.body": {
+      "pro": "Busque por título o por cualquier línea de la letra. Las pestañas cambian a Biblia, Multimedia y Presentaciones.",
+      "simple": "Escriba aquí cualquier palabra del canto. Haga clic en un canto para ver sus diapositivas en el centro."
+    },
+    "sys.tour.add.title": {
+      "pro": "Armar el culto",
+      "simple": "Agregarlo a la lista de hoy"
+    },
+    "sys.tour.add.body": {
+      "pro": "Pulse “+ Agregar al culto” para poner el canto o versículo seleccionado en el orden del culto, a la derecha.",
+      "simple": "Pulse “+ Agregar a la lista de hoy”. El canto va a la lista de la derecha, listo para el culto."
+    },
+    "sys.tour.show.title": {
+      "pro": "Proyectar",
+      "simple": "Mostrarlo en la pantalla grande"
+    },
+    "sys.tour.show.body": {
+      "pro": "Haga clic en una diapositiva para enviarla al proyector. {key} pasa a la siguiente diapositiva.",
+      "simple": "Haga clic en una diapositiva para ponerla en la pantalla grande. Pulse {key} para la siguiente."
+    },
+    "sys.tour.bible.title": {
+      "pro": "Escrituras",
+      "simple": "Versículos de la Biblia"
+    },
+    "sys.tour.bible.body": {
+      "pro": "Abra la pestaña Biblia, escriba una referencia como Juan 3:16 y pulse Enter.",
+      "simple": "Haga clic en Biblia, escriba un versículo como Juan 3:16 y pulse Enter."
+    },
+    "sys.tour.screen.title": {
+      "pro": "Negro, Quitar texto y Logo",
+      "simple": "Si algo sale mal"
+    },
+    "sys.tour.screen.body": {
+      "pro": "Ponga el proyector en negro, quite el texto pero deje el fondo, o muestre el logo a pantalla completa.",
+      "simple": "Pulse Pantalla en blanco para no mostrar nada. Ocultar palabras deja el fondo. Mostrar logo muestra solo el logo de la iglesia."
+    },
+    "sys.tour.help.title": {
+      "pro": "Ayuda",
+      "simple": "La ayuda siempre está aquí"
+    },
+    "sys.tour.help.body": {
+      "pro": "Pulse {key} en cualquier momento para ver la ayuda, con búsqueda. Desde ahí puede hacer este recorrido otra vez.",
+      "simple": "Pulse {key} o haga clic en Ayuda en cualquier momento. Desde ahí puede ver este recorrido otra vez."
+    },
+    "trs.byLetter": {
+      "pro": "Por letra",
+      "simple": "Letra por letra"
+    },
+    "fx.typewriter": {
+      "pro": "Máquina de escribir",
+      "simple": "Máquina de escribir"
+    },
+    "fx.letterFade": {
+      "pro": "Fundido por letra",
+      "simple": "Las letras aparecen"
+    },
+    "fx.letterDrop": {
+      "pro": "Caída de letras",
+      "simple": "Las letras caen"
+    },
+    "fx.underline": {
+      "pro": "Subrayado",
+      "simple": "Subrayado"
+    },
+    "fx.boldReveal": {
+      "pro": "Revelar en negrita",
+      "simple": "Poner en negrita"
+    },
+    "fx.fontColor": {
+      "pro": "Color de fuente",
+      "simple": "Cambiar el color"
+    },
+    "fx.fillColor": {
+      "pro": "Color de relleno",
+      "simple": "Resaltar"
+    },
+    "fx.lineColor": {
+      "pro": "Color de línea",
+      "simple": "Contorno de color"
+    },
+    "fx.colorWave": {
+      "pro": "Ola de color",
+      "simple": "Ola de color"
+    },
+    "fx.pathLoop": {
+      "pro": "Bucle",
+      "simple": "Dar una vuelta"
+    },
+    "fx.pathZigzag": {
+      "pro": "Zigzag",
+      "simple": "Zigzag"
+    },
+    "fx.pathBounceIn": {
+      "pro": "Entrar rebotando",
+      "simple": "Entrar rebotando"
+    },
+    "fx.pathCustom": {
+      "pro": "Trayectoria personalizada",
+      "simple": "Dibujar mi propio camino"
+    },
+    "trs.repeat": {
+      "pro": "Repetir",
+      "simple": "Cuántas veces"
+    },
+    "trs.repeatOnce": {
+      "pro": "Una vez",
+      "simple": "Una vez"
+    },
+    "trs.repeatTimes": {
+      "pro": "{n} veces",
+      "simple": "{n} veces"
+    },
+    "trs.repeatNext": {
+      "pro": "Hasta la siguiente diapositiva",
+      "simple": "Hasta la siguiente diapositiva"
+    },
+    "trs.color": {
+      "pro": "Color del efecto",
+      "simple": "Color"
+    },
+    "trs.colorDefault": {
+      "pro": "Dorado (predeterminado)",
+      "simple": "Volver a dorado"
+    },
+    "trs.path": {
+      "pro": "Trayectoria de movimiento",
+      "simple": "El camino de las palabras"
+    },
+    "trs.pathHint": {
+      "pro": "Arrastre los puntos para dar forma a la trayectoria. Las palabras siguen la línea y se detienen en el punto dorado; solo cuenta la forma, así que terminan en su lugar de siempre.",
+      "simple": "Arrastre los puntos para cambiar el camino. Las palabras siguen la línea y se detienen en el punto dorado."
+    },
+    "trs.pathAdd": {
+      "pro": "Agregar punto",
+      "simple": "Agregar un punto"
+    },
+    "trs.pathRemove": {
+      "pro": "Quitar punto",
+      "simple": "Quitar un punto"
+    },
+    "trs.pathReset": {
+      "pro": "Restablecer trayectoria",
+      "simple": "Empezar de nuevo"
+    },
+    "trs.pathPoint": {
+      "pro": "Punto {n}",
+      "simple": "Punto {n}"
+    },
+    "finder.unsplashCredit": {
+      "pro": "Foto de {name} en Unsplash",
+      "simple": "Foto de {name} en Unsplash"
+    },
+    "finder.unsplashKey": {
+      "pro": "Pegue la Access Key (no la Secret Key)",
+      "simple": "Pegue aquí la Access Key, no la Secret Key"
+    },
+    "finder.unsplashSteps": {
+      "pro": "En Unsplash, elija New Application, acepte las condiciones, póngale un nombre (p. ej. su iglesia) y copie su Access Key.",
+      "simple": "En Unsplash, pulse New Application y acepte las condiciones. Póngale el nombre de su iglesia. Luego copie la Access Key."
+    },
     "check.mediaOk": {
       "pro": "Los {n} videos y archivos de sonido se reproducen bien.",
       "simple": "Todos los videos y sonidos funcionan ({n})."
@@ -3564,6 +4180,654 @@
     "bible.secondNone": {
       "pro": "Ninguna",
       "simple": "Solo una"
+    },
+    "text.add": {
+      "pro": "+ Diapositiva de texto",
+      "simple": "+ Escribir una diapositiva"
+    },
+    "text.addHint": {
+      "pro": "Anuncio, bienvenida o cualquier texto que escriba",
+      "simple": "Para un aviso, una bienvenida o cualquier palabra"
+    },
+    "text.blank": {
+      "pro": "+ Diapositiva vacía",
+      "simple": "+ Diapositiva vacía"
+    },
+    "text.blankHint": {
+      "pro": "Solo fondo y logo, sin texto",
+      "simple": "Solo el fondo, sin palabras"
+    },
+    "text.blankName": {
+      "pro": "Diapositiva vacía",
+      "simple": "Diapositiva vacía"
+    },
+    "text.defaultName": {
+      "pro": "Diapositiva de texto",
+      "simple": "Diapositiva escrita"
+    },
+    "text.slideLabel": {
+      "pro": "Diapositiva {n}",
+      "simple": "Diapositiva {n}"
+    },
+    "text.kind": {
+      "pro": "Texto",
+      "simple": "Palabras"
+    },
+    "text.kindBlank": {
+      "pro": "Vacía",
+      "simple": "Vacía"
+    },
+    "text.newTitle": {
+      "pro": "Nueva diapositiva de texto",
+      "simple": "Escribir una diapositiva"
+    },
+    "text.editTitle": {
+      "pro": "Editar diapositiva de texto",
+      "simple": "Cambiar las palabras"
+    },
+    "text.name": {
+      "pro": "Nombre en el orden del culto (opcional)",
+      "simple": "Nombre en la lista (puede dejarlo vacío)"
+    },
+    "text.namePlaceholder": {
+      "pro": "p. ej. Bienvenida, Anuncios, Ofrenda",
+      "simple": "p. ej. Bienvenida, Anuncios, Ofrenda"
+    },
+    "text.slide": {
+      "pro": "Diapositiva {n}",
+      "simple": "Diapositiva {n}"
+    },
+    "text.placeholder": {
+      "pro": "Escriba las palabras. Déjelo vacío para una diapositiva vacía.",
+      "simple": "Escriba aquí las palabras. Déjelo vacío para una diapositiva vacía."
+    },
+    "text.addSlide": {
+      "pro": "+ Agregar otra diapositiva",
+      "simple": "+ Una diapositiva más"
+    },
+    "text.removeSlide": {
+      "pro": "Quitar la diapositiva {n}",
+      "simple": "Quitar la diapositiva {n}"
+    },
+    "text.save": {
+      "pro": "Guardar",
+      "simple": "Guardar"
+    },
+    "text.addToList": {
+      "pro": "Agregar al culto",
+      "simple": "Agregar a la lista"
+    },
+    "text.addAndShow": {
+      "pro": "Agregar y proyectar",
+      "simple": "Agregar y mostrar ya"
+    },
+    "text.saveAndShow": {
+      "pro": "Guardar y proyectar",
+      "simple": "Guardar y mostrar ya"
+    },
+    "text.edit": {
+      "pro": "Editar texto",
+      "simple": "Cambiar las palabras"
+    },
+    "text.tip": {
+      "pro": "Consejo: Shift+Enter empieza una línea nueva. El texto largo se achica para caber en la pantalla.",
+      "simple": "Las palabras largas se achican solas para que quepan."
+    },
+    "service.dragHint": {
+      "pro": "Arrastre los elementos para reordenarlos",
+      "simple": "Arrastre un elemento hacia arriba o abajo para moverlo"
+    },
+    "service.dragAria": {
+      "pro": "Mover {title}",
+      "simple": "Mover {title}"
+    },
+    "rehearse.button": {
+      "pro": "Ensayar",
+      "simple": "Practicar"
+    },
+    "rehearse.hint": {
+      "pro": "Recorra las diapositivas sin cambiar el proyector",
+      "simple": "Pruebe las diapositivas aquí. La pantalla grande se queda como está."
+    },
+    "rehearse.banner": {
+      "pro": "ENSAYANDO · el proyector no sigue. Todavía muestra: {shown}",
+      "simple": "PRACTICANDO · la pantalla grande no cambia. Todavía muestra: {shown}"
+    },
+    "rehearse.stop": {
+      "pro": "Dejar de ensayar",
+      "simple": "Dejar de practicar"
+    },
+    "rehearse.panelTitle": {
+      "pro": "Ensayo (no está en el proyector)",
+      "simple": "Práctica (no está en la pantalla grande)"
+    },
+    "rehearse.nothingShown": {
+      "pro": "nada",
+      "simple": "nada"
+    },
+    "nobg.button": {
+      "pro": "Quitar fondo",
+      "simple": "Ocultar imagen"
+    },
+    "nobg.hint": {
+      "pro": "Quita la imagen o el video de fondo y deja el texto",
+      "simple": "Deja las palabras y oculta la imagen"
+    },
+    "nobg.cleared": {
+      "pro": " · fondo quitado",
+      "simple": " · imagen oculta"
+    },
+    "foot.nobg": {
+      "pro": "G quitar fondo",
+      "simple": "G ocultar imagen"
+    },
+    "tags.label": {
+      "pro": "Etiquetas:",
+      "simple": "Grupos:"
+    },
+    "tags.all": {
+      "pro": "Todas",
+      "simple": "Todas"
+    },
+    "tags.searchHint": {
+      "pro": "Escriba #etiqueta para filtrar por etiqueta, p. ej. #navidad",
+      "simple": "Escriba # y el nombre de un grupo para ver solo esos cantos, como #navidad"
+    },
+    "tags.none": {
+      "pro": "No hay cantos con estas etiquetas.",
+      "simple": "No hay cantos en ese grupo."
+    },
+    "tags.more": {
+      "pro": "+{n} más",
+      "simple": "+{n} más"
+    },
+    "tags.less": {
+      "pro": "Menos",
+      "simple": "Menos"
+    },
+    "looks.title": {
+      "pro": "Temas guardados",
+      "simple": "Aspectos guardados"
+    },
+    "looks.intro": {
+      "pro": "Guarde el tema actual con un nombre, cambie entre temas o dele a un elemento del culto su propio tema.",
+      "simple": "Guarde un aspecto con un nombre (como Navidad) y cámbielo con un clic."
+    },
+    "looks.none": {
+      "pro": "Todavía no hay temas guardados.",
+      "simple": "Todavía no hay aspectos guardados."
+    },
+    "looks.namePlaceholder": {
+      "pro": "p. ej. Navidad, Pascua, Noche de jóvenes",
+      "simple": "p. ej. Navidad, Pascua, Noche de jóvenes"
+    },
+    "looks.save": {
+      "pro": "Guardar el tema actual",
+      "simple": "Guardar este aspecto"
+    },
+    "looks.apply": {
+      "pro": "Usar",
+      "simple": "Usarlo"
+    },
+    "looks.inUse": {
+      "pro": "Actual",
+      "simple": "En uso"
+    },
+    "looks.update": {
+      "pro": "Actualizar con el actual",
+      "simple": "Reemplazar con este aspecto"
+    },
+    "looks.rename": {
+      "pro": "Cambiar nombre",
+      "simple": "Cambiar nombre"
+    },
+    "looks.remove": {
+      "pro": "Eliminar",
+      "simple": "Borrar"
+    },
+    "looks.removeYes": {
+      "pro": "Sí, eliminar",
+      "simple": "Sí, borrar"
+    },
+    "looks.full": {
+      "pro": "Se alcanzó el límite de temas (40).",
+      "simple": "No puede guardar más de 40 aspectos."
+    },
+    "looks.forItem": {
+      "pro": "Tema",
+      "simple": "Aspecto"
+    },
+    "looks.usual": {
+      "pro": "Tema predeterminado",
+      "simple": "El aspecto de siempre"
+    },
+    "looks.forItemHint": {
+      "pro": "Usar un tema guardado solo para este elemento",
+      "simple": "Usar otro aspecto solo para este elemento"
+    },
+    "looks.missingHint": {
+      "pro": "Primero guarde un tema en Configuración",
+      "simple": "Primero guarde un aspecto en Configuración"
+    },
+    "looks.header": {
+      "pro": "Tema",
+      "simple": "Aspecto"
+    },
+    "looks.headerHint": {
+      "pro": "Cambiar el tema de todo",
+      "simple": "Cambiar el aspecto de todas las diapositivas"
+    },
+    "looks.choose": {
+      "pro": "Cambiar tema…",
+      "simple": "Cambiar aspecto…"
+    },
+    "look.outline": {
+      "pro": "Contorno del texto",
+      "simple": "Borde alrededor de las palabras"
+    },
+    "look.outlineNone": {
+      "pro": "Ninguno",
+      "simple": "Ninguno"
+    },
+    "look.outlineThin": {
+      "pro": "Fino",
+      "simple": "Fino"
+    },
+    "look.outlineMedium": {
+      "pro": "Mediano",
+      "simple": "Mediano"
+    },
+    "look.outlineThick": {
+      "pro": "Grueso",
+      "simple": "Grueso"
+    },
+    "look.outlineColor": {
+      "pro": "Color del contorno",
+      "simple": "Color del contorno"
+    },
+    "look.logoWhite": {
+      "pro": "Logo blanco (para fondos oscuros)",
+      "simple": "Poner el logo en blanco (para imágenes oscuras)"
+    },
+    "fix.today": {
+      "pro": "Solo por hoy",
+      "simple": "Solo para hoy"
+    },
+    "fix.todayHint": {
+      "pro": "Cambia el proyector solo hasta la medianoche. El canto no se modifica.",
+      "simple": "Solo hoy. El canto en sí queda igual."
+    },
+    "fix.always": {
+      "pro": "Guardar en el canto",
+      "simple": "Corregir el canto para siempre"
+    },
+    "fix.fixedToday": {
+      "pro": "Corregido solo por hoy",
+      "simple": "Cambiado solo por hoy"
+    },
+    "fix.undoToday": {
+      "pro": "Restaurar el original",
+      "simple": "Volver a las palabras del canto"
+    },
+    "over.who": {
+      "pro": "Mostrar en",
+      "simple": "Quién lo ve"
+    },
+    "over.whoAll": {
+      "pro": "Proyector y pantalla de escenario",
+      "simple": "Todos"
+    },
+    "over.whoStage": {
+      "pro": "Solo la pantalla de escenario",
+      "simple": "Solo la pantalla de los cantantes"
+    },
+    "over.stageOnly": {
+      "pro": "(solo escenario)",
+      "simple": "(solo cantantes)"
+    },
+    "help.typed.title": {
+      "pro": "Diapositivas de texto, anuncios y diapositivas vacías",
+      "simple": "Escribir un aviso o agregar una diapositiva vacía"
+    },
+    "help.typed.body": {
+      "pro": "Debajo del orden del culto, “+ Diapositiva de texto” abre un cuadro por diapositiva: escriba una bienvenida, los anuncios o la nota de la ofrenda, agregue más diapositivas y agréguelo al culto o proyéctelo de una vez. “+ Diapositiva vacía” agrega una diapositiva solo con el fondo y el logo, útil entre elementos.\nAmbas se colocan después del elemento que eligió. Haga clic en una en el orden y use “Editar texto” para cambiarla, incluso durante el culto y con el bloqueo dominical activo. Viajan dentro del archivo de culto .zamar.",
+      "simple": "Debajo de la lista de hoy, pulse “+ Escribir una diapositiva”. Escriba las palabras, un cuadro por cada diapositiva. Pulse “Agregar a la lista” o “Agregar y mostrar ya”.\n“+ Diapositiva vacía” agrega una diapositiva solo con el fondo. Úsela entre cantos.\nPara cambiar las palabras después, haga clic en ella en la lista y pulse “Cambiar las palabras”."
+    },
+    "help.rehearse.title": {
+      "pro": "Modo ensayo",
+      "simple": "Practicar sin cambiar la pantalla grande"
+    },
+    "help.rehearse.body": {
+      "pro": "Pulse Ensayar (arriba a la derecha) para recorrer el culto sin que lo sigan el proyector, la pantalla de escenario, los subtítulos de la transmisión ni los teléfonos. El proyector conserva lo que tenía, por ejemplo la cuenta regresiva o el logo. Una barra ámbar muestra lo que sigue mostrando.\nPulse “Dejar de ensayar” y Zamar vuelve a lo que ve la sala. Útil en casa con una sola pantalla, y antes del culto mientras corre la cuenta regresiva.",
+      "simple": "Pulse Practicar arriba a la derecha. Ahora puede recorrer cantos y diapositivas, y la pantalla grande no cambia.\nUna barra ámbar muestra lo que la pantalla grande sigue mostrando.\nPulse “Dejar de practicar” cuando termine. Zamar vuelve a lo que la gente puede ver."
+    },
+    "help.tags.title": {
+      "pro": "Buscar cantos por etiqueta",
+      "simple": "Buscar cantos por grupo"
+    },
+    "help.tags.body": {
+      "pro": "Ponga etiquetas a los cantos en el editor de cantos, por ejemplo “navidad, santa cena, himno”. Las etiquetas más usadas aparecen debajo de la búsqueda de cantos: haga clic en una para ver solo esos cantos, y en más para afinar.\nTambién puede escribir #navidad o tag:himno en la búsqueda, con otras palabras después: “#navidad gozo”. Escribir el nombre de una etiqueta sin # también encuentra los cantos etiquetados.",
+      "simple": "Los cantos pueden pertenecer a grupos, como navidad o santa cena. Debajo de la búsqueda de cantos, haga clic en un grupo para ver solo esos cantos.\nTambién puede escribir # y el nombre del grupo en la búsqueda, como #navidad.\nLos grupos se ponen al cambiar un canto (Pro muestra el cuadro)."
+    },
+    "help.looks.title": {
+      "pro": "Temas guardados, contornos y logo blanco",
+      "simple": "Aspectos guardados"
+    },
+    "help.looks.body": {
+      "pro": "En Configuración, ajuste la fuente, los colores y el fondo, y luego use “Guardar el tema actual” con un nombre como Navidad o Jóvenes. Cambie de tema con un clic desde Configuración o desde el menú de temas de arriba.\nPara darle a un elemento del culto su propio tema, selecciónelo en el orden del culto y elija un tema junto a su título; el elemento muestra ◐ en el orden.\nEl contorno del texto dibuja una línea alrededor de las letras para que se lean sobre imágenes cargadas. Logo blanco pone cualquier logo en blanco para fondos oscuros.",
+      "simple": "En Configuración, elija los colores y el fondo que le gusten. Luego escriba un nombre, como Navidad, y pulse “Guardar este aspecto”.\nDespués, elíjalo en el menú de arriba para cambiar todas las diapositivas a la vez.\nTambién puede darle a un elemento de la lista de hoy su propio aspecto. Haga clic en él en la lista y elija un aspecto junto a su nombre."
+    },
+    "help.hidepicture.title": {
+      "pro": "Quitar solo el fondo",
+      "simple": "Ocultar la imagen y dejar las palabras"
+    },
+    "help.hidepicture.body": {
+      "pro": "Quitar fondo (tecla G) quita la imagen o el video de fondo, o un elemento de imagen o video a pantalla completa, y deja el texto sobre el color liso del tema. El sonido sigue. Púlselo otra vez para recuperar el fondo; mostrar una imagen o un video nuevo también lo recupera.\nLos mensajes pueden ir solo a la pantalla de escenario: en Cuenta regresiva y mensaje, elija “Solo la pantalla de escenario”, p. ej. “Dos coros más”.\nCorregir un error en pantalla ahora puede guardar en el canto o cambiarlo solo por hoy.",
+      "simple": "Pulse “Ocultar imagen” (o la tecla G) para ocultar una imagen que se mueve o que distrae. Las palabras se quedan.\nPúlselo otra vez para que vuelva la imagen.\nUn mensaje puede ir solo a la pantalla de los cantantes. Elija “Solo la pantalla de los cantantes” al escribirlo."
+    },
+    "editor2.first": {
+      "pro": "Idioma principal",
+      "simple": "Palabras"
+    },
+    "editor2.second": {
+      "pro": "Segundo idioma",
+      "simple": "Segundo idioma"
+    },
+    "editor2.secondHint": {
+      "pro": "Escriba el mismo canto en otro idioma con los mismos nombres de sección ([Verse 1], [Chorus]). Cada diapositiva muestra las líneas correspondientes de ambos.",
+      "simple": "Escriba el canto otra vez en otro idioma. Use los mismos nombres de partes, como [Verse 1] y [Chorus]. Cada diapositiva muestra entonces los dos."
+    },
+    "editor2.copyParts": {
+      "pro": "Empezar con los nombres de sección",
+      "simple": "Copiar los nombres de las partes para empezar"
+    },
+    "editor2.uneven": {
+      "pro": "{part}: {a} líneas aquí, {b} en el idioma principal. Las líneas se reparten por igual.",
+      "simple": "{part} tiene {a} líneas aquí y {b} en el primer idioma. Zamar las reparte por igual."
+    },
+    "editor2.missing": {
+      "pro": "Sin texto en el segundo idioma para: {parts}",
+      "simple": "Todavía sin escribir: {parts}"
+    },
+    "editor2.secondOff": {
+      "pro": "Los segundos idiomas están ocultos en Configuración, así que las diapositivas muestran solo el idioma principal.",
+      "simple": "La configuración dice que se muestre solo el primer idioma, así que esto no está en las diapositivas."
+    },
+    "editor2.chords": {
+      "pro": "Acordes para la banda",
+      "simple": "Acordes para la banda"
+    },
+    "editor2.chordsHint": {
+      "pro": "Ponga cada acorde entre corchetes antes de su sílaba: [G]Sublime [D]gracia. Los acordes se ven solo en la pantalla de los cantantes, nunca en la pantalla grande.",
+      "simple": "Los acordes van entre corchetes, como [G]Sublime [D]gracia. Solo la banda los ve, nunca la gente en la sala."
+    },
+    "editor2.keepChords": {
+      "pro": "Conservar los acordes al limpiar",
+      "simple": "Dejar los acordes al ordenar"
+    },
+    "editor2.hasChords": {
+      "pro": "Este canto tiene acordes. Se conservan en cada línea que usted no cambie.",
+      "simple": "Este canto tiene acordes para la banda. Se quedan en cada línea que usted no cambie."
+    },
+    "editor2.key": {
+      "pro": "Tonalidad",
+      "simple": "Tono"
+    },
+    "editor2.keyAuto": {
+      "pro": "auto ({key})",
+      "simple": "encontrado: {key}"
+    },
+    "editor2.keyNone": {
+      "pro": "sin definir",
+      "simple": "sin definir"
+    },
+    "editor2.plays": {
+      "pro": "La banda toca en {key}",
+      "simple": "La banda toca en {key}"
+    },
+    "editor2.steps": {
+      "pro": "{n} semitonos",
+      "simple": "{n} pasos"
+    },
+    "editor2.down": {
+      "pro": "Bajar un semitono",
+      "simple": "Más grave"
+    },
+    "editor2.up": {
+      "pro": "Subir un semitono",
+      "simple": "Más agudo"
+    },
+    "editor2.original": {
+      "pro": "Tonalidad original",
+      "simple": "Volver a como se escribió"
+    },
+    "editor2.showChords": {
+      "pro": "Mostrar acordes",
+      "simple": "Mostrar los acordes"
+    },
+    "live2.key": {
+      "pro": "Tono {key}",
+      "simple": "Tono {key}"
+    },
+    "live2.keyHint": {
+      "pro": "Subir o bajar los acordes de la banda un semitono",
+      "simple": "Poner los acordes de la banda más agudos o más graves"
+    },
+    "use.today": {
+      "pro": "hoy",
+      "simple": "hoy"
+    },
+    "use.days": {
+      "pro": "hace {n} días",
+      "simple": "hace {n} días"
+    },
+    "use.weeks": {
+      "pro": "hace {n} semanas",
+      "simple": "hace {n} semanas"
+    },
+    "use.months": {
+      "pro": "hace {n} meses",
+      "simple": "hace {n} meses"
+    },
+    "use.years": {
+      "pro": "hace {n} años",
+      "simple": "hace {n} años"
+    },
+    "use.last": {
+      "pro": "Último uso: {ago}",
+      "simple": "Último canto: {ago}"
+    },
+    "use.never": {
+      "pro": "Aún no se ha usado",
+      "simple": "Aún no se ha cantado"
+    },
+    "use.count": {
+      "pro": "Usado {n} veces",
+      "simple": "Cantado {n} veces"
+    },
+    "use.history": {
+      "pro": "Uso",
+      "simple": "Cuándo lo cantamos"
+    },
+    "use.historyHide": {
+      "pro": "Ocultar el uso",
+      "simple": "Ocultar las fechas"
+    },
+    "use.songTitle": {
+      "pro": "Uso (lo más reciente primero)",
+      "simple": "Días en que se mostró este canto"
+    },
+    "use.inService": {
+      "pro": "en {name}",
+      "simple": "en {name}"
+    },
+    "use.remove": {
+      "pro": "Quitar",
+      "simple": "Quitar"
+    },
+    "use.add": {
+      "pro": "Agregar un uso",
+      "simple": "Agregar un día"
+    },
+    "use.addHint": {
+      "pro": "Para un culto en que el canto se cantó sin Zamar",
+      "simple": "Para un día en que el canto se cantó sin la pantalla"
+    },
+    "use.button": {
+      "pro": "Informe CCLI",
+      "simple": "Cantos que cantamos"
+    },
+    "use.title": {
+      "pro": "Uso de cantos e informe CCLI",
+      "simple": "Cantos que cantamos"
+    },
+    "use.intro": {
+      "pro": "Zamar cuenta un canto una vez por culto cuando se proyecta. Ingrese estos números en el sitio de informes de CCLI, en Digital.",
+      "simple": "Zamar anota cada canto que se muestra en la pantalla grande, una vez por culto. Su iglesia puede necesitar estos números para su licencia de cantos."
+    },
+    "use.period": {
+      "pro": "Período",
+      "simple": "Tiempo"
+    },
+    "use.pMonth": {
+      "pro": "Último mes",
+      "simple": "Último mes"
+    },
+    "use.pQuarter": {
+      "pro": "Últimos 3 meses",
+      "simple": "Últimos 3 meses"
+    },
+    "use.pHalf": {
+      "pro": "Últimos 6 meses",
+      "simple": "Últimos 6 meses"
+    },
+    "use.pYear": {
+      "pro": "Este año",
+      "simple": "Este año"
+    },
+    "use.pLastYear": {
+      "pro": "El año pasado",
+      "simple": "El año pasado"
+    },
+    "use.pAll": {
+      "pro": "Todo",
+      "simple": "Todo"
+    },
+    "use.from": {
+      "pro": "Desde",
+      "simple": "Desde"
+    },
+    "use.to": {
+      "pro": "Hasta",
+      "simple": "Hasta"
+    },
+    "use.colSong": {
+      "pro": "Canto",
+      "simple": "Canto"
+    },
+    "use.colNumber": {
+      "pro": "N.º CCLI",
+      "simple": "Número de licencia"
+    },
+    "use.colTimes": {
+      "pro": "Digital",
+      "simple": "Veces mostrado"
+    },
+    "use.colTranslated": {
+      "pro": "Traducido",
+      "simple": "Dos idiomas"
+    },
+    "use.colLast": {
+      "pro": "Último uso",
+      "simple": "Última vez"
+    },
+    "use.total": {
+      "pro": "Cantos: {songs} · Usos: {n}",
+      "simple": "Cantos: {songs} · Veces mostrados: {n}"
+    },
+    "use.missing": {
+      "pro": "Cantos sin número de canto CCLI: {n}. Agréguelo en el editor de cantos para poder informarlos.",
+      "simple": "Cantos que aún no tienen número de licencia: {n}. Agréguelo cuando cambie el canto."
+    },
+    "use.none": {
+      "pro": "No se usaron cantos en este período.",
+      "simple": "No se mostraron cantos en este tiempo."
+    },
+    "use.export": {
+      "pro": "Guardar como CSV…",
+      "simple": "Guardar como hoja de cálculo…"
+    },
+    "use.saved": {
+      "pro": "Guardado: {file}",
+      "simple": "Guardado: {file}"
+    },
+    "use.copy": {
+      "pro": "Copiar como texto",
+      "simple": "Copiar como texto"
+    },
+    "use.copied": {
+      "pro": "Copiado",
+      "simple": "Copiado"
+    },
+    "use.openCcli": {
+      "pro": "Abrir los informes de CCLI",
+      "simple": "Abrir el sitio web de CCLI"
+    },
+    "use.saveTitle": {
+      "pro": "Guardar el informe de cantos",
+      "simple": "Guardar el informe de cantos"
+    },
+    "use.fileName": {
+      "pro": "Informe de cantos",
+      "simple": "Informe de cantos"
+    },
+    "use.edit": {
+      "pro": "Editar canto",
+      "simple": "Cambiar el canto"
+    },
+    "songs2.settings": {
+      "pro": "Cantos",
+      "simple": "Cantos"
+    },
+    "songs2.secondTitle": {
+      "pro": "Cantos en dos idiomas",
+      "simple": "Cantos en dos idiomas"
+    },
+    "songs2.lines": {
+      "pro": "Debajo de cada línea",
+      "simple": "Debajo de cada línea"
+    },
+    "songs2.block": {
+      "pro": "Debajo de toda la diapositiva",
+      "simple": "Todo junto debajo del primer idioma"
+    },
+    "songs2.off": {
+      "pro": "Oculto (solo el idioma principal)",
+      "simple": "Mostrar solo el primer idioma"
+    },
+    "songs2.record": {
+      "pro": "Contar los cantos proyectados (historial de cantos e informe CCLI)",
+      "simple": "Anotar los cantos que mostramos"
+    },
+    "songs2.recordHint": {
+      "pro": "Cuenta solo mientras el proyector está encendido y no en negro. Un canto que se muestra otra vez dentro de 4 horas cuenta una vez.",
+      "simple": "Solo cuenta cuando la pantalla grande está encendida. Mostrar un canto otra vez la misma mañana cuenta una vez."
+    },
+    "help.songs2.title": {
+      "pro": "Acordes, dos idiomas y el informe CCLI",
+      "simple": "Acordes, dos idiomas y cuenta de cantos"
+    },
+    "help.songs2.body": {
+      "pro": "Acordes: escríbalos entre corchetes antes de la sílaba, al estilo ChordPro: [G]Sublime [D/F#]gracia. Los archivos ChordPro conservan sus acordes al importarse, y “Conservar los acordes al limpiar” convierte una hoja de acordes pegada a esta forma. Los acordes solo se ven en la pantalla de los cantantes.\nTonalidad: defina la tonalidad en el editor de cantos, o deje que Zamar la lea del primer acorde. Los botones − y + mueven cada acorde un semitono para su banda; el cambio se guarda en el canto y también funciona con el bloqueo dominical activo.\nDos idiomas: abra “Segundo idioma” en el editor de cantos y escriba el mismo canto con los mismos nombres de sección. La configuración elige si va debajo de cada línea, debajo de toda la diapositiva o si se oculta.\nInforme CCLI: Zamar cuenta un canto una vez por culto cuando se proyecta. Abra “Informe CCLI” debajo de la lista de cantos, elija un período y copie los números en el sitio de informes de CCLI o guárdelos como archivo CSV.",
+      "simple": "Acordes: solo la banda los ve, en la pantalla de los cantantes. Cambie a Pro para agregarlos o cambiarlos.\nEl tono de la banda: pulse − o + junto al canto para ponerlo más grave o más agudo.\nDos idiomas: pulse “Cambiar el canto” y luego “Segundo idioma”. Escriba el canto otra vez en el otro idioma, con los mismos nombres de partes.\nCantos que cantamos: Zamar anota cada canto que se muestra en la pantalla grande. Pulse “Cantos que cantamos” debajo de la lista de cantos para ver los números para su licencia de cantos."
+    },
+    "stage2.chords": {
+      "pro": "Mostrar acordes para la banda",
+      "simple": "Mostrar acordes para la banda (cuando el canto los tiene)"
+    },
+    "stage2.key": {
+      "pro": "Tono {key}",
+      "simple": "Tono {key}"
     }
   }
 }

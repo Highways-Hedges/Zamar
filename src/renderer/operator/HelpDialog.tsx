@@ -3,7 +3,7 @@ import { HELP_TOPICS, searchHelp } from '../../shared/help'
 import { useUi } from './ui'
 
 /** Searchable help, written in the same Simple or Pro words as the rest of the window. */
-export function HelpDialog({ onClose, topic }: { onClose(): void; topic?: string }) {
+export function HelpDialog({ onClose, topic, onTour }: { onClose(): void; topic?: string; onTour?(): void }) {
   const { t, pro } = useUi()
   const [q, setQ] = useState('')
   const [openId, setOpenId] = useState(topic ?? HELP_TOPICS[0].id)
@@ -44,6 +44,11 @@ export function HelpDialog({ onClose, topic }: { onClose(): void; topic?: string
               onChange={(e) => setQ(e.target.value)}
             />
             <div className="hint">{q.trim() ? (found.length ? '' : t('help.none')) : t('help.searchExample')}</div>
+            {onTour ? (
+              <button className="btn" onClick={onTour}>
+                {t('sys.tour.again')}
+              </button>
+            ) : null}
             <div className="list" role="listbox" aria-label={t('help.all')}>
               {found.map((x) => (
                 <button key={x.id} role="option" aria-selected={page?.id === x.id} className={`row ${page?.id === x.id ? 'selected' : ''}`} onClick={() => setOpenId(x.id)}>

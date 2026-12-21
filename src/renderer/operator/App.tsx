@@ -23,6 +23,9 @@ import { refuseIfLocked, useLock } from './safety/store'
 import { TextSlideDialog } from './v1a/TextSlideDialog'
 import { ItemExtras, LookSwitch } from './v1a/ItemExtras'
 import type { TextItemRef } from '../../shared/v1a'
+import { actionFor, keyOf } from '../../shared/shortcuts'
+import { keysText, useShortcuts, useUpdate } from './system/hooks'
+import { Tour, TourOffer } from './system/Tour'
 
 const api = window.zamar
 
@@ -56,6 +59,10 @@ export function App() {
   const ui = useMemo(() => makeUi(mode ?? 'simple', logo), [mode, logo])
   const { t, pro } = ui
   const lock = useLock()
+  // Keyboard shortcuts (src/shared/shortcuts.ts), the new-version dot and the guided tour.
+  const shortcuts = useShortcuts()
+  const update = useUpdate()
+  const [tour, setTour] = useState<'offer' | 'on' | null>(null)
   const songSearch = useRef<HTMLInputElement>(null)
   const bibleInput = useRef<HTMLInputElement>(null)
 
@@ -188,72 +195,62 @@ export function App() {
   // Keyboard control. Ignored while typing or while a dialog is open.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const mod = e.ctrlKey || e.metaKey
-      if (e.key === 'F1') {
+      const action = actionFor(shortcuts, keyOf(e))
+      if (action === 'help') {
         e.preventDefault()
-        if (!editor && !dialog && mode !== null) setDialog('help')
+        if (!editor && !dialog && !tour && mode !== null) setDialog('help')
         return
       }
-      if (mod && e.key.toLowerCase() === 'f' && !editor && !dialog) {
+      if (action === 'findSong' && !editor && !dialog && !tour) {
         e.preventDefault()
         setTab('songs')
         setTimeout(() => songSearch.current?.focus(), 0)
         return
       }
-      if (mod && e.key.toLowerCase() === 'b' && !editor && !dialog) {
+      if (action === 'findBible' && !editor && !dialog && !tour) {
         e.preventDefault()
         setTab('bible')
         setTimeout(() => bibleInput.current?.focus(), 0)
         return
       }
       // Also ignored while any other pop-up (e.g. a Sunday safety one) is open.
-      if (editor || dialog || mode === null || mod || e.altKey || document.querySelector('[aria-modal="true"]')) return
+      if (editor || dialog || tour || mode === null || document.querySelector('[aria-modal="true"]')) return
       const el = e.target as HTMLElement
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) {
         if (e.key === 'Escape') el.blur()
         return
       }
-      switch (e.key) {
-        case 'ArrowRight':
-        case 'ArrowDown':
-        case 'PageDown':
-        case ' ':
+      switch (action) {
+        case 'next':
           e.preventDefault()
           void api.live.step(1)
           break
-        case 'ArrowLeft':
-        case 'ArrowUp':
-        case 'PageUp':
+        case 'prev':
           e.preventDefault()
           void api.live.step(-1)
           break
-        case 'b':
-        case 'B':
-        case '.':
+        case 'black':
           void api.live.setBlack(!live.black)
           break
-        case 'l':
-        case 'L':
+        case 'logo':
           toggleLogoScreen()
           break
-        case 'c':
-        case 'C':
+        case 'clear':
           void api.live.setClear(!live.clear)
           break
-        case 'g':
-        case 'G':
+        case 'clearBackground':
           void api.v1a.setNoBackground(!live.noBackground)
           break
-        case 'Escape':
+        case 'hideWords':
           void api.live.setClear(true)
           break
         default:
-          if (/^[1-9]$/.test(e.key) && live.item) void api.live.go(Number(e.key) - 1)
+          if (!e.ctrlKey && !e.metaKey && !e.altKey && /^[1-9]$/.test(e.key) && live.item) void api.live.go(Number(e.key) - 1)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [editor, dialog, mode, live.black, live.clear, live.noBackground, live.item, toggleLogoScreen])
+  }, [editor, dialog, mode, live.black, live.clear, live.noBackground, live.item, toggleLogoScreen, shortcuts, tour])
 
   // Drop a PowerPoint (or song) file anywhere on the window to bring it in.
   useEffect(() => {
@@ -401,19 +398,21 @@ export function App() {
                 : t('screen.off')}
             <button className="linkbtn" onClick={() => setDialog('settings')}>
               {t('header.settings')}
+              {/* A new version: a quiet dot, never while something is on the big screen. */}
+              {update?.available && (live.black || (!live.item && !live.logo)) ? <span className="sys-dot" title={t('sys.update.dot')} /> : null}
             </button>
-            <button className="helpbtn" title={t('help.key')} onClick={() => setDialog('help')}>
+            <button className="helpbtn" data-tour="help" title={t('help.key')} onClick={() => setDialog('help')}>
               {t('help.button')}
             </button>
             <button className={`btn ${live.rehearse ? 'on' : ''}`} aria-pressed={!!live.rehearse} title={t('rehearse.hint')} style={{ padding: '4px 10px', fontSize: 12 }} onClick={() => void api.v1a.setRehearse(!live.rehearse)}>
               {live.rehearse ? t('rehearse.stop') : t('rehearse.button')}
             </button>
           </div>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-            {topButton(t('header.black'), t('header.blackHint'), 'B', live.black, () => void api.live.setBlack(!live.black))}
-            {topButton(t('header.clear'), t('header.clearHint'), 'C', live.clear, () => void api.live.setClear(!live.clear))}
-            {topButton(t('nobg.button'), t('nobg.hint'), 'G', !!live.noBackground, () => void api.v1a.setNoBackground(!live.noBackground))}
-            {topButton(t('header.logo'), logo.file ? t('header.logoHint') : t('logo.needFirst'), 'L', live.logo, toggleLogoScreen)}
+          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }} data-tour="screen-buttons">
+            {topButton(t('header.black'), t('header.blackHint'), keysText(shortcuts, 'black'), live.black, () => void api.live.setBlack(!live.black))}
+            {topButton(t('header.clear'), t('header.clearHint'), keysText(shortcuts, 'clear'), live.clear, () => void api.live.setClear(!live.clear))}
+            {topButton(t('nobg.button'), t('nobg.hint'), keysText(shortcuts, 'clearBackground'), !!live.noBackground, () => void api.v1a.setNoBackground(!live.noBackground))}
+            {topButton(t('header.logo'), logo.file ? t('header.logoHint') : t('logo.needFirst'), keysText(shortcuts, 'logo'), live.logo, toggleLogoScreen)}
           </div>
         </header>
 
@@ -435,12 +434,12 @@ export function App() {
         ) : null}
 
         <div className="body">
-          <aside className="left">
+          <aside className="left" data-tour="find">
             <div className="tabs" role="tablist">
               <button role="tab" aria-selected={tab === 'songs'} className={`tab ${tab === 'songs' ? 'active' : ''}`} onClick={() => setTab('songs')}>
                 {t('tab.songs')}
               </button>
-              <button role="tab" aria-selected={tab === 'bible'} className={`tab ${tab === 'bible' ? 'active' : ''}`} onClick={() => setTab('bible')}>
+              <button role="tab" data-tour="bible" aria-selected={tab === 'bible'} className={`tab ${tab === 'bible' ? 'active' : ''}`} onClick={() => setTab('bible')}>
                 {t('tab.bible')}
               </button>
               <button role="tab" aria-selected={tab === 'media'} className={`tab ${tab === 'media' ? 'active' : ''}`} onClick={() => setTab('media')}>
@@ -485,7 +484,7 @@ export function App() {
             )}
           </aside>
 
-          <main className="center">
+          <main className="center" data-tour="slides">
             <ItemView
               selected={selected}
               theme={theme}
@@ -537,7 +536,7 @@ export function App() {
             />
           </main>
 
-          <aside className="right">
+          <aside className="right" data-tour="list">
             <ServicePanel
               items={items}
               selectedId={selected?.serviceItemId ?? null}
@@ -568,16 +567,16 @@ export function App() {
 
         <footer className="footer">
           <span>{t('foot.saved')}</span>
-          <span>{t('foot.next')}</span>
-          <span>{t('foot.prev')}</span>
+          <span>{t('sys.foot.next', { key: keysText(shortcuts, 'next', 2, t('sys.foot.or')) })}</span>
+          <span>{t('sys.foot.prev', { key: keysText(shortcuts, 'prev') })}</span>
           {pro ? (
             <>
-              <span>{t('foot.black')}</span>
-              <span>{t('foot.clear')}</span>
-              <span>{t('foot.nobg')}</span>
-              <span>{t('foot.logo')}</span>
-              <span>{t('foot.find')}</span>
-              <span>{t('foot.bible')}</span>
+              <span>{t('sys.foot.black', { key: keysText(shortcuts, 'black') })}</span>
+              <span>{t('sys.foot.clear', { key: keysText(shortcuts, 'clear') })}</span>
+              <span>{t('sys.foot.nobg', { key: keysText(shortcuts, 'clearBackground') })}</span>
+              <span>{t('sys.foot.logo', { key: keysText(shortcuts, 'logo') })}</span>
+              <span>{t('sys.foot.find', { key: keysText(shortcuts, 'findSong') })}</span>
+              <span>{t('sys.foot.bible', { key: keysText(shortcuts, 'findBible') })}</span>
             </>
           ) : null}
         </footer>
@@ -653,7 +652,17 @@ export function App() {
           />
         ) : null}
         {dialog === 'settings' ? <SettingsDialog theme={theme} display={display} onTheme={setTheme} onClose={() => setDialog(null)} /> : null}
-        {dialog === 'help' ? <HelpDialog onClose={() => setDialog(null)} /> : null}
+        {dialog === 'help' ? (
+          <HelpDialog
+            onClose={() => setDialog(null)}
+            onTour={() => {
+              setDialog(null)
+              setTour('on')
+            }}
+          />
+        ) : null}
+        {tour === 'offer' ? <TourOffer onStart={() => setTour('on')} onClose={() => setTour(null)} /> : null}
+        {tour === 'on' ? <Tour onClose={() => setTour(null)} /> : null}
         {textDialog ? (
           <TextSlideDialog
             initial={textDialog.ref}
@@ -679,11 +688,23 @@ export function App() {
             <div className="welcome">
               <h1>{t('welcome.title')}</h1>
               <p>{t('welcome.body')}</p>
-              <button className="card active" onClick={() => chooseMode('simple')}>
+              <button
+                className="card active"
+                onClick={() => {
+                  chooseMode('simple')
+                  setTour('offer')
+                }}
+              >
                 <div style={{ fontWeight: 700, fontSize: 15 }}>{t('welcome.new')}</div>
                 <div className="sub">{t('welcome.newHint')}</div>
               </button>
-              <button className="card" onClick={() => chooseMode('pro')}>
+              <button
+                className="card"
+                onClick={() => {
+                  chooseMode('pro')
+                  setTour('offer')
+                }}
+              >
                 <div style={{ fontWeight: 700, fontSize: 15 }}>{t('welcome.used')}</div>
                 <div className="sub">{t('welcome.usedHint')}</div>
               </button>

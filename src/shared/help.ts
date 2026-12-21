@@ -14,7 +14,7 @@ export interface HelpTopic {
 }
 
 export const HELP_TOPICS: HelpTopic[] = [
-  { id: 'start', title: 'help.start.title', body: 'help.start.body', also: 'begin first time how to use tutorial' },
+  { id: 'start', title: 'help.start.title', body: 'help.start.body', also: 'begin first time how to use tutorial tour guide walkthrough' },
   { id: 'songs', title: 'help.songs.title', body: 'help.songs.body', also: 'lyrics hymn chorus verse edit add new search' },
   { id: 'songs2', title: 'help.songs2.title', body: 'help.songs2.body', also: 'chord chords chordpro key transpose capo band musicians guitar second language bilingual translation spanish ccli report usage history licence copyright last sung' },
   { id: 'bible', title: 'help.bible.title', body: 'help.bible.body', also: 'scripture verse passage reference kjv web translation' },
@@ -40,8 +40,8 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: 'look', title: 'help.look.title', body: 'help.look.body', also: 'theme font size colour color background style letters' },
   { id: 'logo', title: 'help.logo.title', body: 'help.logo.body', also: 'church logo corner watermark brand' },
   { id: 'phone', title: 'help.phone.title', body: 'help.phone.body', also: 'remote mobile tablet ipad wifi qr pin code clicker', proOnly: true },
-  { id: 'keys', title: 'help.keys.title', body: 'help.keys.body', also: 'keyboard shortcut hotkey clicker presenter arrow space' },
-  { id: 'safe', title: 'help.safe.title', body: 'help.safe.body', also: 'backup library folder move computer restore lost data save' },
+  { id: 'keys', title: 'help.keys.title', body: 'help.keys.body', also: 'keyboard shortcut hotkey clicker presenter arrow space change customise customize remap' },
+  { id: 'safe', title: 'help.safe.title', body: 'help.safe.body', also: 'backup library folder move computer restore lost data save undo earlier copy usb drive' },
   { id: 'modes', title: 'help.modes.title', body: 'help.modes.body', also: 'simple pro mode beginner advanced switch' },
   { id: 'access', title: 'help.access.title', body: 'help.access.body', also: 'contrast accessibility vision zoom bigger language translate translation' },
   { id: 'trouble', title: 'help.trouble.title', body: 'help.trouble.body', also: 'problem error not working broken crash fix nothing showing' }

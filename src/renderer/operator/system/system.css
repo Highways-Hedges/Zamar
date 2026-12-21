@@ -1,0 +1,22 @@
+/* Keyboard shortcuts, folder and backups, the new-version note and the guided tour. */
+.sys-keys { display: grid; grid-template-columns: minmax(150px, auto) 1fr; gap: 6px 12px; align-items: center; }
+.sys-keys .keychips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sys-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; background: var(--field); border: 1px solid var(--line2); font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+button.sys-chip:hover:not(:disabled) { border-color: var(--link); }
+.sys-chip.recording { border-color: var(--live); color: var(--live); }
+.sys-chip .x { background: none; border: none; color: var(--faint); padding: 0 0 0 4px; font-size: 12px; }
+.sys-chip .x:hover { color: var(--bad); }
+.sys-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--live); margin-left: 4px; vertical-align: middle; }
+.sys-backups { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow: auto; }
+.sys-backups .rowline { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 6px; background: var(--raised); font-size: 13px; }
+.sys-backups .rowline span { flex: 1; }
+.sys-progress { height: 6px; border-radius: 3px; background: var(--field); overflow: hidden; }
+.sys-progress > div { height: 100%; background: var(--live); transition: width .2s; }
+
+.sys-tour { position: fixed; inset: 0; z-index: 50; }
+.sys-tour .hole { position: fixed; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(5, 6, 9, .72); border: 2px solid var(--live); transition: all .25s ease; pointer-events: none; }
+.sys-tour .tip { position: fixed; width: min(360px, calc(100vw - 32px)); background: var(--raised); border: 1px solid var(--live-line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+.sys-tour .tip h2 { margin: 0; font-size: 17px; }
+.sys-tour .tip p { margin: 0; color: var(--muted); line-height: 1.5; }
+.sys-tour .tip .buttons { display: flex; gap: 8px; align-items: center; }
+.sys-tour .tip .buttons .grow { flex: 1; }

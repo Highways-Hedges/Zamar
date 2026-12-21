@@ -113,7 +113,11 @@ export function setupListen(p: LaterParts): LaterFeature {
   })
 
   // Words heard: running the service, so allowed when locked.
-  p.handle('listen:heard', (_e, input: HeardInput) => heardSuggestions(p.bibles, input))
+  // The Bible chosen in the Bible tab; if none was chosen yet, the first one.
+  p.handle('listen:heard', (_e, input: HeardInput) => {
+    const bibleId = p.bibles.get(input?.bibleId) ? input.bibleId : (p.bibles.list()[0]?.id ?? '')
+    return heardSuggestions(p.bibles, { ...input, bibleId })
+  })
 
   return {
     stop() {

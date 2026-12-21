@@ -39,7 +39,8 @@ export function ListenToolbar() {
   const { t, pro } = useUi()
   const s = useListen()
   useEffect(watchStatus, [])
-  const on = isOn(s)
+  // Waiting for the pack is not listening yet: the button says so, and pressing it closes the cards.
+  const on = s.phase === 'listening' || s.phase === 'loading'
   return (
     <div className="topbtn listen-top">
       <button

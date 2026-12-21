@@ -1,5 +1,5 @@
 // The listening engine in the operator window: microphone in, suggestion cards out.
-// Microphone → 16 kHz pieces of 5 s (1 s overlap) → speech worker → words → main
+// Microphone → 16 kHz pieces of 6 s (1 s overlap) → speech worker → words → main
 // process (references and quotes) → cards. One piece is worked on at a time; if the
 // computer is slow, older pieces are skipped (and the operator told) rather than
 // queued, so suggestions stay current and nothing else in Zamar slows down.
@@ -34,7 +34,7 @@ export interface ListenState {
   status: ListenStatus | null
 }
 
-const CHUNK_SEC = 5
+const CHUNK_SEC = 6
 const OVERLAP_SEC = 1
 const CONTEXT_WORDS = 15
 const QUIET_MS = 20_000

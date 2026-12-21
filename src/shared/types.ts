@@ -5,6 +5,7 @@ import type { RemoteApi } from './remote'
 import type { LanguageApi, LookApi } from './languages'
 import type { OverlayState, SafetyApi } from './safety'
 import type { TransitionSettings } from './transitions/types'
+import type { SongUseApi } from './song-usage'
 
 export interface Song {
   id: number
@@ -570,7 +571,11 @@ export interface ZamarApi {
     remove(id: number): Promise<void>
     history(id: number): Promise<SongVersion[]>
     restore(versionId: number): Promise<Song>
+    /** Move the band's chords up or down; allowed during the Sunday lock. */
+    moveKey(id: number, steps: number): Promise<Song | null>
   }
+  /** Song history and the CCLI report (version 2). */
+  songUse: SongUseApi & { onChanged(cb: () => void): () => void }
   bibles: {
     list(): Promise<BibleInfo[]>
     query(bibleId: string, q: string): Promise<BibleQueryResult>

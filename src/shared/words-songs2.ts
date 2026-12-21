@@ -87,10 +87,10 @@ export const SONGS2_WORDS = {
   'use.colTimes': { pro: 'Digital', simple: 'Times shown' },
   'use.colTranslated': { pro: 'Translated', simple: 'Two languages' },
   'use.colLast': { pro: 'Last used', simple: 'Last sung' },
-  'use.total': { pro: '{n} uses of {songs} songs', simple: '{songs} songs, shown {n} times' },
+  'use.total': { pro: 'Songs: {songs} · Uses: {n}', simple: 'Songs: {songs} · Times shown: {n}' },
   'use.missing': {
-    pro: '{n} songs have no CCLI song number. Add it in the song editor so they can be reported.',
-    simple: '{n} songs have no licence number yet. Add it when you change the song.'
+    pro: 'Songs without a CCLI song number: {n}. Add it in the song editor so they can be reported.',
+    simple: 'Songs with no licence number yet: {n}. Add it when you change the song.'
   },
   'use.none': { pro: 'No songs were used in this period.', simple: 'No songs were shown in this time.' },
   'use.export': { pro: 'Save as CSV…', simple: 'Save as a spreadsheet…' },
@@ -111,6 +111,12 @@ export const SONGS2_WORDS = {
   'songs2.recordHint': {
     pro: 'Counts only while the projector is on and not black. A song shown again within 4 hours counts once.',
     simple: 'Only counts when the big screen is on. Showing a song again the same morning counts once.'
+  },
+  // ---- help page
+  'help.songs2.title': { pro: 'Chords, two languages and the CCLI report', simple: 'Chords, two languages and song counts' },
+  'help.songs2.body': {
+    pro: 'Chords: type them in square brackets before the syllable, ChordPro style: [G]Amazing [D/F#]grace. ChordPro files keep their chords when imported, and “Keep chords when cleaning up” turns a pasted chord sheet into this form. Chords only ever show on the singers’ screen.\nKey: set the key in the song editor, or let Zamar read it from the first chord. The − and + buttons move every chord a half step for your band; the change is saved on the song and also works while the Sunday lock is on.\nTwo languages: open “Second language” in the song editor and type the same song with the same section names. Settings chooses whether it sits under each line, under the whole slide, or is hidden.\nCCLI report: Zamar counts a song once per service when it goes on the projector. Open “CCLI report” under the song list, pick a period, then copy the numbers into CCLI’s reporting site or save them as a CSV file.',
+    simple: 'Chords: only the band sees them, on the singers’ screen. Switch to Pro to add or change them.\nThe band’s key: press − or + next to the song to make it lower or higher.\nTwo languages: press “Change song”, then “Second language”. Type the song again in the other language, using the same part names.\nSongs we sang: Zamar writes down each song shown on the big screen. Press “Songs we sang” under the song list to see the numbers for your song licence.'
   },
   // ---- singers' screen (always shown with the simple words)
   'stage2.chords': { pro: 'Show chords for the band', simple: 'Show chords for the band (when a song has them)' },

@@ -16,6 +16,7 @@ export interface HelpTopic {
 export const HELP_TOPICS: HelpTopic[] = [
   { id: 'start', title: 'help.start.title', body: 'help.start.body', also: 'begin first time how to use tutorial' },
   { id: 'songs', title: 'help.songs.title', body: 'help.songs.body', also: 'lyrics hymn chorus verse edit add new search' },
+  { id: 'songs2', title: 'help.songs2.title', body: 'help.songs2.body', also: 'chord chords chordpro key transpose capo band musicians guitar second language bilingual translation spanish ccli report usage history licence copyright last sung' },
   { id: 'bible', title: 'help.bible.title', body: 'help.bible.body', also: 'scripture verse passage reference kjv web translation' },
   { id: 'list', title: 'help.list.title', body: 'help.list.body', also: 'service order plan playlist schedule set list sunday' },
   { id: 'screen', title: 'help.screen.title', body: 'help.screen.body', also: 'black blank hide clear logo panic empty' },

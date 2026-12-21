@@ -68,6 +68,7 @@ export function setupSongUse(d: SongUseDeps): { liveChanged(s: LiveState): void 
     const next = cleanSongExtras({ ...songExtras(lib), ...(patch && typeof patch === 'object' ? patch : {}) })
     setSetting(lib, 'songs.extra', next)
     d.changed()
+    d.broadcast('songUse:changed', null)
     return next
   })
 

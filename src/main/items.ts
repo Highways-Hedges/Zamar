@@ -8,6 +8,18 @@ import { getSong } from './songs'
 import { getPresentation } from './presentations'
 import type { BibleStore } from './bibles'
 import { getMedia } from './media'
+import { songKey, transposeKey as transposeKeyFor, transposeText } from '../shared/chords'
+import { cleanSongExtras } from '../shared/song-usage'
+
+/** The song settings, read straight from the library (Settings > Songs). */
+function songSettings(db: DatabaseSync) {
+  const row = db.prepare("SELECT value FROM settings WHERE key = 'songs.extra'").get() as { value: string } | undefined
+  try {
+    return cleanSongExtras(row ? JSON.parse(row.value) : null)
+  } catch {
+    return cleanSongExtras(null)
+  }
+}
 import { applyFixes, cleanTextRef, textSlides, textTitle, type TodayFix } from '../shared/v1a'
 
 /**
@@ -51,24 +63,33 @@ function buildPlain(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, theme: T
   if (ref.kind === 'song') {
     const song = getSong(db, ref.songId)
     if (!song) return null
-    const raw = buildSongSlides(song.lyrics, song.arrangement, song.linesPerSlide)
+    const extra = songSettings(db)
+    const raw = buildSongSlides(song.lyrics, song.arrangement, song.linesPerSlide, extra.second === 'off' ? '' : song.lyrics2)
     const credit = [song.author, song.copyright].filter(Boolean).join(' · ')
-    const built: Slide[] = raw.map((s, i) => ({
-      label: s.parts > 1 ? `${s.code} ${s.part}/${s.parts}` : s.code,
-      content: {
+    const key = songKey(song.lyrics, song.key)
+    const built: Slide[] = raw.map((s, i) => {
+      const content: Extract<Slide['content'], { kind: 'song' }> = {
         kind: 'song',
         text: s.text,
         // Song credit on the first and last slides, as licences usually ask.
         footer: i === 0 || i === raw.length - 1 ? [song.title, credit].filter(Boolean).join(' · ') : undefined
       }
-    }))
+      // Chords travel with the slide for the singers' screen, already in the band's key.
+      if (s.chords) content.chords = transposeText(s.chords, song.transpose, key)
+      if (s.second) {
+        content.second = s.second
+        content.secondLayout = extra.second === 'block' ? 'block' : 'lines'
+      }
+      return { label: s.parts > 1 ? `${s.code} ${s.part}/${s.parts}` : s.code, content }
+    })
     // Words fixed on screen "for today only" (src/shared/v1a.ts).
     const slides = applyFixes(built, song.id, itemHooks.fixes())
     return {
       ref,
       title: song.title,
       subtitle: [song.author, song.copyright].filter(Boolean).join(' · '),
-      slides
+      slides,
+      ...(key ? { key: transposeKeyFor(key, song.transpose) } : {})
     }
   }
   if (ref.kind === 'presentation') {

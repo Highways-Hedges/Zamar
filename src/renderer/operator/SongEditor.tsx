@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Song, SongInput, SongVersion, Theme } from '../../shared/types'
 import { buildSongSlides, cleanPastedLyrics, parseSections } from '../../shared/song'
+import { cleanSteps, hasChords, keepChords, plainLyrics, songKey, transposeKey } from '../../shared/chords'
+import type { SongExtraSettings } from '../../shared/song-usage'
+import { SongUsage } from './SongsV2'
 import { SlideView } from '../common/SlideView'
 import { useUi } from './ui'
 
@@ -16,7 +19,7 @@ interface Props {
   onDeleted(): void
 }
 
-const EMPTY: SongInput = { title: '', author: '', copyright: '', ccli: '', tags: '', lyrics: '', arrangement: '', linesPerSlide: 2 }
+const EMPTY: SongInput = { title: '', author: '', copyright: '', ccli: '', tags: '', lyrics: '', arrangement: '', linesPerSlide: 2, lyrics2: '', key: '', transpose: 0 }
 
 export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) {
   const { t, pro, logoFrame } = useUi()
@@ -28,9 +31,17 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
   const [history, setHistory] = useState<SongVersion[] | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [cleanNote, setCleanNote] = useState('')
+  const [lang, setLang] = useState<'first' | 'second'>('first')
+  const [extras, setExtras] = useState<SongExtraSettings | null>(null)
+  const [showUses, setShowUses] = useState(false)
+  const [keepChordsOnClean, setKeepChordsOnClean] = useState(true)
   const titleRef = useRef<HTMLInputElement>(null)
   const lyricsRef = useRef<HTMLTextAreaElement>(null)
   const saving = useRef<Promise<Song | null> | null>(null)
+
+  useEffect(() => {
+    void window.zamar.songUse.settings().then(setExtras)
+  }, [])
 
   useEffect(() => {
     if (target.songId == null) {
@@ -94,11 +105,48 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
   })
 
   const sections = useMemo(() => parseSections(song.lyrics), [song.lyrics])
-  const slides = useMemo(() => buildSongSlides(song.lyrics, song.arrangement, song.linesPerSlide), [song.lyrics, song.arrangement, song.linesPerSlide])
+  const secondShown = extras?.second !== 'off'
+  const slides = useMemo(
+    () => buildSongSlides(song.lyrics, song.arrangement, song.linesPerSlide, secondShown ? song.lyrics2 : ''),
+    [song.lyrics, song.arrangement, song.linesPerSlide, song.lyrics2, secondShown]
+  )
+  const chorded = useMemo(() => hasChords(song.lyrics), [song.lyrics])
+  // Simple mode shows the words without chords; changes keep the chords on lines that did not change.
+  const hideChords = chorded && !pro
+  const shownLyrics = hideChords ? plainLyrics(song.lyrics) : song.lyrics
+  const setLyrics = (text: string) => update({ lyrics: hideChords ? keepChords(song.lyrics, text) : text })
+  const key = songKey(song.lyrics, song.key)
+  const steps = cleanSteps(song.transpose ?? 0)
+  // Second-language parts that do not line up with the first language.
+  const secondNotes = useMemo(() => {
+    if (!song.lyrics2?.trim()) return [] as string[]
+    const firsts = parseSections(plainLyrics(song.lyrics))
+    const seconds = parseSections(plainLyrics(song.lyrics2))
+    const notes: string[] = []
+    const missing: string[] = []
+    for (const f of firsts) {
+      const twin = seconds.find((x) => x.code === f.code) ?? (seconds.length === firsts.length ? seconds[firsts.indexOf(f)] : undefined)
+      if (!twin) missing.push(f.label)
+      else if (twin.lines.length !== f.lines.length) notes.push(t('editor2.uneven', { part: f.label, a: twin.lines.length, b: f.lines.length }))
+    }
+    if (missing.length) notes.unshift(t('editor2.missing', { parts: missing.join(', ') }))
+    return notes
+  }, [song.lyrics, song.lyrics2, t])
   const bg = theme.backgroundImage ? window.zamar.settings.mediaUrl(theme.backgroundImage) : null
 
   function cleanUp() {
-    const r = cleanPastedLyrics(song.lyrics)
+    if (lang === 'second') {
+      const r = cleanPastedLyrics(song.lyrics2 ?? '')
+      update({ lyrics2: r.text })
+      setCleanNote(t('editor.cleaned', { n: parseSections(r.text).length }))
+      return
+    }
+    const r = hideChords
+      ? (() => {
+          const plain = cleanPastedLyrics(plainLyrics(song.lyrics))
+          return { ...plain, text: keepChords(song.lyrics, plain.text) }
+        })()
+      : cleanPastedLyrics(song.lyrics, { keepChords: pro && keepChordsOnClean })
     const patch: Partial<SongInput> = { lyrics: r.text }
     if (r.copyright && !song.copyright) patch.copyright = r.copyright
     // If the first section is a single short line and there is no title, it was probably the title.
@@ -120,6 +168,11 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
           {id && pro ? (
             <button className="btn" onClick={async () => setHistory(history ? null : await window.zamar.songs.history(id))}>
               {history ? t('editor.historyHide') : t('editor.history')}
+            </button>
+          ) : null}
+          {id ? (
+            <button className="btn" onClick={() => setShowUses((v) => !v)}>
+              {showUses ? t('use.historyHide') : t('use.history')}
             </button>
           ) : null}
           {id ? (
@@ -174,6 +227,8 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
           </div>
         ) : null}
 
+        {showUses && id ? <SongUsage songId={id} /> : null}
+
         <div className="cols4">
           <label className="field span2">
             {t('editor.title')}
@@ -214,29 +269,114 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
                   <option value={0}>{t('editor.whole')}</option>
                 </select>
               </label>
+              {chorded || song.key ? (
+                <div className="field span2">
+                  {t('editor2.chords')}
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <span className="hint">{t('editor2.key')}</span>
+                    <input
+                      className="input"
+                      style={{ width: 70 }}
+                      value={song.key ?? ''}
+                      placeholder={key ? t('editor2.keyAuto', { key }) : ''}
+                      aria-label={t('editor2.key')}
+                      onChange={(e) => update({ key: e.target.value })}
+                    />
+                    <button className="btn" title={t('editor2.down')} aria-label={t('editor2.down')} onClick={() => update({ transpose: cleanSteps(steps - 1) })}>
+                      −
+                    </button>
+                    <span style={{ fontWeight: 700 }}>
+                      {key ? t('editor2.plays', { key: transposeKey(key, steps) }) : t('editor2.steps', { n: steps })}
+                      {steps && key ? <span className="hint"> ({steps > 0 ? '+' : ''}{steps})</span> : null}
+                    </span>
+                    <button className="btn" title={t('editor2.up')} aria-label={t('editor2.up')} onClick={() => update({ transpose: cleanSteps(steps + 1) })}>
+                      +
+                    </button>
+                    {steps ? (
+                      <button className="btn" onClick={() => update({ transpose: 0 })}>
+                        {t('editor2.original')}
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
             </>
           ) : null}
         </div>
 
         <div className="split">
           <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <h2 style={{ margin: 0, fontSize: 14, flex: 1 }}>{t('editor.lyrics')}</h2>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              <div role="tablist" style={{ display: 'flex', gap: 4, flex: 1 }}>
+                <button role="tab" aria-selected={lang === 'first'} className={`btn ${lang === 'first' ? 'blue' : ''}`} onClick={() => setLang('first')}>
+                  {pro ? t('editor.lyrics') : t('editor2.first')}
+                </button>
+                <button role="tab" aria-selected={lang === 'second'} className={`btn ${lang === 'second' ? 'blue' : ''}`} onClick={() => setLang('second')}>
+                  {t('editor2.second')}
+                  {song.lyrics2?.trim() ? ' ✓' : ''}
+                </button>
+              </div>
               <button className="btn blue" onClick={cleanUp}>
                 {t('editor.clean')}
               </button>
             </div>
-            <div className="hint">{t('editor.cleanHint')}</div>
+            {lang === 'first' ? (
+              <>
+                <div className="hint">{t('editor.cleanHint')}</div>
+                {pro ? (
+                  <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <label className="hint" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                      <input type="checkbox" checked={keepChordsOnClean} onChange={(e) => setKeepChordsOnClean(e.target.checked)} /> {t('editor2.keepChords')}
+                    </label>
+                    <span className="hint">{t('editor2.chordsHint')}</span>
+                  </div>
+                ) : hideChords ? (
+                  <div className="hint">{t('editor2.hasChords')}</div>
+                ) : null}
+              </>
+            ) : (
+              <>
+                <div className="hint">{t('editor2.secondHint')}</div>
+                {!secondShown && song.lyrics2?.trim() ? <div style={{ color: '#F2A33A', fontSize: 12 }}>{t('editor2.secondOff')}</div> : null}
+                {secondNotes.map((n) => (
+                  <div key={n} style={{ color: '#F2A33A', fontSize: 12 }}>
+                    {n}
+                  </div>
+                ))}
+              </>
+            )}
             {cleanNote ? <div className="saved">{cleanNote}</div> : null}
-            <textarea
-              ref={lyricsRef}
-              className="textarea"
-              aria-label={t('editor.lyrics')}
-              style={{ minHeight: 420, flex: 1 }}
-              value={song.lyrics}
-              placeholder={'[Verse 1]\nAmazing grace! How sweet the sound\nThat saved a wretch like me!\n\n[Chorus]\n...'}
-              onChange={(e) => update({ lyrics: e.target.value })}
-            />
+            {lang === 'first' ? (
+              <textarea
+                ref={lyricsRef}
+                className="textarea"
+                aria-label={t('editor.lyrics')}
+                style={{ minHeight: 420, flex: 1 }}
+                value={shownLyrics}
+                placeholder={'[Verse 1]\nAmazing grace! How sweet the sound\nThat saved a wretch like me!\n\n[Chorus]\n...'}
+                onChange={(e) => setLyrics(e.target.value)}
+              />
+            ) : (
+              <>
+                {!song.lyrics2?.trim() && sections.length ? (
+                  <button
+                    className="btn"
+                    style={{ alignSelf: 'flex-start' }}
+                    onClick={() => update({ lyrics2: sections.map((x) => `[${x.label}]\n`).join('\n') })}
+                  >
+                    {t('editor2.copyParts')}
+                  </button>
+                ) : null}
+                <textarea
+                  className="textarea"
+                  aria-label={t('editor2.second')}
+                  style={{ minHeight: 380, flex: 1 }}
+                  value={song.lyrics2 ?? ''}
+                  placeholder={'[Verse 1]\n...'}
+                  onChange={(e) => update({ lyrics2: e.target.value })}
+                />
+              </>
+            )}
           </section>
           <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {pro ? (
@@ -276,7 +416,7 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
               {slides.slice(0, 12).map((s, i) => (
                 <div key={i}>
                   <div style={{ borderRadius: 5, overflow: 'hidden', lineHeight: 0 }}>
-                    <SlideView slide={{ kind: 'song', text: s.text }} theme={theme} backgroundUrl={bg} logo={logoFrame} stage={stage} fit />
+                    <SlideView slide={{ kind: 'song', text: s.text, second: s.second, secondLayout: extras?.second === 'block' ? 'block' : 'lines' }} theme={theme} backgroundUrl={bg} logo={logoFrame} stage={stage} fit />
                   </div>
                   <div className="hint" style={{ paddingTop: 4 }}>
                     {s.code}

@@ -121,6 +121,9 @@ export function OutputsSettingsSection({ display }: { display: DisplayStatus | n
             <label style={check}>
               <input type="checkbox" checked={stage.showClock} onChange={(e) => void saveStage({ showClock: e.target.checked })} /> {t('stageout.clock')}
             </label>
+            <label style={check}>
+              <input type="checkbox" checked={stage.showChords !== false} onChange={(e) => void saveStage({ showChords: e.target.checked })} /> {t('stage2.chords')}
+            </label>
           </div>
         </>
       ) : null}

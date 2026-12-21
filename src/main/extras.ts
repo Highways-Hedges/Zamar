@@ -107,6 +107,7 @@ export class Extras {
   stage(): StageSettings {
     const s = { ...DEFAULT_STAGE, ...getSetting<Partial<StageSettings>>(this.d.lib, 'outputs.stage', {}) }
     s.textSize = Math.max(80, Math.min(160, Math.round(Number(s.textSize) || 100)))
+    s.showChords = s.showChords !== false
     return s
   }
 
@@ -214,8 +215,22 @@ export class Extras {
       hidden: s.black ? 'black' : s.logo ? 'logo' : s.clear ? 'clear' : '',
       media: c && (c.kind === 'image' || c.kind === 'video') ? (s.item?.title ?? '') : c?.kind === 'audio' ? c.title : '',
       // The singers' screen also gets a message meant only for it.
-      overlay: this.d.stageOverlay?.() ?? this.d.baseFrame().overlay
+      overlay: this.d.stageOverlay?.() ?? this.d.baseFrame().overlay,
+      ...this.bandExtras(cur, next, s.item?.key)
     }
+  }
+
+  /** Chords, key and second language for the singers' screen. */
+  private bandExtras(cur: Slide | undefined, next: Slide | undefined, key: string | undefined): Partial<StageFrame> {
+    const out: Partial<StageFrame> = {}
+    const c = cur?.content
+    const n = next?.content
+    const chords = this.stage().showChords !== false
+    if (chords && c?.kind === 'song' && c.chords) out.chords = c.chords
+    if (chords && n?.kind === 'song' && n.chords) out.nextChords = n.chords
+    if (chords && key && (out.chords || out.nextChords)) out.key = key
+    if (c?.kind === 'song' && c.second) out.second = c.second
+    return out
   }
 
   /** The caption for the livestream: words only, nothing behind them. */

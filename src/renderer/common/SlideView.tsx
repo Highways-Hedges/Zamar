@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { LogoFrame, SlideContent, Theme } from '../../shared/types'
 import { logoBox, logoShows, type LogoBox } from '../../shared/logo'
 import { superscript } from '../../shared/bible'
@@ -436,7 +436,7 @@ function SlideBody({
   let body: ReactNode
   if (slide.kind === 'song') {
     const lines = slide.text.split('\n')
-    body =
+    const main: ReactNode[] =
       by === 'all'
         ? lines.map((line, li) => (
             // data-line lets Smart move find the lines that stay on screen.
@@ -454,6 +454,37 @@ function SlideBody({
               <div key={li} data-line={line || undefined}>{line ? pieces(line, () => counter++) : '\u200b'}</div>
             )
           )
+    // A second language: under each line when the lines pair up, otherwise all together underneath.
+    const second = slide.second ? slide.second.split('\n') : null
+    if (!second) body = main
+    else {
+      const quiet: CSSProperties = { fontSize: '0.72em', fontWeight: 500, opacity: 0.85 }
+      // Each second-language line arrives with the line it translates.
+      const arrive = (i: number, of: number) => (by === 'all' ? undefined : by === 'line' ? Math.min(lines.length - 1, Math.floor((i * lines.length) / of)) : Math.max(0, counter - 1))
+      if (slide.secondLayout !== 'block' && second.length === lines.length) {
+        body = main.map((m, i) => (
+          <Fragment key={i}>
+            {m}
+            <div data-u={arrive(i, second.length)} style={{ ...quiet, marginBottom: i < lines.length - 1 ? '0.25em' : 0 }}>
+              {second[i] || '\u200b'}
+            </div>
+          </Fragment>
+        ))
+      } else {
+        body = (
+          <>
+            {main}
+            <div style={{ ...quiet, marginTop: '0.6em', paddingTop: '0.5em', borderTop: `${Math.max(1, 2 * unit)}px solid currentColor` }}>
+              {second.map((l, i) => (
+                <div key={i} data-u={arrive(i, second.length)}>
+                  {l || '\u200b'}
+                </div>
+              ))}
+            </div>
+          </>
+        )
+      }
+    }
   } else {
     body = slide.chunks.map((c, i) => {
       const lead = theme.showVerseNumbers && !c.continued ? verseNumber(c.verse) : null

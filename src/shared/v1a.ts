@@ -4,6 +4,7 @@
 // for today only and a message for the singers' screen only.
 // Types and logic that need no computer access, so they can be tested.
 
+import { keepChords } from './chords'
 import type { SlideContent, Slide, Theme } from './types'
 
 // ---------------------------------------------------------------- typed slides
@@ -209,7 +210,10 @@ export function applyFixes(slides: Slide[], songId: number, fixes: TodayFix[]): 
     if (s.content.kind !== 'song') return s
     const text = norm(s.content.text)
     const fix = mine.find((f) => norm(f.from) === text)
-    return fix ? { ...s, content: { ...s.content, text: norm(fix.to) } } : s
+    if (!fix) return s
+    const to = norm(fix.to)
+    // The band's chords stay on every line the fix did not change.
+    return { ...s, content: { ...s.content, text: to, ...(s.content.chords ? { chords: keepChords(s.content.chords, to) } : {}) } }
   })
 }
 

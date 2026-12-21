@@ -1,11 +1,12 @@
 // The singers' screen: faces the people at the front. Big plain words of the
 // slide on the big screen, the start of the next one, and the time.
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { StageFrame } from '../../shared/types'
 import { word } from '../../shared/words'
 import { clockText, type OverlayState } from '../../shared/safety'
+import { parseChordLine } from '../../shared/chords'
 import '@fontsource-variable/inter'
 
 const AMBER = '#F2A33A'
@@ -19,8 +20,28 @@ function Clock() {
   return <>{now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</>
 }
 
+/** Words with the band's chords above them, in amber. */
+function ChordLines({ chords }: { chords: string }) {
+  return (
+    <>
+      {chords.split('\n').map((line, i) => (
+        <div key={i} style={{ marginBottom: '0.15em' }}>
+          {parseChordLine(line).map((seg, k) => (
+            <span key={k} style={{ display: 'inline-flex', flexDirection: 'column', verticalAlign: 'bottom' }}>
+              <span style={{ color: AMBER, fontSize: '0.6em', fontWeight: 800, lineHeight: 1.1, minHeight: '1.1em', paddingRight: seg.chord && seg.text.trim().length < seg.chord.length ? '0.35em' : 0 }}>
+                {seg.chord || '\u00a0'}
+              </span>
+              <span>{seg.text || '\u00a0'}</span>
+            </span>
+          ))}
+        </div>
+      ))}
+    </>
+  )
+}
+
 /** Text as large as fits its box. */
-function Fit({ text, max, color }: { text: string; max: number; color: string }) {
+function Fit({ text, max, color, children }: { text: string; max: number; color: string; children?: ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
   const inner = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState(max)
@@ -58,7 +79,7 @@ function Fit({ text, max, color }: { text: string; max: number; color: string })
   return (
     <div ref={box} style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', overflow: 'hidden' }}>
       <div ref={inner} style={{ fontSize: size, lineHeight: 1.25, fontWeight: 600, color, width: '100%', overflowWrap: 'break-word' }}>
-        {text}
+        {children ?? text}
       </div>
     </div>
   )
@@ -112,7 +133,7 @@ function Stage() {
   const u = h / 1080
   const scale = f.settings.textSize / 100
   // The people on stage are not the operator: they always get the plain words.
-  const t = (key: Parameters<typeof word>[1]) => word('simple', key)
+  const t = (key: Parameters<typeof word>[1], vars?: Record<string, string>) => word('simple', key, vars)
   const hidden = f.hidden === 'black' ? t('stage.hiddenBlack') : f.hidden === 'logo' ? t('stage.hiddenLogo') : f.hidden === 'clear' ? t('stage.hiddenClear') : ''
   const current = f.current || (f.media ? `▶ ${f.media}` : '')
   return (
@@ -122,6 +143,7 @@ function Stage() {
           {f.title}
           {f.label ? <span style={{ color: AMBER, fontWeight: 700 }}> · {f.label}</span> : null}
         </span>
+        {f.key ? <span style={{ color: '#101217', background: AMBER, fontWeight: 800, padding: `${2 * u}px ${14 * u}px`, borderRadius: 8 * u }}>{t('stage2.key', { key: f.key })}</span> : null}
         {f.total ? (
           <span>
             {f.index} / {f.total}
@@ -136,14 +158,29 @@ function Stage() {
       <Notices overlay={f.overlay} u={u} />
       {hidden ? <div style={{ fontSize: 30 * u, fontWeight: 700, color: '#101217', background: AMBER, padding: `${8 * u}px ${18 * u}px`, borderRadius: 8 * u, alignSelf: 'flex-start' }}>{hidden}</div> : null}
       <div style={{ flex: 3, minHeight: 0, display: 'flex', opacity: hidden ? 0.55 : 1 }}>
-        {current ? <Fit text={current} max={96 * u * scale} color="#fff" /> : <div style={{ fontSize: 40 * u, color: '#6C7482', alignSelf: 'center' }}>{t('stage.nothing')}</div>}
+        {current ? (
+          <Fit text={f.chords ?? current} max={(f.chords ? 84 : 96) * u * scale} color="#fff">
+            {f.chords ? <ChordLines chords={f.chords} /> : undefined}
+          </Fit>
+        ) : (
+          <div style={{ fontSize: 40 * u, color: '#6C7482', alignSelf: 'center' }}>{t('stage.nothing')}</div>
+        )}
       </div>
+      {current && f.second ? (
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', opacity: hidden ? 0.55 : 1 }}>
+          <Fit text={f.second} max={56 * u * scale} color="#C9CED8" />
+        </div>
+      ) : null}
       {f.settings.showNext ? (
         <div style={{ flex: 1.3, minHeight: 0, display: 'flex', flexDirection: 'column', borderTop: `${2 * u}px solid #333A48`, paddingTop: 12 * u }}>
           <div style={{ fontSize: 26 * u, fontWeight: 700, color: AMBER, letterSpacing: 1 }}>
             {f.next || f.nextLabel ? `${t('stage.next')}${f.nextLabel ? ' · ' + f.nextLabel : ''}` : f.total ? t('stage.last') : ''}
           </div>
-          {f.next ? <Fit text={f.next} max={56 * u * scale} color="#C9CED8" /> : null}
+          {f.next ? (
+            <Fit text={f.nextChords ?? f.next} max={56 * u * scale} color="#C9CED8">
+              {f.nextChords ? <ChordLines chords={f.nextChords} /> : undefined}
+            </Fit>
+          ) : null}
         </div>
       ) : null}
     </div>

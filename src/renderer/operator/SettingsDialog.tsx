@@ -1,3 +1,4 @@
+import { SongExtrasSection } from './SongsV2'
 import { useEffect, useState } from 'react'
 import type { DisplayStatus, PictureKeys, Theme } from '../../shared/types'
 import { DEFAULT_THEME, EMPTY_KEYS } from '../../shared/types'
@@ -226,6 +227,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
             <ReadabilitySection theme={theme} set={(patch) => void set(patch)} />
             <TransitionSettingsSection theme={theme} stage={stage} backgroundUrl={bg} />
             </Need>
+            <SongExtrasSection />
             {pro ? (
               <>
                 <Need action="settings:setTheme">

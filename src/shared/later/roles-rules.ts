@@ -179,6 +179,17 @@ export const ROLE_TABLE: Record<string, Need> = {
   'services:addText': 'planner',
   'services:editText': 'planner',
   'services:useLook': 'planner',
+  // ---- version 2 songs (src/main/song-usage.ts): the band's key changes during the service
+  'songs:moveKey': 'operator',
+  'songUse:report': 'open',
+  'songUse:forSong': 'open',
+  'songUse:settings': 'open',
+  'songUse:exportCsv': 'planner',
+  'songUse:copy': 'planner',
+  'songUse:openCcli': 'planner',
+  'songUse:add': 'planner',
+  'songUse:remove': 'planner',
+  'songUse:setSettings': 'admin',
   // ---- permissions and campuses themselves
   'roles:state': 'open',
   'roles:signIn': 'open',

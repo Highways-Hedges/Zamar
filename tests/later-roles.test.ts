@@ -25,7 +25,7 @@ import {
 } from '../src/shared/later/roles-rules'
 import { blockedWhenLocked } from '../src/shared/safety'
 import { hashPin, newRecoveryCode, pinMatches, recoveryMatches } from '../src/main/later/roles-pin'
-import { migrate, SCHEMA_VERSION } from '../src/main/migrations'
+import { migrate, registerFunctions, SCHEMA_VERSION } from '../src/main/migrations'
 import { createService, listServices, setServiceScope } from '../src/main/services'
 import { getSetting, setSetting, setSettingKeys, type Library } from '../src/main/library'
 import { ComputerCampus, RolesData } from '../src/main/later/roles'
@@ -315,6 +315,7 @@ describe('migration', () => {
 
 /** Migrate a database to an older version, by stopping the migrations early. */
 function migrateUpTo(d: DatabaseSync, version: number): void {
+  registerFunctions(d)
   // Re-run the migrations one by one into `d`, using the same statements the app uses.
   const src = fs.readFileSync(path.join(__dirname, '../src/main/migrations.ts'), 'utf8')
   const body = src.slice(src.indexOf('const MIGRATIONS'), src.indexOf('export const SCHEMA_VERSION'))

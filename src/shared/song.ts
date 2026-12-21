@@ -8,6 +8,12 @@
 //
 //   [Chorus]
 //   ...
+//
+// Chords for the band may sit inside the words, ChordPro style: [G]Amazing [C]grace
+// (see chords.ts). A song can also carry its words in a second language, written
+// with the same part names; each slide then shows the matching lines of both.
+
+import { chordsAboveToInline, hasChords, plainLyrics, stripChords } from './chords'
 
 export interface Section {
   /** Short code used in arrangements: V1, C, C2, B, P, T, E, I */
@@ -24,6 +30,10 @@ export interface SongSlide {
   /** 1-based index inside its section, and how many slides the section has. */
   part: number
   parts: number
+  /** The same lines with their chords, when the song has chords. */
+  chords?: string
+  /** The matching lines in the song's second language, when it has one. */
+  second?: string
 }
 
 const SECTION_WORDS: [RegExp, string, string][] = [
@@ -135,15 +145,71 @@ export function chunkLines(lines: string[], perSlide: number): string[][] {
   return out
 }
 
-export function buildSongSlides(lyrics: string, arrangement: string | null | undefined, linesPerSlide: number): SongSlide[] {
+/** Split lines into exactly `count` groups, as evenly as possible (for a second language). */
+export function splitInto(lines: string[], count: number): string[][] {
+  if (count <= 1) return [lines]
+  const out: string[][] = []
+  let i = 0
+  for (let c = 0; c < count; c++) {
+    const size = Math.round(((c + 1) * lines.length) / count) - Math.round((c * lines.length) / count)
+    out.push(lines.slice(i, i + size))
+    i += size
+  }
+  return out
+}
+
+/** The section of the second language that goes with a section of the first. */
+function matchSection(main: Section[], second: Section[], s: Section): Section | undefined {
+  if (!second.length) return undefined
+  const byCode = second.find((x) => x.code.toUpperCase() === s.code.toUpperCase())
+  if (byCode) return byCode
+  // Without matching part names, pair them in order when both have the same number of parts.
+  if (second.length === main.length) return second[main.indexOf(s)]
+  return undefined
+}
+
+export function buildSongSlides(
+  lyrics: string,
+  arrangement: string | null | undefined,
+  linesPerSlide: number,
+  secondLyrics?: string | null
+): SongSlide[] {
   const sections = parseSections(lyrics)
   const order = parseArrangement(arrangement, sections)
+  const withChords = hasChords(lyrics)
+  const seconds = secondLyrics && secondLyrics.trim() ? parseSections(plainLyrics(secondLyrics)) : []
   const slides: SongSlide[] = []
   for (const s of order) {
-    const chunks = chunkLines(s.lines, linesPerSlide)
-    chunks.forEach((c, i) =>
-      slides.push({ code: s.code, label: s.label, text: c.join('\n'), part: i + 1, parts: chunks.length })
-    )
+    // Lines that hold only chords (an intro bar) are not words: leave them out.
+    const lines = withChords ? s.lines.filter((l) => stripChords(l).trim()) : s.lines
+    if (!lines.length) continue
+    const chunks = chunkLines(lines, linesPerSlide)
+    const twin = matchSection(sections, seconds, s)
+    let twinChunks: string[][] | null = null
+    if (twin) {
+      // Same number of lines: split exactly as the first language, so line 3 sits under line 3.
+      if (twin.lines.length === lines.length) {
+        twinChunks = []
+        let k = 0
+        for (const c of chunks) {
+          twinChunks.push(twin.lines.slice(k, k + c.length))
+          k += c.length
+        }
+      } else twinChunks = splitInto(twin.lines, chunks.length)
+    }
+    chunks.forEach((c, i) => {
+      const slide: SongSlide = {
+        code: s.code,
+        label: s.label,
+        text: withChords ? c.map((l) => stripChords(l).trim()).join('\n') : c.join('\n'),
+        part: i + 1,
+        parts: chunks.length
+      }
+      if (withChords && c.some((l) => hasChords(l))) slide.chords = c.join('\n')
+      const tw = twinChunks?.[i]
+      if (tw && tw.length) slide.second = tw.join('\n')
+      slides.push(slide)
+    })
   }
   return slides
 }
@@ -174,8 +240,11 @@ export interface CleanResult {
   copyright?: string
 }
 
-export function cleanPastedLyrics(input: string): CleanResult {
-  const lines = input.replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').split('\n')
+export function cleanPastedLyrics(input: string, opts: { keepChords?: boolean } = {}): CleanResult {
+  const keep = !!opts.keepChords
+  // Chords written above the words become chords inside the words, so they are not lost.
+  const source = keep ? chordsAboveToInline(input.replace(/\u00a0/g, ' '), (l) => !!parseHeader(l)) : input
+  const lines = source.replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').split('\n')
   const out: string[] = []
   let copyright: string | undefined
   let first = true
@@ -199,7 +268,8 @@ export function cleanPastedLyrics(input: string): CleanResult {
     if (JUNK.some((re) => re.test(line))) continue
     if (isChordLine(line)) continue
     // Inline chords like [G] or [Am7] or ^C
-    line = line.replace(/\[[A-G][^\]\s]{0,8}\]/g, '').replace(/\s{2,}/g, ' ').trim()
+    if (!keep) line = line.replace(/\[[A-G][^\]\s]{0,8}\]/g, '').replace(/\s{2,}/g, ' ').trim()
+    else if (!stripChords(line).trim()) continue
     // Repeat marks
     line = line.replace(/\s*[([]?\s*(x\s?\d|\d\s?x|repeat)\s*[)\]]?\s*$/i, '').trim()
     if (!line) continue
@@ -239,6 +309,6 @@ export function cleanPastedLyrics(input: string): CleanResult {
 
 /** First lyric line, used in search results. */
 export function firstLine(lyrics: string): string {
-  const s = parseSections(lyrics)
+  const s = parseSections(plainLyrics(lyrics))
   return s[0]?.lines[0] ?? ''
 }

@@ -6,6 +6,7 @@ import { SlideView } from '../common/SlideView'
 import { LogoSettingsSection } from './LogoSettings'
 import { V1Settings } from './V1Settings'
 import { LaterSettings } from './later'
+import { AddonLooks } from './later/addons'
 import { TransitionSettingsSection } from './TransitionSettings'
 import { OutputsSettingsSection, ReadabilitySection } from './OutputsSettings'
 import { useUi } from './ui'
@@ -214,6 +215,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
               </label>
             ) : null}
             <div className="hint">{t('settings.backgroundTip')}</div>
+            <AddonLooks theme={theme} onTheme={onTheme} />
             <ReadabilitySection theme={theme} set={(patch) => void set(patch)} />
             <TransitionSettingsSection theme={theme} stage={stage} backgroundUrl={bg} />
             {pro ? (

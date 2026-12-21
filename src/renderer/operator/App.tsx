@@ -20,6 +20,7 @@ import { HelpDialog } from './HelpDialog'
 import { SafetyPanel } from './safety/SafetyPanel'
 import { refuseIfLocked, useLock } from './safety/store'
 import { LaterToolbar } from './later'
+import { offerAddonFile } from './later/addons'
 
 const api = window.zamar
 
@@ -72,7 +73,9 @@ export function App() {
         setLibraryVersion((v) => v + 1)
         setTab('media')
         void select({ kind: 'media', mediaId: m.id })
-      })
+      }),
+      // An add-on was added, turned on or off, or removed: lists show or hide its things.
+      api.later.on('addons:changed', () => setLibraryVersion((v) => v + 1))
     ]
     return () => offs.forEach((o) => o())
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -251,6 +254,9 @@ export function App() {
       setDragging(false)
       const paths = [...(e.dataTransfer?.files ?? [])].map((f) => api.importer.pathForFile(f)).filter(Boolean)
       if (!paths.length) return
+      // An add-on asks "Add this?" itself instead of going through bringing in files.
+      const addon = paths.find((p) => /\.zamaraddon$/i.test(p))
+      if (addon) return offerAddonFile(addon)
       setDialog('import')
       try {
         const p = await api.importer.openPaths(paths)

@@ -47,6 +47,7 @@ import * as services from './services'
 import { word, type UiMode, type WordKey } from '../shared/words'
 import { setupV1, type V1 } from './v1'
 import { setupLater } from './later'
+import { openAddonFromOutside } from './later/addons'
 import type { LaterFeature } from './later/parts'
 import { createSafety, type Safety } from './safety'
 
@@ -724,6 +725,7 @@ async function start(): Promise<void> {
 
 app.on('open-file', (e, file) => {
   e.preventDefault()
+  if (openAddonFromOutside(file)) return
   if (safety) safety.openFromOutside(file)
   else openEarly = file
 })

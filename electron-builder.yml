@@ -20,6 +20,11 @@ fileAssociations:
     name: Zamar service file
     description: Zamar service file
     role: Editor
+  # Double-clicking an add-on (looks, backgrounds, songs made by others) offers to add it.
+  - ext: zamaraddon
+    name: Zamar add-on
+    description: Zamar add-on
+    role: Viewer
 artifactName: ${productName}-${version}-${os}-${arch}.${ext}
 win:
   icon: build/icon.png

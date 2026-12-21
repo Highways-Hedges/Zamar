@@ -46,6 +46,9 @@ function ftsQuery(q: string): string | null {
   return tokens.map((t) => `"${t}"*`).join(' ')
 }
 
+/** Songs from add-ons that are turned off: left out of searches, but a service that uses one still works. */
+export const hiddenSongs = new Set<number>()
+
 export function searchSongs(db: DatabaseSync, q: string, limit = 300): SongSummary[] {
   const query = ftsQuery(q)
   let rows: SongRow[]
@@ -60,6 +63,7 @@ export function searchSongs(db: DatabaseSync, q: string, limit = 300): SongSumma
       .all(query, limit) as unknown as SongRow[]
   }
   const tokens = query ? fold(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean) : []
+  if (hiddenSongs.size) rows = rows.filter((r) => !hiddenSongs.has(r.id))
   return rows.map((r) => {
     const summary: SongSummary = { id: r.id, title: r.title, author: r.author, firstLine: firstLine(r.lyrics) }
     if (tokens.length && !tokens.every((t) => fold(r.title).includes(t))) {

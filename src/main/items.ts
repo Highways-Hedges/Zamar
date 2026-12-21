@@ -3,7 +3,7 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { ItemRef, PresentItem, Slide, Theme } from '../shared/types'
 import { buildSongSlides } from '../shared/song'
-import { fitParallel, fitVerses } from '../shared/bible'
+import { fitVersions, fitVerses } from '../shared/bible'
 import { getSong } from './songs'
 import { getPresentation } from './presentations'
 import type { BibleStore } from './bibles'
@@ -118,24 +118,37 @@ function buildPlain(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, theme: T
   if (!verses.length) return null
   const bookName = bibles.bookName(ref.bibleId, ref.ref.book)
   const footer = [info.abbreviation || info.name, info.copyright].filter(Boolean).join(' · ')
-  // Two Bibles together: the same verses from a second Bible under the first.
-  const second = ref.parallelBibleId && ref.parallelBibleId !== ref.bibleId ? bibles.get(ref.parallelBibleId) : undefined
-  if (second) {
-    const twins = bibles.verses(second.id, ref.ref)
-    const both = fitParallel(verses, twins, theme.bibleMaxChars, bookName)
-    const names = `${info.abbreviation || info.name} + ${second.abbreviation || second.name}`
+  // Two or three Bibles together: the same verses from each, under each other or side by side.
+  const extra = [ref.parallelBibleId, ref.thirdBibleId]
+    .filter((x, i, all): x is string => !!x && x !== ref.bibleId && all.indexOf(x) === i)
+    .map((x) => bibles.get(x))
+    .filter((b): b is NonNullable<typeof b> => !!b)
+  if (extra.length) {
+    const layout = ref.versionsLayout === 'side' ? 'side' : 'under'
+    const all = [info, ...extra]
+    const parts = fitVersions(
+      verses,
+      extra.map((b) => bibles.verses(b.id, ref.ref)),
+      theme.bibleMaxChars,
+      bookName,
+      layout
+    )
+    const short = (b: typeof info) => b.abbreviation || b.name
+    const names = all.map(short).join(' + ')
     return {
       ref,
       title: `${bibles.label(ref.bibleId, ref.ref)} (${names})`,
-      subtitle: `${info.name} + ${second.name}`,
-      slides: both.map((p) => ({
+      subtitle: all.map((b) => b.name).join(' + '),
+      slides: parts.map((p) => ({
         label: p.reference.replace(`${bookName} `, ''),
         content: {
           kind: 'bible',
           chunks: p.chunks,
           reference: p.reference,
-          footer: [names, info.copyright, second.copyright].filter(Boolean).join(' · '),
-          parallel: p.parallel.length ? { chunks: p.parallel, abbreviation: second.abbreviation || second.name } : undefined
+          footer: [names, ...all.map((b) => b.copyright)].filter(Boolean).join(' · '),
+          ...(p.others[0]?.length ? { parallel: { chunks: p.others[0], abbreviation: short(extra[0]) } } : {}),
+          ...(p.others[1]?.length ? { third: { chunks: p.others[1], abbreviation: short(extra[1]) } } : {}),
+          ...(layout === 'side' ? { columns: true, abbreviation: short(info) } : {})
         }
       }))
     }

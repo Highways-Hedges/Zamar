@@ -4,6 +4,7 @@ import type { ProjectorFrame } from '../../shared/types'
 import { SlideView } from '../common/SlideView'
 import { StageOverlay } from '../common/StageOverlay'
 import '@fontsource-variable/inter'
+import '../common/scriptFonts.css'
 
 function Projector() {
   const [frame, setFrame] = useState<ProjectorFrame | null>(null)

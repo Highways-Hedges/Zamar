@@ -78,7 +78,20 @@ export type SlideContent =
       /** How the second language sits: under each line, or all together under the first. */
       secondLayout?: 'lines' | 'block'
     }
-  | { kind: 'bible'; chunks: VerseChunk[]; reference: string; footer: string; /** The same verses from a second Bible, shown under the first. */ parallel?: { chunks: VerseChunk[]; abbreviation: string } }
+  | {
+      kind: 'bible'
+      chunks: VerseChunk[]
+      reference: string
+      footer: string
+      /** The same verses from a second Bible, shown under the first. */
+      parallel?: { chunks: VerseChunk[]; abbreviation: string }
+      /** The same verses from a third Bible. */
+      third?: { chunks: VerseChunk[]; abbreviation: string }
+      /** Each Bible in its own column, side by side, instead of under each other. */
+      columns?: boolean
+      /** The first Bible's short name, shown at the top of its column. */
+      abbreviation?: string
+    }
   /** A full-screen picture. file is a name inside the library's media folder. */
   | { kind: 'image'; file: string; /** 0 to 80: how much to darken it. */ dim?: number; /** Small credit line, e.g. the photographer and licence. */ credit?: string }
   | { kind: 'video'; file: string; loop: boolean; sound: boolean; dim?: number; credit?: string }
@@ -101,6 +114,10 @@ export interface BibleItemRef {
   ref: ParsedRef
   /** A second Bible to show the same verses from, under the first. */
   parallelBibleId?: string
+  /** A third Bible to show the same verses from. */
+  thirdBibleId?: string
+  /** How two or three Bibles share the slide: under each other (the default) or side by side. */
+  versionsLayout?: 'under' | 'side'
 }
 
 export interface MediaItemRef {
@@ -271,6 +288,8 @@ export interface Theme {
   outlineColor?: string
   /** Show the church logo in plain white, for dark backgrounds. */
   logoWhite?: boolean
+  /** Right-to-left words (Arabic, Hebrew, Urdu, Persian): 'auto' finds out line by line. Default auto. */
+  rtl?: 'auto' | 'on' | 'off'
 }
 
 export const DEFAULT_THEME: Theme = {

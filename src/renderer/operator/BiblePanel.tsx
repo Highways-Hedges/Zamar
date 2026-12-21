@@ -14,6 +14,10 @@ interface Recent {
   label: string
   /** A second Bible shown under the first. */
   second?: string
+  /** A third Bible. */
+  third?: string
+  /** Under each other or side by side. */
+  layout?: 'under' | 'side'
 }
 
 function loadRecent(): Recent[] {
@@ -30,6 +34,9 @@ export function BiblePanel({ inputRef, version, onPick }: Props) {
   const [bibleId, setBibleId] = useState(() => localStorage.getItem('zamar.bible') ?? '')
   // A second Bible to show under the first ('' = just one).
   const [secondId, setSecondId] = useState(() => localStorage.getItem('zamar.bible2') ?? '')
+  // A third Bible, and how two or three Bibles share the slide.
+  const [thirdId, setThirdId] = useState(() => localStorage.getItem('zamar.bible3') ?? '')
+  const [layout, setLayout] = useState<'under' | 'side'>(() => (localStorage.getItem('zamar.bibleLayout') === 'side' ? 'side' : 'under'))
   const [q, setQ] = useState(() => sessionStorage.getItem('zamar.bibleq') ?? '')
   const [result, setResult] = useState<BibleQueryResult | null>(null)
   const [recent, setRecent] = useState<Recent[]>(loadRecent)
@@ -50,8 +57,18 @@ export function BiblePanel({ inputRef, version, onPick }: Props) {
     localStorage.setItem('zamar.bible2', secondId)
   }, [secondId])
 
+  useEffect(() => {
+    localStorage.setItem('zamar.bible3', thirdId)
+  }, [thirdId])
+
+  useEffect(() => {
+    localStorage.setItem('zamar.bibleLayout', layout)
+  }, [layout])
+
   // The second Bible is a Pro feature, and must be one that is still here.
   const second = pro && secondId !== bibleId && bibles.some((b) => b.id === secondId) ? secondId : ''
+  // A third Bible only goes with a second one.
+  const third = second && thirdId !== bibleId && thirdId !== second && bibles.some((b) => b.id === thirdId) ? thirdId : ''
 
   useEffect(() => {
     sessionStorage.setItem('zamar.bibleq', q)
@@ -72,9 +89,20 @@ export function BiblePanel({ inputRef, version, onPick }: Props) {
 
   const bible = bibles.find((b) => b.id === bibleId)
 
-  function pick(ref: Recent['ref'], label: string, id = bibleId, other = second) {
-    onPick({ kind: 'bible', bibleId: id, ref, ...(other && other !== id ? { parallelBibleId: other } : {}) })
-    const next = [{ bibleId: id, ref, label, second: other || undefined }, ...recent.filter((r) => !(r.label === label && r.bibleId === id && (r.second ?? '') === other))].slice(0, 8)
+  function pick(ref: Recent['ref'], label: string, id = bibleId, other = second, more = third, how = layout) {
+    const two = other && other !== id ? other : ''
+    const three = two && more && more !== id && more !== two ? more : ''
+    onPick({
+      kind: 'bible',
+      bibleId: id,
+      ref,
+      ...(two ? { parallelBibleId: two } : {}),
+      ...(three ? { thirdBibleId: three } : {}),
+      ...(two && how === 'side' ? { versionsLayout: 'side' as const } : {})
+    })
+    const entry: Recent = { bibleId: id, ref, label, second: two || undefined, third: three || undefined, layout: two && how === 'side' ? 'side' : undefined }
+    const same = (r: Recent) => r.label === label && r.bibleId === id && (r.second ?? '') === two && (r.third ?? '') === three && (r.layout ?? 'under') === (entry.layout ?? 'under')
+    const next = [entry, ...recent.filter((r) => !same(r))].slice(0, 8)
     setRecent(next)
     localStorage.setItem('zamar.recentVerses', JSON.stringify(next))
   }
@@ -148,6 +176,34 @@ export function BiblePanel({ inputRef, version, onPick }: Props) {
           </select>
         </label>
       ) : null}
+      {second && bibles.length > 2 ? (
+        <label className="field">
+          {t('bible.third')}
+          <select className="select" value={third} onChange={(e) => setThirdId(e.target.value)}>
+            <option value="">{t('bible.secondNone')}</option>
+            {bibles
+              .filter((b) => b.id !== bibleId && b.id !== second)
+              .map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name} ({b.abbreviation})
+                </option>
+              ))}
+          </select>
+        </label>
+      ) : null}
+      {second ? (
+        <div className="field">
+          {t('bible.layout')}
+          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <input type="radio" name="bibleLayout" checked={layout === 'under'} onChange={() => setLayout('under')} /> {t('bible.layoutUnder')}
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <input type="radio" name="bibleLayout" checked={layout === 'side'} onChange={() => setLayout('side')} /> {t('bible.layoutSide')}
+            </label>
+          </div>
+        </div>
+      ) : null}
       <div className="hint">{t('bible.understood')}</div>
       {recent.length ? (
         <>
@@ -156,10 +212,19 @@ export function BiblePanel({ inputRef, version, onPick }: Props) {
           </div>
           <div className="list">
             {recent.map((r, i) => (
-              <button key={i} className="row" onClick={() => pick(r.ref, r.label, r.bibleId, r.second && bibles.some((b) => b.id === r.second) ? r.second : '')}>
+              <button
+                key={i}
+                className="row"
+                onClick={() => {
+                  const here = (x?: string) => (x && bibles.some((b) => b.id === x) ? x : '')
+                  pick(r.ref, r.label, r.bibleId, here(r.second), here(r.third), r.layout ?? 'under')
+                }}
+              >
                 <span>
                   {r.label} · {bibles.find((b) => b.id === r.bibleId)?.abbreviation ?? ''}
                   {r.second ? ` + ${bibles.find((b) => b.id === r.second)?.abbreviation ?? ''}` : ''}
+                  {r.third ? ` + ${bibles.find((b) => b.id === r.third)?.abbreviation ?? ''}` : ''}
+                  {r.second && r.layout === 'side' ? ` (${t('bible.layoutSide')})` : ''}
                 </span>
               </button>
             ))}

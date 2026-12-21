@@ -233,6 +233,17 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
                     <input type="radio" name="align" checked={theme.align === 'left'} onChange={() => void set({ align: 'left' })} /> {t('settings.left')}
                   </label>
                 </div>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <span className="hint" style={{ width: 90 }}>
+                    {t('settings.rtl')}
+                  </span>
+                  <select className="select" style={{ width: 'auto' }} value={theme.rtl ?? 'auto'} onChange={(e) => void set({ rtl: e.target.value as Theme['rtl'] })}>
+                    <option value="auto">{t('settings.rtlAuto')}</option>
+                    <option value="on">{t('settings.rtlOn')}</option>
+                    <option value="off">{t('settings.rtlOff')}</option>
+                  </select>
+                </div>
+                <div className="hint">{t('settings.rtlHint')}</div>
                 <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('settings.bibleVerses')}</h2>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <input type="checkbox" checked={theme.showVerseNumbers} onChange={(e) => void set({ showVerseNumbers: e.target.checked })} />{' '}

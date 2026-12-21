@@ -27,10 +27,10 @@ export interface CheckContext {
   now?: Date
 }
 
-function itemFacts(ctx: CheckContext, serviceItemId: number, title: string, ref: ItemRef & { parallelBibleId?: string }): CheckItemFacts {
+function itemFacts(ctx: CheckContext, serviceItemId: number, title: string, ref: ItemRef & { parallelBibleId?: string; thirdBibleId?: string }): CheckItemFacts {
   const facts: CheckItemFacts = { serviceItemId, title, kind: ref.kind, exists: false, slides: 0 }
   if (ref.kind === 'bible') {
-    const lacking = [ref.bibleId, ref.parallelBibleId].find((id) => id && !ctx.bibles.get(id))
+    const lacking = [ref.bibleId, ref.parallelBibleId, ref.thirdBibleId].find((id) => id && !ctx.bibles.get(id))
     if (lacking) return { ...facts, bibleMissing: lacking }
   }
   let item: ReturnType<typeof buildItem> = null

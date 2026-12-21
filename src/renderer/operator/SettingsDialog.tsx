@@ -5,6 +5,7 @@ import { KEY_PAGES } from './PictureFinder'
 import { SlideView } from '../common/SlideView'
 import { LogoSettingsSection } from './LogoSettings'
 import { V1Settings } from './V1Settings'
+import { LaterSettings } from './later'
 import { TransitionSettingsSection } from './TransitionSettings'
 import { OutputsSettingsSection, ReadabilitySection } from './OutputsSettings'
 import { useUi } from './ui'
@@ -307,6 +308,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
             </div>
             <div className="hint">{t('settings.previewHint')}</div>
             <V1Settings />
+            <LaterSettings />
           </section>
         </div>
       </div>

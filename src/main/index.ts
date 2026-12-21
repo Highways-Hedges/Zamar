@@ -46,6 +46,8 @@ import { deletePresentation, renamePresentation, searchPresentations } from './p
 import * as services from './services'
 import { word, type UiMode, type WordKey } from '../shared/words'
 import { setupV1, type V1 } from './v1'
+import { setupLater } from './later'
+import type { LaterFeature } from './later/parts'
 import { createSafety, type Safety } from './safety'
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'zamar-media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
@@ -67,6 +69,7 @@ let openEarly: string | null = null
 let recovered = false
 let runningMarker = ''
 let v1: V1 | null = null
+let later: LaterFeature | null = null
 
 function loadPage(win: BrowserWindow | WebContentsView, page: 'operator' | 'projector' | 'browser' | 'convert' | 'stage' | 'stream', query: Record<string, string> = {}): void {
   const dev = process.env.ELECTRON_RENDERER_URL
@@ -695,6 +698,21 @@ async function start(): Promise<void> {
 
   registerIpc()
   v1 = setupV1({ lib, bibles, live, theme, logo, t, broadcast, window: () => (operator && !operator.isDestroyed() ? operator : null) })
+  later = setupLater({
+    lib,
+    bibles,
+    live,
+    projector,
+    extras,
+    theme,
+    logo,
+    frame,
+    t,
+    handle: safety.handle,
+    broadcast,
+    window: () => (operator && !operator.isDestroyed() ? operator : null),
+    loadPage: (win, page, query) => loadPage(win, page as Parameters<typeof loadPage>[1], query)
+  })
   buildMenu()
   createOperator()
   if (operator) safety.guardClose(operator)
@@ -727,6 +745,7 @@ app.on('before-quit', (e) => {
   if (e.defaultPrevented) return
   try {
     v1?.stop()
+    later?.stop()
     projector?.destroy()
     safety?.stop()
     void extras?.destroy()

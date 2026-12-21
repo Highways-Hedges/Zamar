@@ -526,7 +526,15 @@ export interface ImportBatch {
   notes?: string[]
 }
 
+/** The later features (src/shared/later and friends): each wraps this in its own typed calls. */
+export interface LaterBridge {
+  /** Channels start with listen:, record:, roles:, addons: or span:. */
+  call<T = unknown>(channel: string, ...args: unknown[]): Promise<T>
+  on<T = unknown>(channel: string, cb: (v: T) => void): () => void
+}
+
 export interface ZamarApi {
+  later: LaterBridge
   songs: {
     search(q: string): Promise<SongSummary[]>
     get(id: number): Promise<Song | null>

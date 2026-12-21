@@ -2,6 +2,9 @@ import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'ele
 import type { ZamarApi } from '../shared/types'
 import { mediaUrl } from '../shared/media'
 
+/** The later features talk to the main process only on their own channels. */
+const LATER_CHANNEL = /^(listen|record|roles|addons|span):[\w:.-]+$/
+
 const call = (ch: string, ...args: unknown[]) => ipcRenderer.invoke(ch, ...args)
 function listen<T>(ch: string, cb: (v: T) => void): () => void {
   const fn = (_e: IpcRendererEvent, v: T) => cb(v)
@@ -176,6 +179,13 @@ const api: ZamarApi = {
       const offs = [listen('safety:wordsFixed', () => cb()), listen('safety:relinked', () => cb())]
       return () => offs.forEach((o) => o())
     }
+  },
+  later: {
+    call: (ch, ...args) => {
+      if (!LATER_CHANNEL.test(ch)) return Promise.reject(new Error('Unknown action: ' + ch))
+      return call(ch, ...args)
+    },
+    on: (ch, cb) => (LATER_CHANNEL.test(ch) ? listen(ch, cb) : () => {})
   },
   app: {
     version: () => call('app:version'),

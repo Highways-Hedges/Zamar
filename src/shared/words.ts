@@ -6,6 +6,7 @@
 import { V1_WORDS } from './words-v1'
 import { SAFETY_WORDS } from './words06'
 import { WORDS_05 } from './words05'
+import { LATER_WORDS } from './words-later'
 
 export type UiMode = 'simple' | 'pro'
 
@@ -17,6 +18,8 @@ export interface Word {
 const same = (text: string): Word => ({ pro: text, simple: text })
 
 export const WORDS = {
+  // ---- later features: listening, recording, permissions, add-ons, joined projectors (src/shared/later/)
+  ...LATER_WORDS,
   // ---- release 0.5: transitions, singers' screen, livestream (src/shared/words05.ts)
   ...WORDS_05,
   // ---- header

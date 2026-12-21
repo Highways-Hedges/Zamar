@@ -19,6 +19,7 @@ import { CropDialog } from './CropDialog'
 import { HelpDialog } from './HelpDialog'
 import { SafetyPanel } from './safety/SafetyPanel'
 import { refuseIfLocked, useLock } from './safety/store'
+import { LaterToolbar } from './later'
 
 const api = window.zamar
 
@@ -362,6 +363,7 @@ export function App() {
             </button>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+            <LaterToolbar />
             {topButton(t('header.black'), t('header.blackHint'), 'B', live.black, () => void api.live.setBlack(!live.black))}
             {topButton(t('header.clear'), t('header.clearHint'), 'C', live.clear, () => void api.live.setClear(!live.clear))}
             {topButton(t('header.logo'), logo.file ? t('header.logoHint') : t('logo.needFirst'), 'L', live.logo, toggleLogoScreen)}

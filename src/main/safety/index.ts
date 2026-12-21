@@ -3,6 +3,7 @@
 // file and the lost-file finder. index.ts hands over what these need and the
 // rest of the app does not have to know how they work.
 
+import { checkGate } from '../later/gate'
 import { app, dialog, ipcMain, powerMonitor, powerSaveBlocker, screen, type BrowserWindow, type IpcMainInvokeEvent } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -125,6 +126,8 @@ export function createSafety(deps: SafetyDeps): Safety {
   const handle = (channel: string, fn: Handler): void => {
     ipcMain.handle(channel, (e, ...args) => {
       if (lock.locked && blockedWhenLocked(channel)) throw new Error(LOCKED_ERROR)
+      const refused = checkGate(channel)
+      if (refused) throw new Error(refused)
       return (fn as (e: IpcMainInvokeEvent, ...a: unknown[]) => unknown)(e, ...args)
     })
   }

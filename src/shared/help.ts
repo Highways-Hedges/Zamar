@@ -2,6 +2,7 @@
 // words-help.ts so Simple, Pro and translations all go through the same door.
 
 import type { Translate, WordKey } from './words'
+import { LATER_HELP } from './words-later'
 
 export interface HelpTopic {
   id: string
@@ -37,6 +38,7 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: 'safe', title: 'help.safe.title', body: 'help.safe.body', also: 'backup library folder move computer restore lost data save' },
   { id: 'modes', title: 'help.modes.title', body: 'help.modes.body', also: 'simple pro mode beginner advanced switch' },
   { id: 'access', title: 'help.access.title', body: 'help.access.body', also: 'contrast accessibility vision zoom bigger language translate translation' },
+  ...LATER_HELP,
   { id: 'trouble', title: 'help.trouble.title', body: 'help.trouble.body', also: 'problem error not working broken crash fix nothing showing' }
 ]
 

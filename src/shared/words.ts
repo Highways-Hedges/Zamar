@@ -11,6 +11,8 @@ import { V1B_EDITOR_WORDS } from './words-v1b-editor'
 import { V1B_SYSTEM_WORDS } from './words-v1b-system'
 import { V1B_EFFECTS_WORDS } from './words-v1b-effects'
 import { V1B_SAFETY_WORDS } from './words-v1b-safety'
+import { SONGS2_WORDS } from './words-songs2'
+import { V1A_WORDS } from './words-v1a'
 
 export type UiMode = 'simple' | 'pro'
 
@@ -530,6 +532,11 @@ export const WORDS = {
   ...V1B_EFFECTS_WORDS,
   ...V1B_SAFETY_WORDS,
   ...SAFETY_WORDS
+  ...SAFETY_WORDS,
+  // ---- version 1 live-operation leftovers (src/shared/words-v1a.ts)
+  ...V1A_WORDS,
+  // ---- version 2 songs: two languages, chords and key, song history (src/shared/words-songs2.ts)
+  ...SONGS2_WORDS
 } satisfies Record<string, Word>
 
 export type WordKey = keyof typeof WORDS

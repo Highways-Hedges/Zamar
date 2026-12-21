@@ -1,6 +1,7 @@
 // The portable service file (.zamar): today's list with its songs, pictures,
 // videos and look packed into one file, to carry to another computer.
 
+import { cleanTextRef } from '../../shared/v1a'
 import type { DatabaseSync } from 'node:sqlite'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -71,7 +72,7 @@ export function packService(ctx: PackContext, serviceId: number): Packed {
         if (s) {
           i = songs.length
           songIndex.set(ref.songId, i)
-          songs.push({ title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: s.tags, lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide })
+          songs.push({ title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: s.tags, lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide, lyrics2: s.lyrics2, key: s.key, transpose: s.transpose })
         }
       }
       if (i !== undefined) packed = { kind: 'song', song: i }
@@ -112,6 +113,9 @@ export function packService(ctx: PackContext, serviceId: number): Packed {
         }
       }
       if (i !== undefined) packed = { kind: 'presentation', presentation: i }
+    } else if (ref.kind === 'text') {
+      const t = cleanTextRef(ref)
+      packed = { kind: 'text', title: t.title, slides: t.slides }
     }
     if (packed) items.push({ title: it.title, ref: packed })
     else skipped.push(it.title)
@@ -242,7 +246,11 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
         tags: str(s?.tags, 300),
         lyrics: str(s?.lyrics),
         arrangement: str(s?.arrangement, 500),
-        linesPerSlide: Math.max(0, Math.min(12, Math.round(Number(s?.linesPerSlide) || 0)))
+        linesPerSlide: Math.max(0, Math.min(12, Math.round(Number(s?.linesPerSlide) || 0))),
+        // Added in version 2; older files simply have none.
+        lyrics2: str(s?.lyrics2),
+        key: str(s?.key, 8),
+        transpose: Math.round(Number(s?.transpose) || 0)
       }
       const existing = findSong(ctx.db, song)
       if (existing !== null) {
@@ -318,6 +326,7 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
       if (r?.kind === 'song' && songIds[r.song] !== undefined) ref = { kind: 'song', songId: songIds[r.song] }
       else if (r?.kind === 'media' && mediaIds[r.media] != null) ref = { kind: 'media', mediaId: mediaIds[r.media]! }
       else if (r?.kind === 'presentation' && presentationIds[r.presentation] != null) ref = { kind: 'presentation', presentationId: presentationIds[r.presentation]! }
+      else if (r?.kind === 'text') ref = cleanTextRef(r)
       else if (r?.kind === 'bible' && r.ref && typeof r.ref.book === 'string') {
         const id = findBible(ctx.bibles, str(r.bibleId, 200), str(r.abbreviation, 40))
         if (!id) biblesMissing.add(str(r.name, 120) || str(r.abbreviation, 40) || str(r.bibleId, 200))

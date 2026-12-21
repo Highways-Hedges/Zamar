@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { LogoFrame, SlideContent, Theme } from '../../shared/types'
 import { logoBox, logoShows, type LogoBox } from '../../shared/logo'
 import { superscript } from '../../shared/bible'
@@ -6,6 +6,7 @@ import { mediaUrl } from '../../shared/media'
 import { NO_TRANSITIONS, type TransitionSettings, type WordEffectSpec } from '../../shared/transitions'
 import { TransitionLayer } from './TransitionLayer'
 import { useWordEffect } from './useWordEffect'
+import { cleanOutline, outlineShadow, WHITE_LOGO_FILTER } from '../../shared/v1a'
 
 /**
  * How videos and sound behave in this copy of the slide:
@@ -127,8 +128,16 @@ function FixedSlide({
     inset: 0,
     fontFamily: theme.fontFamily,
     color: theme.color,
-    textShadow: theme.shadow || isBare ? `0 ${3 * unit}px ${12 * unit}px rgba(0,0,0,0.85), 0 0 ${2 * unit}px rgba(0,0,0,0.6)` : 'none'
+    textShadow:
+      [
+        // An outline round the letters (a saved look's setting), drawn under the soft shadow.
+        outlineShadow(cleanOutline(theme.outline) * unit, theme.outlineColor || '#000000'),
+        theme.shadow || isBare ? `0 ${3 * unit}px ${12 * unit}px rgba(0,0,0,0.85), 0 0 ${2 * unit}px rgba(0,0,0,0.6)` : ''
+      ]
+        .filter(Boolean)
+        .join(', ') || 'none'
   }
+  const logoFilter = theme.logoWhite ? WHITE_LOGO_FILTER : undefined
   const blank = !!black
   const logoOnly = !blank && !!logoScreen && !!logo
   const showing = slide && !clear && !blank && !logoOnly ? slide : null
@@ -152,7 +161,7 @@ function FixedSlide({
     backKey = 'logo'
     back = (
       <div style={{ ...FILL, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#000' }}>
-        <img src={logo!.url} alt="" draggable={false} style={{ maxHeight: '45%', maxWidth: '60%', minHeight: '25%', objectFit: 'contain' }} />
+        <img src={logo!.url} alt="" draggable={false} style={{ maxHeight: '45%', maxWidth: '60%', minHeight: '25%', objectFit: 'contain', filter: logoFilter }} />
       </div>
     )
   } else if (fullScreen) {
@@ -251,14 +260,15 @@ function FixedSlide({
         <TransitionLayer k={wordsKey} spec={tr.words} animate={animate} stage={stage} seeThrough outOnly={effectOn} onStutter={onStutter}>
           {front}
         </TransitionLayer>
-        {logo && box ? <CornerLogo url={logo.url} box={box} lift={safe} /> : null}
+        {logo && box ? <CornerLogo url={logo.url} box={box} lift={safe} filter={logoFilter} /> : null}
       </div>
     </div>
   )
 }
 
-function CornerLogo({ url, box, lift }: { url: string; box: LogoBox; lift: number }) {
+function CornerLogo({ url, box, lift, filter }: { url: string; box: LogoBox; lift: number; filter?: string }) {
   const style: CSSProperties = {
+    filter,
     position: 'absolute',
     zIndex: 5,
     height: box.height,
@@ -426,7 +436,7 @@ function SlideBody({
   let body: ReactNode
   if (slide.kind === 'song') {
     const lines = slide.text.split('\n')
-    body =
+    const main: ReactNode[] =
       by === 'all'
         ? lines.map((line, li) => (
             // data-line lets Smart move find the lines that stay on screen.
@@ -444,6 +454,37 @@ function SlideBody({
               <div key={li} data-line={line || undefined}>{line ? pieces(line, () => counter++) : '\u200b'}</div>
             )
           )
+    // A second language: under each line when the lines pair up, otherwise all together underneath.
+    const second = slide.second ? slide.second.split('\n') : null
+    if (!second) body = main
+    else {
+      const quiet: CSSProperties = { fontSize: '0.72em', fontWeight: 500, opacity: 0.85 }
+      // Each second-language line arrives with the line it translates.
+      const arrive = (i: number, of: number) => (by === 'all' ? undefined : by === 'line' ? Math.min(lines.length - 1, Math.floor((i * lines.length) / of)) : Math.max(0, counter - 1))
+      if (slide.secondLayout !== 'block' && second.length === lines.length) {
+        body = main.map((m, i) => (
+          <Fragment key={i}>
+            {m}
+            <div data-u={arrive(i, second.length)} style={{ ...quiet, marginBottom: i < lines.length - 1 ? '0.25em' : 0 }}>
+              {second[i] || '\u200b'}
+            </div>
+          </Fragment>
+        ))
+      } else {
+        body = (
+          <>
+            {main}
+            <div style={{ ...quiet, marginTop: '0.6em', paddingTop: '0.5em', borderTop: `${Math.max(1, 2 * unit)}px solid currentColor` }}>
+              {second.map((l, i) => (
+                <div key={i} data-u={arrive(i, second.length)}>
+                  {l || '\u200b'}
+                </div>
+              ))}
+            </div>
+          </>
+        )
+      }
+    }
   } else {
     body = slide.chunks.map((c, i) => {
       const lead = theme.showVerseNumbers && !c.continued ? verseNumber(c.verse) : null

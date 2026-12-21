@@ -10,6 +10,8 @@ export interface ParsedSong {
   arrangement: string
   /** Lines per slide, when the source shows it (e.g. a PowerPoint song). */
   linesPerSlide?: number
+  /** The key the chords are written in, when the file says. */
+  key?: string
 }
 
 export function emptySong(): ParsedSong {

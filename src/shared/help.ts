@@ -16,6 +16,7 @@ export interface HelpTopic {
 export const HELP_TOPICS: HelpTopic[] = [
   { id: 'start', title: 'help.start.title', body: 'help.start.body', also: 'begin first time how to use tutorial' },
   { id: 'songs', title: 'help.songs.title', body: 'help.songs.body', also: 'lyrics hymn chorus verse edit add new search' },
+  { id: 'songs2', title: 'help.songs2.title', body: 'help.songs2.body', also: 'chord chords chordpro key transpose capo band musicians guitar second language bilingual translation spanish ccli report usage history licence copyright last sung' },
   { id: 'bible', title: 'help.bible.title', body: 'help.bible.body', also: 'scripture verse passage reference kjv web translation' },
   { id: 'list', title: 'help.list.title', body: 'help.list.body', also: 'service order plan playlist schedule set list sunday' },
   { id: 'screen', title: 'help.screen.title', body: 'help.screen.body', also: 'black blank hide clear logo panic empty' },
@@ -29,6 +30,12 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: 'sunday', title: 'help.sunday.title', body: 'help.sunday.body', also: 'lock pin safe safety check before service pre-service battery crash protect' },
   { id: 'countdown', title: 'help.countdown.title', body: 'help.countdown.body', also: 'countdown timer clock message banner notice announcement car alert' },
   { id: 'fixword', title: 'help.fixword.title', body: 'help.fixword.body', also: 'typo spelling mistake wrong word correct fix edit quick' },
+  // Version 1 live-operation leftovers (words in words-v1a.ts)
+  { id: 'typed', title: 'help.typed.title', body: 'help.typed.body', also: 'announcement notice welcome offering text type words blank empty slide custom' },
+  { id: 'rehearse', title: 'help.rehearse.title', body: 'help.rehearse.body', also: 'rehearse practise practice preview test try one screen laptop home' },
+  { id: 'tags', title: 'help.tags.title', body: 'help.tags.body', also: 'tag tags group category label filter christmas easter communion hymn' },
+  { id: 'looks', title: 'help.looks.title', body: 'help.looks.body', also: 'theme themes look style saved christmas easter outline stroke border white logo per item' },
+  { id: 'hidepicture', title: 'help.hidepicture.title', body: 'help.hidepicture.body', also: 'background clear hide picture video media singers stage only message typo today' },
   { id: 'servicefile', title: 'help.servicefile.title', body: 'help.servicefile.body', also: 'service file export zamar usb another computer move missing lost media relink' },
   { id: 'look', title: 'help.look.title', body: 'help.look.body', also: 'theme font size colour color background style letters' },
   { id: 'logo', title: 'help.logo.title', body: 'help.logo.body', also: 'church logo corner watermark brand' },

@@ -1,9 +1,23 @@
 import type { DatabaseSync } from 'node:sqlite'
+import { plainLyrics } from '../shared/chords'
+
+/**
+ * SQL functions the schema needs. Song search indexes the words without chords
+ * (so "grace" finds "gr[D]ace") and includes the second language. Registered on
+ * every connection before anything else touches the songs table.
+ */
+export function registerFunctions(db: DatabaseSync): void {
+  db.function('zamar_plain', { deterministic: true }, (lyrics: unknown, second: unknown) => {
+    const a = plainLyrics(String(lyrics ?? ''))
+    const b = second ? plainLyrics(String(second)) : ''
+    return b ? `${a}\n${b}` : a
+  })
+}
 
 // Each entry upgrades the database by one version. Never edit a released
 // migration: add a new one. A backup is taken before any migration runs on
 // an existing library.
-const MIGRATIONS: string[] = [
+export const MIGRATIONS: string[] = [
   // 1: first schema
   `
   CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -133,12 +147,53 @@ const MIGRATIONS: string[] = [
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   CREATE INDEX IF NOT EXISTS media_created ON media(created_at DESC);
+  `,
+  // 4: version 2 songs: second language, chords and key, and song history for the CCLI report
+  `
+  ALTER TABLE songs ADD COLUMN lyrics2 TEXT NOT NULL DEFAULT '';
+  ALTER TABLE songs ADD COLUMN song_key TEXT NOT NULL DEFAULT '';
+  ALTER TABLE songs ADD COLUMN transpose INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE song_versions ADD COLUMN lyrics2 TEXT NOT NULL DEFAULT '';
+  ALTER TABLE song_versions ADD COLUMN song_key TEXT NOT NULL DEFAULT '';
+  ALTER TABLE song_versions ADD COLUMN transpose INTEGER NOT NULL DEFAULT 0;
+
+  DROP TRIGGER IF EXISTS songs_ai;
+  DROP TRIGGER IF EXISTS songs_ad;
+  DROP TRIGGER IF EXISTS songs_au;
+  INSERT INTO songs_fts(songs_fts) VALUES ('delete-all');
+  INSERT INTO songs_fts(rowid, title, author, lyrics) SELECT id, title, author, zamar_plain(lyrics, lyrics2) FROM songs;
+  CREATE TRIGGER songs_ai AFTER INSERT ON songs BEGIN
+    INSERT INTO songs_fts(rowid, title, author, lyrics) VALUES (new.id, new.title, new.author, zamar_plain(new.lyrics, new.lyrics2));
+  END;
+  CREATE TRIGGER songs_ad AFTER DELETE ON songs BEGIN
+    INSERT INTO songs_fts(songs_fts, rowid, title, author, lyrics) VALUES ('delete', old.id, old.title, old.author, zamar_plain(old.lyrics, old.lyrics2));
+  END;
+  CREATE TRIGGER songs_au AFTER UPDATE ON songs BEGIN
+    INSERT INTO songs_fts(songs_fts, rowid, title, author, lyrics) VALUES ('delete', old.id, old.title, old.author, zamar_plain(old.lyrics, old.lyrics2));
+    INSERT INTO songs_fts(rowid, title, author, lyrics) VALUES (new.id, new.title, new.author, zamar_plain(new.lyrics, new.lyrics2));
+  END;
+
+  CREATE TABLE song_usage (
+    id INTEGER PRIMARY KEY,
+    song_id INTEGER NOT NULL,
+    used_at TEXT NOT NULL,
+    service_id INTEGER,
+    service_name TEXT NOT NULL DEFAULT '',
+    title TEXT NOT NULL,
+    author TEXT NOT NULL DEFAULT '',
+    copyright TEXT NOT NULL DEFAULT '',
+    ccli TEXT NOT NULL DEFAULT '',
+    translated INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX song_usage_song ON song_usage(song_id, used_at);
+  CREATE INDEX song_usage_date ON song_usage(used_at);
   `
 ]
 
 export const SCHEMA_VERSION = MIGRATIONS.length
 
 export function migrate(db: DatabaseSync, beforeUpgrade?: (toVersion: number) => void): number {
+  registerFunctions(db)
   const { user_version: current } = db.prepare('PRAGMA user_version').get() as { user_version: number }
   if (current > SCHEMA_VERSION) {
     throw new Error(

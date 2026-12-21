@@ -4,6 +4,7 @@
 
 import type { ItemRef, Theme, LogoSettings, SongInput, MediaInfo, PresentationMode, PresentationSlide } from './types'
 import type { SafetyWordKey } from './words06'
+import { keepChords, stripChords } from './chords'
 
 // ---------------------------------------------------------------- Sunday lock
 
@@ -55,6 +56,8 @@ export interface Banner {
   place: 'top' | 'bottom'
   /** When to take it off by itself, or null to leave it until hidden. */
   until: number | null
+  /** 'stage' = only the singers' screen sees it, not the room. Left out = everyone. */
+  to?: 'all' | 'stage'
 }
 
 /** A timer only the person at the computer sees (and the singers' screen), e.g. for the sermon. */
@@ -121,10 +124,15 @@ export function cleanOverlay(raw: unknown): OverlayState {
     countdown: c && Number.isFinite(c.endsAt) ? { endsAt: Number(c.endsAt), label: String(c.label ?? '').slice(0, 80), place: c.place === 'corner' ? 'corner' : 'full' } : null,
     banner:
       b && String(b.text ?? '').trim()
-        ? { text: String(b.text).trim().slice(0, 240), place: b.place === 'top' ? 'top' : 'bottom', until: b.until != null && Number.isFinite(b.until) ? Number(b.until) : null }
+        ? { text: String(b.text).trim().slice(0, 240), place: b.place === 'top' ? 'top' : 'bottom', until: b.until != null && Number.isFinite(b.until) ? Number(b.until) : null, ...(b.to === 'stage' ? { to: 'stage' as const } : {}) }
         : null,
     timer: t && Number.isFinite(t.startedAt) && Number.isFinite(t.length) ? { startedAt: Number(t.startedAt), length: Math.max(0, Number(t.length)) } : null
   }
+}
+
+/** What the room sees: a message meant only for the singers' screen is left out. */
+export function roomOverlay(o: OverlayState): OverlayState {
+  return o.banner?.to === 'stage' ? { ...o, banner: null } : o
 }
 
 // ---------------------------------------------------------------- check before the service
@@ -237,10 +245,22 @@ export function replaceSlideText(lyrics: string, oldText: string, newText: strin
   const lines = lyrics.replace(/\r\n?/g, '\n').split('\n')
   const out: string[] = []
   let found = false
+  // Lines may carry the band's chords ([G]Amazing grace): compare the words only,
+  // and keep the chords on every line whose words did not change.
+  const words = (l: string | undefined) => (l === undefined ? '\u0000' : stripChords(l).trim())
   for (let i = 0; i < lines.length; ) {
-    if (want.every((w, k) => (lines[i + k] ?? '\u0000').trim() === w)) {
-      out.push(...fresh)
-      i += want.length
+    // Lines with only chords are not on the slide: step over them while matching.
+    const at: number[] = []
+    let j = i
+    for (const w of want) {
+      while (j < lines.length && lines[j].trim() && !words(lines[j])) j++
+      if (words(lines[j]) !== w) break
+      at.push(j++)
+    }
+    if (at.length === want.length && at[0] === i) {
+      const old = lines.slice(i, j).join('\n')
+      out.push(...keepChords(old, fresh.join('\n')).split('\n'))
+      i = j
       found = true
     } else out.push(lines[i++])
   }
@@ -259,6 +279,8 @@ export type PackedRef =
   | { kind: 'bible'; bibleId: string; abbreviation: string; name: string; ref: Extract<ItemRef, { kind: 'bible' }>['ref']; parallel?: { bibleId: string; abbreviation: string; name: string } }
   | { kind: 'media'; media: number }
   | { kind: 'presentation'; presentation: number }
+  /** Words typed into the list, or a blank slide: they travel inside the file as they are. */
+  | { kind: 'text'; title: string; slides: string[] }
 
 /** A slide show inside a service file. Its slide pictures are inside the file too. */
 export interface PackedPresentation {

@@ -34,6 +34,8 @@ export interface ExtrasDeps {
   logo(): LogoSettings
   /** The frame the big screen gets, before the extras are added. */
   baseFrame(): ProjectorFrame
+  /** Countdown, message and timer for the singers' screen, which may differ from the room's. */
+  stageOverlay?(): ProjectorFrame['overlay']
   loadPage(win: BrowserWindow, page: 'stage' | 'stream'): void
   /** Send to the main window. */
   broadcast(channel: string, payload: unknown): void
@@ -105,6 +107,7 @@ export class Extras {
   stage(): StageSettings {
     const s = { ...DEFAULT_STAGE, ...getSetting<Partial<StageSettings>>(this.d.lib, 'outputs.stage', {}) }
     s.textSize = Math.max(80, Math.min(160, Math.round(Number(s.textSize) || 100)))
+    s.showChords = s.showChords !== false
     return s
   }
 
@@ -183,7 +186,7 @@ export class Extras {
 
   /** Added to every frame for the big screen. */
   frameExtras(): Pick<ProjectorFrame, 'transitions' | 'build' | 'guardDim'> {
-    return { transitions: this.playing(), build: this.d.live.state.build, guardDim: this.contrast().guardDim }
+    return { transitions: this.playing(), build: this.d.live.onAir().build, guardDim: this.contrast().guardDim }
   }
 
   private slideWords(slide: Slide | undefined): string {
@@ -195,7 +198,7 @@ export class Extras {
   }
 
   stageFrame(): StageFrame {
-    const s = this.d.live.state
+    const s = this.d.live.onAir()
     const cur = s.item?.slides[s.index]
     const next = s.item?.slides[s.index + 1]
     const c = cur?.content
@@ -211,8 +214,23 @@ export class Extras {
       total: s.item?.slides.length ?? 0,
       hidden: s.black ? 'black' : s.logo ? 'logo' : s.clear ? 'clear' : '',
       media: c && (c.kind === 'image' || c.kind === 'video') ? (s.item?.title ?? '') : c?.kind === 'audio' ? c.title : '',
-      overlay: this.d.baseFrame().overlay
+      // The singers' screen also gets a message meant only for it.
+      overlay: this.d.stageOverlay?.() ?? this.d.baseFrame().overlay,
+      ...this.bandExtras(cur, next, s.item?.key)
     }
+  }
+
+  /** Chords, key and second language for the singers' screen. */
+  private bandExtras(cur: Slide | undefined, next: Slide | undefined, key: string | undefined): Partial<StageFrame> {
+    const out: Partial<StageFrame> = {}
+    const c = cur?.content
+    const n = next?.content
+    const chords = this.stage().showChords !== false
+    if (chords && c?.kind === 'song' && c.chords) out.chords = c.chords
+    if (chords && n?.kind === 'song' && n.chords) out.nextChords = n.chords
+    if (chords && key && (out.chords || out.nextChords)) out.key = key
+    if (c?.kind === 'song' && c.second) out.second = c.second
+    return out
   }
 
   /** The caption for the livestream: words only, nothing behind them. */
@@ -232,7 +250,7 @@ export class Extras {
       theme: { ...base.theme, backgroundImage: null, backgroundVideo: null, safeBottom: 0 },
       logo,
       transitions: { ...tr, background: { ...tr.background, id: 'cut' } },
-      build: this.d.live.state.build,
+      build: this.d.live.onAir().build,
       guardDim: 0,
       stream: { layout: st.layout, background: target === 'window' && st.background === 'transparent' ? 'green' : st.background, band: st.band, logo: st.logo }
     }

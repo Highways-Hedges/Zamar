@@ -8,8 +8,46 @@ import { getSong } from './songs'
 import { getPresentation } from './presentations'
 import type { BibleStore } from './bibles'
 import { getMedia } from './media'
+import { songKey, transposeKey as transposeKeyFor, transposeText } from '../shared/chords'
+import { cleanSongExtras } from '../shared/song-usage'
+
+/** The song settings, read straight from the library (Settings > Songs). */
+function songSettings(db: DatabaseSync) {
+  const row = db.prepare("SELECT value FROM settings WHERE key = 'songs.extra'").get() as { value: string } | undefined
+  try {
+    return cleanSongExtras(row ? JSON.parse(row.value) : null)
+  } catch {
+    return cleanSongExtras(null)
+  }
+}
+import { applyFixes, cleanTextRef, textSlides, textTitle, type TodayFix } from '../shared/v1a'
+
+/**
+ * Set once at start-up (src/main/v1a.ts): today's typo fixes, the theme of a
+ * saved look, and the words for typed slides. Every caller of buildItem then
+ * gets the same slides, whether it is the window, the phone remote or the check.
+ */
+export const itemHooks: {
+  fixes(): TodayFix[]
+  look(id: string): Theme | null
+  blankName: string
+  textName: string
+  slideLabel(n: number): string
+} = { fixes: () => [], look: () => null, blankName: 'Blank', textName: 'Words', slideLabel: (n) => String(n) }
 
 export function buildItem(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, theme: Theme): PresentItem | null {
+  // A saved look for this one item replaces the usual look, also for how verses are split.
+  const own = ref.look ? itemHooks.look(ref.look) : null
+  const item = buildPlain(db, bibles, ref, own ?? theme)
+  if (item && own) item.theme = own
+  return item
+}
+
+function buildPlain(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, theme: Theme): PresentItem | null {
+  if (ref.kind === 'text') {
+    const t = cleanTextRef(ref)
+    return { ref, title: textTitle(t, itemHooks.blankName, itemHooks.textName), subtitle: '', slides: textSlides(t, itemHooks.slideLabel) }
+  }
   if (ref.kind === 'media') {
     const m = getMedia(db, ref.mediaId)
     if (!m) return null
@@ -25,22 +63,33 @@ export function buildItem(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, th
   if (ref.kind === 'song') {
     const song = getSong(db, ref.songId)
     if (!song) return null
-    const raw = buildSongSlides(song.lyrics, song.arrangement, song.linesPerSlide)
+    const extra = songSettings(db)
+    const raw = buildSongSlides(song.lyrics, song.arrangement, song.linesPerSlide, extra.second === 'off' ? '' : song.lyrics2)
     const credit = [song.author, song.copyright].filter(Boolean).join(' · ')
-    const slides: Slide[] = raw.map((s, i) => ({
-      label: s.parts > 1 ? `${s.code} ${s.part}/${s.parts}` : s.code,
-      content: {
+    const key = songKey(song.lyrics, song.key)
+    const built: Slide[] = raw.map((s, i) => {
+      const content: Extract<Slide['content'], { kind: 'song' }> = {
         kind: 'song',
         text: s.text,
         // Song credit on the first and last slides, as licences usually ask.
         footer: i === 0 || i === raw.length - 1 ? [song.title, credit].filter(Boolean).join(' · ') : undefined
       }
-    }))
+      // Chords travel with the slide for the singers' screen, already in the band's key.
+      if (s.chords) content.chords = transposeText(s.chords, song.transpose, key)
+      if (s.second) {
+        content.second = s.second
+        content.secondLayout = extra.second === 'block' ? 'block' : 'lines'
+      }
+      return { label: s.parts > 1 ? `${s.code} ${s.part}/${s.parts}` : s.code, content }
+    })
+    // Words fixed on screen "for today only" (src/shared/v1a.ts).
+    const slides = applyFixes(built, song.id, itemHooks.fixes())
     return {
       ref,
       title: song.title,
       subtitle: [song.author, song.copyright].filter(Boolean).join(' · '),
-      slides
+      slides,
+      ...(key ? { key: transposeKeyFor(key, song.transpose) } : {})
     }
   }
   if (ref.kind === 'presentation') {

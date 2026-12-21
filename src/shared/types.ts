@@ -5,6 +5,8 @@ import type { RemoteApi } from './remote'
 import type { LanguageApi, LookApi } from './languages'
 import type { OverlayState, SafetyApi } from './safety'
 import type { TransitionSettings } from './transitions/types'
+import type { SongUseApi } from './song-usage'
+import type { TextItemRef, V1aApi } from './v1a'
 
 export interface Song {
   id: number
@@ -17,9 +19,21 @@ export interface Song {
   arrangement: string
   linesPerSlide: number
   updatedAt: string
+  /** The same song in a second language, with the same part names ('' when none). */
+  lyrics2: string
+  /** The key the chords are written in, e.g. "G" or "Em" ('' = guess from the first chord). */
+  key: string
+  /** Half steps to move the chords up (+) or down (-) for this church's band. */
+  transpose: number
 }
 
-export type SongInput = Omit<Song, 'id' | 'updatedAt'> & { id?: number }
+/** Fields left out keep what the song already has (or are empty for a new song). */
+export type SongInput = Omit<Song, 'id' | 'updatedAt' | 'lyrics2' | 'key' | 'transpose'> & {
+  id?: number
+  lyrics2?: string
+  key?: string
+  transpose?: number
+}
 
 export interface SongSummary {
   id: number
@@ -28,6 +42,10 @@ export interface SongSummary {
   firstLine: string
   /** The matching lyric line when the search hit the lyrics, not the title. */
   match?: string
+  /** When it was last shown in a service ("YYYY-MM-DD HH:MM"), if ever. */
+  lastUsed?: string
+  /** The song's tags, tidied (e.g. ["hymn", "christmas"]). */
+  tags?: string[]
 }
 
 export interface SongVersion {
@@ -49,7 +67,17 @@ export interface BibleInfo {
 }
 
 export type SlideContent =
-  | { kind: 'song'; text: string; footer?: string }
+  | {
+      kind: 'song'
+      text: string
+      footer?: string
+      /** The slide's lines with the band's chords (already moved to the band's key). Never shown on the big screen. */
+      chords?: string
+      /** The same lines in the song's second language. */
+      second?: string
+      /** How the second language sits: under each line, or all together under the first. */
+      secondLayout?: 'lines' | 'block'
+    }
   | { kind: 'bible'; chunks: VerseChunk[]; reference: string; footer: string; /** The same verses from a second Bible, shown under the first. */ parallel?: { chunks: VerseChunk[]; abbreviation: string } }
   /** A full-screen picture. file is a name inside the library's media folder. */
   | { kind: 'image'; file: string; /** 0 to 80: how much to darken it. */ dim?: number; /** Small credit line, e.g. the photographer and licence. */ credit?: string }
@@ -80,7 +108,12 @@ export interface MediaItemRef {
   mediaId: number
 }
 
-export type ItemRef = SongItemRef | BibleItemRef | MediaItemRef | PresentationItemRef
+/** A saved look (src/shared/v1a.ts) used for this one item instead of the usual look. */
+export interface ItemLook {
+  look?: string
+}
+
+export type ItemRef = (SongItemRef | BibleItemRef | MediaItemRef | PresentationItemRef | TextItemRef) & ItemLook
 
 export type MediaKind = 'image' | 'video' | 'audio'
 
@@ -207,6 +240,10 @@ export interface PresentItem {
   title: string
   subtitle: string
   slides: Slide[]
+  /** A song's key as the band plays it (after any key change), e.g. "A". */
+  key?: string
+  /** The saved look this item uses instead of the usual one. */
+  theme?: Theme
 }
 
 export interface Theme {
@@ -229,6 +266,11 @@ export interface Theme {
   safeBottom?: number
   /** Darken a background picture by itself when the words would be hard to read on it. On unless false. */
   contrastGuard?: boolean
+  /** 0 to 8: an outline round the words, in pixels on a 1080-line screen. */
+  outline?: number
+  outlineColor?: string
+  /** Show the church logo in plain white, for dark backgrounds. */
+  logoWhite?: boolean
 }
 
 export const DEFAULT_THEME: Theme = {
@@ -302,6 +344,12 @@ export interface LiveState {
   restart?: number
   /** Lines of the slide shown so far, when lines wait for a press of Next. Left out = all of them. */
   build?: number
+  /** Rehearsing: this is the practice copy, the big screen keeps what it had. */
+  rehearse?: boolean
+  /** While rehearsing: what the big screen still shows. */
+  onAir?: { title: string; label: string; hidden: 'black' | 'logo' | 'clear' | '' }
+  /** The background picture or video is hidden; the words stay. */
+  noBackground?: boolean
 }
 
 export interface StageSize {
@@ -351,9 +399,11 @@ export interface StageSettings {
   showClock: boolean
   /** 80 to 160: size of the words, in percent. */
   textSize: number
+  /** Show the band's chords above the words, when a song has them. */
+  showChords?: boolean
 }
 
-export const DEFAULT_STAGE: StageSettings = { on: false, displayId: null, showNext: true, showClock: true, textSize: 100 }
+export const DEFAULT_STAGE: StageSettings = { on: false, displayId: null, showNext: true, showClock: true, textSize: 100, showChords: true }
 
 export type StreamBackground = 'transparent' | 'green' | 'blue' | 'black'
 
@@ -413,6 +463,14 @@ export interface StageFrame {
   media: string
   /** Countdown, message and talk timer, so the people at the front see them too. */
   overlay?: OverlayState
+  /** The current slide's lines with chords, when chords are turned on and the song has them. */
+  chords?: string
+  /** The next slide's lines with chords. */
+  nextChords?: string
+  /** The current slide in the song's second language. */
+  second?: string
+  /** The key the band plays in, e.g. "A" (shown when chords are). */
+  key?: string
 }
 
 export interface DisplayInfo {
@@ -534,7 +592,11 @@ export interface ZamarApi {
     remove(id: number): Promise<void>
     history(id: number): Promise<SongVersion[]>
     restore(versionId: number): Promise<Song>
+    /** Move the band's chords up or down; allowed during the Sunday lock. */
+    moveKey(id: number, steps: number): Promise<Song | null>
   }
+  /** Song history and the CCLI report (version 2). */
+  songUse: SongUseApi & { onChanged(cb: () => void): () => void }
   bibles: {
     list(): Promise<BibleInfo[]>
     query(bibleId: string, q: string): Promise<BibleQueryResult>
@@ -658,6 +720,8 @@ export interface ZamarApi {
   language: LanguageApi
   /** Sunday safety: lock, check before the service, countdown, service file, lost files. */
   safety: SafetyApi
+  /** Version 1 live-operation leftovers: typed slides, rehearse, tags, saved looks (src/shared/v1a.ts). */
+  v1a: V1aApi
   app: {
     version(): Promise<string>
     libraryPath(): Promise<string>

@@ -20,8 +20,34 @@ function songSettings(db: DatabaseSync) {
     return cleanSongExtras(null)
   }
 }
+import { applyFixes, cleanTextRef, textSlides, textTitle, type TodayFix } from '../shared/v1a'
+
+/**
+ * Set once at start-up (src/main/v1a.ts): today's typo fixes, the theme of a
+ * saved look, and the words for typed slides. Every caller of buildItem then
+ * gets the same slides, whether it is the window, the phone remote or the check.
+ */
+export const itemHooks: {
+  fixes(): TodayFix[]
+  look(id: string): Theme | null
+  blankName: string
+  textName: string
+  slideLabel(n: number): string
+} = { fixes: () => [], look: () => null, blankName: 'Blank', textName: 'Words', slideLabel: (n) => String(n) }
 
 export function buildItem(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, theme: Theme): PresentItem | null {
+  // A saved look for this one item replaces the usual look, also for how verses are split.
+  const own = ref.look ? itemHooks.look(ref.look) : null
+  const item = buildPlain(db, bibles, ref, own ?? theme)
+  if (item && own) item.theme = own
+  return item
+}
+
+function buildPlain(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, theme: Theme): PresentItem | null {
+  if (ref.kind === 'text') {
+    const t = cleanTextRef(ref)
+    return { ref, title: textTitle(t, itemHooks.blankName, itemHooks.textName), subtitle: '', slides: textSlides(t, itemHooks.slideLabel) }
+  }
   if (ref.kind === 'media') {
     const m = getMedia(db, ref.mediaId)
     if (!m) return null
@@ -41,7 +67,7 @@ export function buildItem(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, th
     const raw = buildSongSlides(song.lyrics, song.arrangement, song.linesPerSlide, extra.second === 'off' ? '' : song.lyrics2)
     const credit = [song.author, song.copyright].filter(Boolean).join(' · ')
     const key = songKey(song.lyrics, song.key)
-    const slides: Slide[] = raw.map((s, i) => {
+    const built: Slide[] = raw.map((s, i) => {
       const content: Extract<Slide['content'], { kind: 'song' }> = {
         kind: 'song',
         text: s.text,
@@ -56,6 +82,8 @@ export function buildItem(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, th
       }
       return { label: s.parts > 1 ? `${s.code} ${s.part}/${s.parts}` : s.code, content }
     })
+    // Words fixed on screen "for today only" (src/shared/v1a.ts).
+    const slides = applyFixes(built, song.id, itemHooks.fixes())
     return {
       ref,
       title: song.title,

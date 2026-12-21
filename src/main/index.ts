@@ -50,6 +50,9 @@ import { cleanSteps } from '../shared/chords'
 import { setupSongUse } from './song-usage'
 import { serviceOfItem } from './song-usage-db'
 import { createSafety, type Safety } from './safety'
+import { setupV1a, type V1a } from './v1a'
+import { slideWithoutBackground, withoutBackground } from '../shared/v1a'
+import { roomOverlay } from '../shared/safety'
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'zamar-media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
 
@@ -71,6 +74,8 @@ let recovered = false
 let runningMarker = ''
 let v1: V1 | null = null
 let songUse: ReturnType<typeof setupSongUse> | null = null
+/** Typed slides, saved looks, rehearse, tags, clear background, fix for today (src/main/v1a.ts). */
+let v1a: V1a | null = null
 
 function loadPage(win: BrowserWindow | WebContentsView, page: 'operator' | 'projector' | 'browser' | 'convert' | 'stage' | 'stream', query: Record<string, string> = {}): void {
   const dev = process.env.ELECTRON_RENDERER_URL
@@ -167,12 +172,15 @@ function frame(): ProjectorFrame {
 }
 
 function baseFrame(): ProjectorFrame {
-  const s = live.state
-  const th = theme()
+  // While rehearsing, the big screen keeps what it had (src/main/v1a.ts).
+  const s = live.onAir()
+  const own = s.item?.theme ?? theme()
+  const th = s.noBackground ? withoutBackground(own) : own
   const lg = logo()
   const logoUrl = mediaUrl(lg.file)
+  const content = s.item?.slides[s.index]?.content ?? null
   return {
-    slide: s.item?.slides[s.index]?.content ?? null,
+    slide: s.noBackground ? slideWithoutBackground(content) : content,
     black: s.black,
     clear: s.clear,
     theme: th,
@@ -181,7 +189,8 @@ function baseFrame(): ProjectorFrame {
     logoScreen: s.logo && !!logoUrl,
     paused: !!s.paused,
     restart: s.restart ?? 0,
-    overlay: safety.overlay.state
+    // A message for the singers' screen only stays off the big screen.
+    overlay: roomOverlay(safety.overlay.state)
   }
 }
 
@@ -650,9 +659,11 @@ async function start(): Promise<void> {
   extras = new Extras({
     lib,
     live,
-    theme,
+    // The look on the big screen: an item can have its own saved look.
+    theme: () => v1a?.shownTheme() ?? theme(),
     logo,
     baseFrame,
+    stageOverlay: () => safety.overlay.state,
     loadPage,
     broadcast,
     refreshProjector: () => projector.send(),
@@ -715,6 +726,24 @@ async function start(): Promise<void> {
     handle: (channel, fn) => safety.handle(channel, fn as never),
     broadcast,
     changed: refreshLive,
+    t
+  })
+  v1a = setupV1a({
+    lib,
+    bibles,
+    live,
+    theme,
+    setTheme: (next) => {
+      setSetting(lib, 'theme', next)
+      themeChanged()
+    },
+    refreshLive: () => {
+      refreshLive()
+      projector.send()
+      extras.send()
+    },
+    broadcast,
+    handle: safety.handle,
     t
   })
   v1 = setupV1({ lib, bibles, live, theme, logo, t, broadcast, window: () => (operator && !operator.isDestroyed() ? operator : null) })

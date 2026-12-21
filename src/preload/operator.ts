@@ -190,6 +190,27 @@ const api: ZamarApi = {
       return () => offs.forEach((o) => o())
     }
   },
+  v1a: {
+    songTags: () => call('v1a:songTags'),
+    looks: {
+      list: () => call('looks:list'),
+      saveCurrent: (name) => call('looks:saveCurrent', name),
+      overwrite: (id) => call('looks:saveOver', id),
+      apply: (id) => call('looks:apply', id),
+      rename: (id, name) => call('looks:rename', id, name),
+      remove: (id) => call('looks:remove', id),
+      onChange: (cb) => listen('looks:changed', cb)
+    },
+    setRehearse: (on) => call('live:rehearse', on),
+    setNoBackground: (on) => call('live:noBackground', on),
+    fixToday: (text) => call('live:fixToday', text),
+    unfixToday: () => call('live:unfixToday'),
+    services: {
+      addText: (serviceId, ref, after) => call('services:addText', serviceId, ref, after),
+      editText: (itemId, ref) => call('services:editText', itemId, ref),
+      useLook: (itemId, lookId) => call('services:useLook', itemId, lookId)
+    }
+  },
   app: {
     version: () => call('app:version'),
     libraryPath: () => call('app:libraryPath'),

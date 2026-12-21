@@ -2,6 +2,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import type { Song, SongInput, SongSummary, SongVersion } from '../shared/types'
 import { firstLine } from '../shared/song'
 import { cleanSteps, plainLyrics } from '../shared/chords'
+import { countTags, hasTags, parseSongQuery, splitTags } from '../shared/v1a'
 
 interface SongRow {
   id: number
@@ -54,19 +55,35 @@ function ftsQuery(q: string): string | null {
 }
 
 export function searchSongs(db: DatabaseSync, q: string, limit = 300): SongSummary[] {
-  const query = ftsQuery(q)
+  // "#christmas joy" = songs tagged christmas (or christmas-something) with "joy" in them.
+  const { tags, words } = parseSongQuery(q)
+  const query = ftsQuery(words)
+  // Narrow by tag in SQL first (a rough match), then exactly in code.
+  const tagSql = tags.map(() => `lower(s.tags) LIKE ?`).join(' AND ')
+  const tagArgs = tags.map((t) => `%${t.replace(/[%_]/g, '')}%`)
   let rows: SongRow[]
   if (!query) {
-    rows = db.prepare('SELECT * FROM songs ORDER BY title COLLATE NOCASE LIMIT ?').all(limit) as unknown as SongRow[]
+    rows = db
+      .prepare(`SELECT s.* FROM songs s ${tagSql ? 'WHERE ' + tagSql : ''} ORDER BY s.title COLLATE NOCASE LIMIT ?`)
+      .all(...tagArgs, tags.length ? limit * 4 : limit) as unknown as SongRow[]
   } else {
     rows = db
       .prepare(
         `SELECT s.* FROM songs_fts f JOIN songs s ON s.id = f.rowid
-         WHERE songs_fts MATCH ? ORDER BY bm25(songs_fts, 10.0, 2.0, 1.0) LIMIT ?`
+         WHERE songs_fts MATCH ? ${tagSql ? 'AND ' + tagSql : ''} ORDER BY bm25(songs_fts, 10.0, 2.0, 1.0) LIMIT ?`
       )
-      .all(query, limit) as unknown as SongRow[]
+      .all(query, ...tagArgs, tags.length ? limit * 4 : limit) as unknown as SongRow[]
+    // Plain words that are also a tag ("christmas") find the songs tagged with it too, after the others.
+    if (!tags.length && words.length >= 3 && rows.length < limit) {
+      const seen = new Set(rows.map((r) => r.id))
+      const tagged = (db.prepare(`SELECT * FROM songs WHERE lower(tags) LIKE ? ORDER BY title COLLATE NOCASE LIMIT ?`).all(`%${fold(words).replace(/[%_]/g, '')}%`, limit) as unknown as SongRow[]).filter(
+        (r) => !seen.has(r.id) && hasTags(r.tags, [fold(words)])
+      )
+      rows = [...rows, ...tagged].slice(0, limit)
+    }
   }
-  const tokens = query ? fold(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean) : []
+  if (tags.length) rows = rows.filter((r) => hasTags(r.tags, tags)).slice(0, limit)
+  const tokens = query ? fold(words).split(/[^\p{L}\p{N}]+/u).filter(Boolean) : []
   const last = lastUsedFor(db, rows.map((r) => r.id))
   return rows.map((r) => {
     const summary: SongSummary = { id: r.id, title: r.title, author: r.author, firstLine: firstLine(r.lyrics) }
@@ -77,6 +94,7 @@ export function searchSongs(db: DatabaseSync, q: string, limit = 300): SongSumma
       const line = all.split('\n').find((l) => !l.startsWith('[') && tokens.some((t) => fold(l).includes(t)))
       if (line) summary.match = line.trim()
     }
+    if (r.tags) summary.tags = splitTags(r.tags)
     return summary
   })
 }
@@ -94,6 +112,12 @@ function lastUsedFor(db: DatabaseSync, ids: number[]): Map<number, string> {
     // an older library without song history
   }
   return out
+}
+
+/** Every tag used on a song, with how many songs carry it. */
+export function songTags(db: DatabaseSync): { tag: string; count: number }[] {
+  const rows = db.prepare(`SELECT tags FROM songs WHERE tags != ''`).all() as { tags: string }[]
+  return countTags(rows.map((r) => r.tags))
 }
 
 export function getSong(db: DatabaseSync, id: number): Song | null {

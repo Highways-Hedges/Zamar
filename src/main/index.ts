@@ -519,7 +519,7 @@ function registerIpc(): void {
   // import
   h('import:pick', async (_e, kind: ImportPickKind) => {
     const filters: Record<ImportPickKind, Electron.FileFilter[]> = {
-      bible: [{ name: 'Bible files', extensions: ['xml', 'osis', 'usfm', 'sfm', 'zip', 'txt'] }],
+      bible: [{ name: 'Bible files', extensions: ['xml', 'osis', 'usfm', 'sfm', 'zip', 'txt', 'sqlite', 'fsb'] }],
       songs: [{ name: t('import.songFiles'), extensions: [...SONG_EXTENSIONS, 'docx'] }],
       apps: [{ name: t('import.apps'), extensions: APP_EXTENSIONS }],
       presentation: [{ name: t('import.slidesFile'), extensions: PRESENTATION_EXTENSIONS }]

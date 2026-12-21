@@ -34,6 +34,7 @@ export const itemHooks: {
   textName: string
   slideLabel(n: number): string
 } = { fixes: () => [], look: () => null, blankName: 'Blank', textName: 'Words', slideLabel: (n) => String(n) }
+import { mediaKindOf } from '../shared/media'
 
 export function buildItem(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, theme: Theme): PresentItem | null {
   // A saved look for this one item replaces the usual look, also for how verses are split.
@@ -101,7 +102,12 @@ function buildPlain(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, theme: T
       subtitle: p.source,
       slides: p.slides.map((s) => ({
         label: s.label,
-        content: s.file ? { kind: 'image', file: s.file } : { kind: 'song', text: s.text ?? '' }
+        // A slide with a video (from a PowerPoint file) plays it full screen.
+        content: s.file
+          ? mediaKindOf(s.file) === 'video'
+            ? { kind: 'video', file: s.file, loop: false, sound: true }
+            : { kind: 'image', file: s.file }
+          : { kind: 'song', text: s.text ?? '' }
       }))
     }
   }

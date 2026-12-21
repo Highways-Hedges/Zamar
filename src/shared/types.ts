@@ -550,6 +550,8 @@ export interface ImportPreviewPresentation {
   tools: PictureTool[]
   /** The choice made for this file (or the last file) before. */
   remembered: { words: boolean; pictures: boolean }
+  /** Videos on the slides: how many come along, and the names of ones that cannot (linked, or a kind Zamar cannot play). */
+  videos?: { count: number; missing: string[] }
 }
 
 export interface ImportPreviewSong {
@@ -569,6 +571,8 @@ export interface ImportPreview {
   songs: ImportPreviewSong[]
   bible?: { name: string; abbreviation: string; language: string; copyright: string; books: number; verses: number; duplicateOf?: string }
   presentation?: ImportPreviewPresentation
+  /** A schedule from another program (EasyWorship .ewsx): the service list that will be made. */
+  service?: { name: string; items: number; skipped: string[] }
   errors: string[]
 }
 
@@ -582,6 +586,8 @@ export interface ImportBatch {
   /** Presentations: how the pictures were made, and anything the person should know. */
   tool?: PictureTool
   notes?: string[]
+  /** A service list made by this import (from an EasyWorship schedule). */
+  serviceId?: number
 }
 
 export interface ZamarApi {

@@ -1,6 +1,7 @@
 // Songs from other worship programs: OpenLP (song database and service
 // files), FreeShow (.show), EasyWorship 6 and 7 (Songs.db with SongWords.db)
-// and ProPresenter 4 to 6 (.pro4, .pro5, .pro6).
+// ProPresenter 4 to 6 (.pro4, .pro5, .pro6) and 7 (.pro, .proBundle, see
+// pro7.ts) and EasyWorship schedules (.ewsx, see ewsx.ts).
 
 import { DatabaseSync } from 'node:sqlite'
 import fs from 'node:fs'
@@ -11,6 +12,8 @@ import { unzipSync } from 'fflate'
 import { cleanPastedLyrics, parseSections, sectionsToText, type Section } from '../../shared/song'
 import { baseName, children, decodeText, descendants, emptySong, parseXmlTree, tidySpaces, type ParsedSong, type XNode } from './common'
 import { openLyricsLabel, parseOpenLyrics } from './songs'
+import { looksLikePro7, parsePro7, parseProBundle } from './pro7'
+import { parseEasyWorshipSchedule } from './ewsx'
 
 export interface AppFile {
   name: string
@@ -372,10 +375,10 @@ function proSlideText(slide: XNode): string[] {
   return lines
 }
 
-/** ProPresenter 4, 5 and 6 documents (.pro4, .pro5, .pro6). ProPresenter 7 files cannot be read yet. */
+/** ProPresenter 4, 5 and 6 documents (.pro4, .pro5, .pro6). ProPresenter 7 files are read in pro7.ts. */
 export function parseProPresenter(xml: string, fileName: string): ParsedSong {
   if (!/<RVPresentationDocument/i.test(xml)) {
-    throw new Error('This ProPresenter file cannot be read. Zamar reads ProPresenter 4 to 6 files (.pro6); from ProPresenter 7, export songs as text.')
+    throw new Error('This ProPresenter file cannot be read: it may be damaged. Zamar reads songs from ProPresenter 4, 5, 6 and ProPresenter 7.')
   }
   const tree = parseXmlTree(xml)
   const doc = tree.name === 'RVPresentationDocument' ? tree : descendants(tree, 'RVPresentationDocument')[0]
@@ -421,7 +424,7 @@ export function parseProPresenter(xml: string, fileName: string): ParsedSong {
 
 // ---------------------------------------------------------------- choose
 
-export const APP_EXTENSIONS = ['sqlite', 'db', 'osz', 'show', 'pro4', 'pro5', 'pro6', 'pro']
+export const APP_EXTENSIONS = ['sqlite', 'db', 'osz', 'show', 'pro4', 'pro5', 'pro6', 'pro', 'probundle', 'ewsx']
 
 /**
  * Read files from other worship programs. EasyWorship needs Songs.db and SongWords.db together.
@@ -442,6 +445,9 @@ export function parseAppFiles(files: AppFile[]): { name: string; songs: ParsedSo
         out.push({ name: 'EasyWorship', songs: parseEasyWorship(ewSongs.data, ewWords.data) })
       } else if (ext === 'osz') out.push({ name, songs: parseOpenLpService(f.data) })
       else if (ext === 'show') out.push({ name, songs: [parseFreeShow(decodeText(f.data), name)] })
+      else if (ext === 'probundle') out.push({ name, songs: parseProBundle(f.data) })
+      else if (ext === 'ewsx') out.push({ name, songs: parseEasyWorshipSchedule(f.data, name).songs })
+      else if (ext === 'pro' && looksLikePro7(f.data)) out.push({ name, songs: [parsePro7(f.data, name)] })
       else if (ext === 'pro4' || ext === 'pro5' || ext === 'pro6' || ext === 'pro') out.push({ name, songs: [parseProPresenter(decodeText(f.data), name)] })
       else if (isSqlite(f.data)) out.push({ name, songs: parseOpenLpDatabase(f.data) })
       else throw new Error('Zamar cannot read this kind of file yet.')

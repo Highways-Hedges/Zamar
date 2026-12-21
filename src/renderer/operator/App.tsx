@@ -617,7 +617,11 @@ export function App() {
               setDialog(null)
               setDropped(null)
             }}
-            onChanged={() => setLibraryVersion((v) => v + 1)}
+            onChanged={(madeService) => {
+              setLibraryVersion((v) => v + 1)
+              // An imported schedule made a service list (open it), or an undo may have removed one.
+              void loadServices(madeService ?? serviceId ?? undefined)
+            }}
             onPasteLyrics={() => {
               setDialog(null)
               setEditor({ songId: null })

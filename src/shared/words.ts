@@ -209,7 +209,10 @@ export const WORDS = {
     simple: 'Songs saved from another program, Word files, or plain text files'
   },
   'import.bibleFile': same('Bible file'),
-  'import.bibleFileHint': { pro: 'OSIS, Zefania, Beblia, USFM (one file, several books, or a zip)', simple: 'A Bible you have downloaded as a file' },
+  'import.bibleFileHint': {
+    pro: 'OSIS, Zefania, Beblia, USFM, SWORD module (.zip), OpenLP (.sqlite) or FreeShow (.fsb)',
+    simple: 'A Bible you have downloaded as a file'
+  },
   'import.paste': { pro: 'Paste lyrics', simple: 'Paste song words' },
   'import.pasteHint': same('From a website or document'),
   'import.slides': { pro: 'PowerPoint, Keynote or PDF', simple: 'PowerPoint slides' },
@@ -219,9 +222,9 @@ export const WORDS = {
   },
   'import.slidesFile': { pro: 'Presentation files', simple: 'PowerPoint files' },
   'import.apps': same('Other worship programs'),
-  'import.appsHint': same('OpenLP, FreeShow, EasyWorship 6 and 7, ProPresenter 4 to 6'),
+  'import.appsHint': same('OpenLP, FreeShow, EasyWorship 6 and 7 (songs and schedules), ProPresenter 4 to 7'),
   'import.appsHelp': same(
-    'OpenLP: choose songs.sqlite or a service file (.osz). EasyWorship: choose both Songs.db and SongWords.db from its Data folder. ProPresenter 7: export songs as text first.'
+    'OpenLP: choose songs.sqlite or a service file (.osz). EasyWorship: choose both Songs.db and SongWords.db from its Data folder, or a schedule (.ewsx). ProPresenter: choose .pro, .pro6 or .proBundle files.'
   ),
   'import.howTitle': { pro: 'How should this come in?', simple: 'How do you want to show it?' },
   'import.slideCount': same('{n} slides'),

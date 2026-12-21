@@ -3,7 +3,7 @@
 // file and the lost-file finder. index.ts hands over what these need and the
 // rest of the app does not have to know how they work.
 
-import { checkGate } from '../later/gate'
+import { checkGate, gatedHandle } from '../later/gate'
 import { app, dialog, ipcMain, powerMonitor, powerSaveBlocker, screen, type BrowserWindow, type IpcMainInvokeEvent } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -155,7 +155,8 @@ export function createSafety(deps: SafetyDeps): Safety {
     return quitConfirmed
   }
 
-  const h = ipcMain.handle.bind(ipcMain)
+  // Not through the lock's handle (these decide about the lock themselves), but through the permission check.
+  const h = gatedHandle
   // ---- Sunday lock
   h('safety:lock:get', () => lock.state())
   h('safety:lock:lock', (_e, pin?: string) => lock.lock(String(pin ?? '')))

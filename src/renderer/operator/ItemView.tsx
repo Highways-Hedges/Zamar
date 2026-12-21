@@ -3,6 +3,7 @@ import type { LiveState, MediaInfo, MediaPatch, Theme } from '../../shared/types
 import { SlideView } from '../common/SlideView'
 import type { Selected } from './App'
 import { useUi } from './ui'
+import { Need } from './later/roles'
 
 interface Props {
   selected: Selected | null
@@ -73,13 +74,15 @@ export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAdd
                 </span>
               ))}
             </div>
-            <button className="btn" onClick={() => item.ref.kind === 'song' && onEdit(item.ref.songId)}>
-              {t('item.edit')}
-            </button>
+            <Need action="songs:save">
+              <button className="btn" onClick={() => item.ref.kind === 'song' && onEdit(item.ref.songId)}>
+                {t('item.edit')}
+              </button>
+            </Need>
           </>
         ) : null}
         {item.ref.kind === 'presentation' ? (
-          <>
+          <Need action="presentations:rename">
             {renaming !== null ? (
               <form
                 style={{ display: 'flex', gap: 6 }}
@@ -118,11 +121,13 @@ export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAdd
                 {t('item.delete')}
               </button>
             )}
-          </>
+          </Need>
         ) : null}
-        <button className="btn" onClick={onAddToService}>
-          {t('item.add')}
-        </button>
+        <Need action="services:add">
+          <button className="btn" onClick={onAddToService}>
+            {t('item.add')}
+          </button>
+        </Need>
       </div>
       {item.ref.kind === 'media' && media ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -131,6 +136,7 @@ export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAdd
           ) : media.source === 'web' ? (
             <span className="webwarn">⚠ {t('media.webWarn')}</span>
           ) : null}
+          <Need action="media:update">
           <div className="mediactl">
             {media.kind !== 'audio' ? (
               <label>
@@ -190,6 +196,7 @@ export function ItemView({ selected, theme, stage, live, onGoLive, onEdit, onAdd
             )}
             {note ? <span className="saved">{note}</span> : null}
           </div>
+          </Need>
           {media.kind === 'audio' ? <div className="hint">{t('media.soundNote')}</div> : null}
         </div>
       ) : null}

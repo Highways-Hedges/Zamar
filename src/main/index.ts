@@ -711,6 +711,10 @@ async function start(): Promise<void> {
     handle: safety.handle,
     broadcast,
     window: () => (operator && !operator.isDestroyed() ? operator : null),
+    lookChanged: () => {
+      themeChanged()
+      logoChanged()
+    },
     loadPage: (win, page, query) => loadPage(win, page as Parameters<typeof loadPage>[1], query)
   })
   buildMenu()

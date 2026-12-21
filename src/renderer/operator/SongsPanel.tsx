@@ -1,6 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react'
 import type { SongSummary } from '../../shared/types'
 import { useUi } from './ui'
+import { Need } from './later/roles'
 
 interface Props {
   inputRef: RefObject<HTMLInputElement | null>
@@ -58,9 +59,11 @@ export function SongsPanel({ inputRef, version, selectedSongId, onPick, onNew }:
           </div>
         ) : null}
       </div>
-      <button className="dashed" onClick={onNew}>
-        {t('songs.new')}
-      </button>
+      <Need action="songs:save">
+        <button className="dashed" onClick={onNew}>
+          {t('songs.new')}
+        </button>
+      </Need>
     </div>
   )
 }

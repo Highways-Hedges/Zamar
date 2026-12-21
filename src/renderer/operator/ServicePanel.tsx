@@ -1,5 +1,6 @@
 import type { ServiceItem } from '../../shared/types'
 import { useUi } from './ui'
+import { Need } from './later/roles'
 
 interface Props {
   items: ServiceItem[]
@@ -26,6 +27,7 @@ export function ServicePanel({ items, selectedId, liveId, onPick, onMove, onRemo
               </span>
               <span className="kind">{it.ref.kind === 'song' ? t('service.song') : it.ref.kind === 'bible' ? t('service.bible') : it.ref.kind === 'presentation' ? t('service.slides') : t('service.media')}</span>
             </button>
+            <Need action="services:move">
             <button className="iconbtn" aria-label={t('service.up', { title: it.title })} disabled={i === 0} onClick={() => onMove(it.id, -1)}>
               ↑
             </button>
@@ -35,6 +37,7 @@ export function ServicePanel({ items, selectedId, liveId, onPick, onMove, onRemo
             <button className="iconbtn" aria-label={t('service.remove', { title: it.title })} onClick={() => onRemove(it.id)}>
               ✕
             </button>
+            </Need>
           </div>
         ))}
       </div>

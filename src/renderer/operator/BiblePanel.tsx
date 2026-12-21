@@ -46,6 +46,13 @@ export function BiblePanel({ inputRef, version, onPick }: Props) {
     if (bibleId) localStorage.setItem('zamar.bible', bibleId)
   }, [bibleId])
 
+  // This computer moved to a campus with its own default Bible (src/renderer/operator/later/roles).
+  useEffect(() => {
+    const onDefault = (e: Event) => setBibleId(String((e as CustomEvent<string>).detail))
+    window.addEventListener('zamar:bible', onDefault)
+    return () => window.removeEventListener('zamar:bible', onDefault)
+  }, [])
+
   useEffect(() => {
     localStorage.setItem('zamar.bible2', secondId)
   }, [secondId])

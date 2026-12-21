@@ -20,6 +20,7 @@ import { HelpDialog } from './HelpDialog'
 import { SafetyPanel } from './safety/SafetyPanel'
 import { refuseIfLocked, useLock } from './safety/store'
 import { LaterToolbar } from './later'
+import { can, onRolesChanged, refuseByRole, useRoles } from './later/roles'
 
 const api = window.zamar
 
@@ -51,6 +52,7 @@ export function App() {
   const ui = useMemo(() => makeUi(mode ?? 'simple', logo), [mode, logo])
   const { t, pro } = ui
   const lock = useLock()
+  const roles = useRoles()
   const songSearch = useRef<HTMLInputElement>(null)
   const bibleInput = useRef<HTMLInputElement>(null)
 
@@ -81,6 +83,13 @@ export function App() {
   async function loadServices(preferId?: number) {
     let list = await api.services.list()
     if (!list.length) {
+      // Someone who may not make lists (or nobody signed in yet) just sees none until a list exists.
+      if (!can('services:create')) {
+        setServices([])
+        setServiceId(null)
+        setItems([])
+        return
+      }
       await api.services.create(t('header.firstServiceName'))
       list = await api.services.list()
     }
@@ -89,6 +98,17 @@ export function App() {
     const id = list.find((s) => s.id === remembered)?.id ?? list[0].id
     setServiceId(id)
   }
+
+  // Someone signed in, or this computer moved to another campus: its lists, and what may be changed.
+  useEffect(
+    () =>
+      onRolesChanged(() => {
+        void loadServices()
+        setLibraryVersion((v) => v + 1)
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  )
 
   useEffect(() => {
     if (serviceId == null) return
@@ -250,7 +270,7 @@ export function App() {
       depth = 0
       setDragging(false)
       const paths = [...(e.dataTransfer?.files ?? [])].map((f) => api.importer.pathForFile(f)).filter(Boolean)
-      if (!paths.length) return
+      if (!paths.length || refuseByRole('import:openPaths')) return
       setDialog('import')
       try {
         const p = await api.importer.openPaths(paths)
@@ -330,7 +350,7 @@ export function App() {
                   {s.name}
                 </option>
               ))}
-              <option value="new">{t('header.newService')}</option>
+              {can('services:create', roles) ? <option value="new">{t('header.newService')}</option> : null}
             </select>
           </label>
           <div className={`livebar ${(live.item || live.logo) && !live.black ? '' : 'idle'}`} role="status" aria-live="polite">
@@ -394,7 +414,7 @@ export function App() {
               <button role="tab" aria-selected={tab === 'slides'} className={`tab ${tab === 'slides' ? 'active' : ''}`} onClick={() => setTab('slides')}>
                 {t('tab.slides')}
               </button>
-              <button className="tab" onClick={() => refuseIfLocked(lock) || setDialog('import')}>
+              <button className="tab" onClick={() => refuseIfLocked(lock) || refuseByRole('import:pick') || setDialog('import')}>
                 {t('tab.import')}
               </button>
             </div>
@@ -404,14 +424,14 @@ export function App() {
                 version={libraryVersion}
                 selectedSongId={selected?.item.ref.kind === 'song' ? selected.item.ref.songId : null}
                 onPick={(id) => void select({ kind: 'song', songId: id })}
-                onNew={() => refuseIfLocked(lock) || setEditor({ songId: null })}
+                onNew={() => refuseIfLocked(lock) || refuseByRole('songs:save') || setEditor({ songId: null })}
               />
             ) : tab === 'slides' ? (
               <SlidesPanel
                 version={libraryVersion}
                 selectedId={selected?.item.ref.kind === 'presentation' ? selected.item.ref.presentationId : null}
                 onPick={(id) => void select({ kind: 'presentation', presentationId: id })}
-                onImport={() => refuseIfLocked(lock) || setDialog('import')}
+                onImport={() => refuseIfLocked(lock) || refuseByRole('import:pick') || setDialog('import')}
               />
             ) : tab === 'bible' ? (
               <BiblePanel inputRef={bibleInput} version={libraryVersion} onPick={(ref) => void select(ref)} />
@@ -436,7 +456,7 @@ export function App() {
               stage={display?.stage ?? { width: 1920, height: 1080 }}
               live={live}
               onGoLive={goLive}
-              onEdit={(songId) => refuseIfLocked(lock) || setEditor({ songId })}
+              onEdit={(songId) => refuseIfLocked(lock) || refuseByRole('songs:save') || setEditor({ songId })}
               onChanged={() => setLibraryVersion((v) => v + 1)}
               onDeleted={() => {
                 setSelected(null)

@@ -1,6 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react'
 import type { PresentationSummary } from '../../shared/types'
 import { useUi } from './ui'
+import { Need } from './later/roles'
 
 interface Props {
   inputRef?: RefObject<HTMLInputElement | null>
@@ -70,9 +71,11 @@ export function SlidesPanel({ inputRef, version, selectedId, onPick, onImport }:
           </div>
         ) : null}
       </div>
-      <button className="dashed" onClick={onImport}>
-        {t('slides.new')}
-      </button>
+      <Need action="import:pick">
+        <button className="dashed" onClick={onImport}>
+          {t('slides.new')}
+        </button>
+      </Need>
     </div>
   )
 }

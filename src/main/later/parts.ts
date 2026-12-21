@@ -28,6 +28,8 @@ export interface LaterParts {
   broadcast(channel: string, payload: unknown): void
   /** The main window. */
   window(): BrowserWindow | null
+  /** The look or logo setting moved (e.g. this computer's campus changed): redraw every screen. */
+  lookChanged(): void
   /** Load one of Zamar's own pages into a window. */
   loadPage(win: BrowserWindow, page: string, query?: Record<string, string>): void
 }

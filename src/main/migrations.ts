@@ -133,6 +133,20 @@ const MIGRATIONS: string[] = [
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   CREATE INDEX IF NOT EXISTS media_created ON media(created_at DESC);
+  `,
+  // permissions and campuses: which campus a service list belongs to (none = the first one),
+  // and "What changed" (who did what, when; the newest 1,000 are kept)
+  `
+  CREATE TABLE IF NOT EXISTS service_campus (
+    service_id INTEGER PRIMARY KEY REFERENCES services(id) ON DELETE CASCADE,
+    campus_id TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS change_log (
+    id INTEGER PRIMARY KEY,
+    at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    person TEXT NOT NULL DEFAULT '',
+    action TEXT NOT NULL
+  );
   `
 ]
 

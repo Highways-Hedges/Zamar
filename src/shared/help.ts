@@ -4,6 +4,7 @@
 import type { Translate, WordKey } from './words'
 import { LATER_HELP } from './words-later'
 import { V2_HELP_TOPICS } from './v2/help'
+import { NEXT_HELP } from './next'
 
 export interface HelpTopic {
   id: string
@@ -48,7 +49,8 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: 'access', title: 'help.access.title', body: 'help.access.body', also: 'contrast accessibility vision zoom bigger language translate translation' },
   ...LATER_HELP,
   { id: 'trouble', title: 'help.trouble.title', body: 'help.trouble.body', also: 'problem error not working broken crash fix nothing showing' },
-  ...V2_HELP_TOPICS
+  ...V2_HELP_TOPICS,
+  ...NEXT_HELP
 ]
 
 /** Lower case, accents removed, so "resumé" finds "resume". */

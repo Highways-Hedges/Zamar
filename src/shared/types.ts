@@ -637,6 +637,8 @@ export interface LaterBridge {
 
 export interface ZamarApi {
   later: LaterBridge
+  /** The 15 new features (src/shared/next): channels start with bring2:, edit2:, stage2:, keep2: or guide2:. */
+  next: LaterBridge
   songs: {
     search(q: string): Promise<SongSummary[]>
     get(id: number): Promise<Song | null>

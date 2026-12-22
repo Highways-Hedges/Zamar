@@ -7,6 +7,7 @@ import { SlideView } from '../common/SlideView'
 import { LogoSettingsSection } from './LogoSettings'
 import { V1Settings } from './V1Settings'
 import { LaterSettings } from './later'
+import { NextSettings } from './next'
 import { AddonLooks } from './later/addons'
 import { V2Settings } from './V2Settings'
 import { TransitionSettingsSection } from './TransitionSettings'
@@ -353,6 +354,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
             <V1Settings />
             <LaterSettings />
             <V2Settings />
+            <NextSettings />
           </section>
         </div>
       </div>

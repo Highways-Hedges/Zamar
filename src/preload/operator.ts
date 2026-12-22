@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'ele
 import type { ZamarApi } from '../shared/types'
 import { mediaUrl } from '../shared/media'
 import { v2Api } from './v2'
+import { NEXT_CHANNEL } from '../shared/next'
 
 /** The later features talk to the main process only on their own channels. */
 const LATER_CHANNEL = /^(listen|record|roles|addons|span):[\w:.-]+$/
@@ -200,6 +201,13 @@ const api: ZamarApi = {
       return call(ch, ...args)
     },
     on: (ch, cb) => (LATER_CHANNEL.test(ch) ? listen(ch, cb) : () => {})
+  },
+  next: {
+    call: (ch, ...args) => {
+      if (!NEXT_CHANNEL.test(ch)) return Promise.reject(new Error('Unknown action: ' + ch))
+      return call(ch, ...args)
+    },
+    on: (ch, cb) => (NEXT_CHANNEL.test(ch) ? listen(ch, cb) : () => {})
   },
   v1a: {
     songTags: () => call('v1a:songTags'),

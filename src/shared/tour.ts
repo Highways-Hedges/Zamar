@@ -8,6 +8,8 @@ export interface TourStep {
   targets: string[]
   title: WordKey
   body: WordKey
+  /** Show this step even when its part is not on screen, with the words in the middle of the window. */
+  always?: boolean
 }
 
 export const TOUR_STEPS: TourStep[] = [

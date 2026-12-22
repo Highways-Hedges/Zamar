@@ -7,12 +7,12 @@ export const V1B_SAFETY_WORDS = {
   // ---- check before the service: videos and fonts
   'check.mediaOk': { pro: 'All {n} videos and sound files play.', simple: 'The videos and sounds all work ({n}).' },
   'check.videoCodec': {
-    pro: '“{title}” will not play: this computer cannot decode {ext} files. Convert it to MP4 (H.264), e.g. with HandBrake.',
-    simple: '“{title}” will not play on this computer. Change it into an MP4 file, for example with the free HandBrake app.'
+    pro: '“{title}” will not play: this computer cannot decode {ext} files. A video can be converted to MP4 right here.',
+    simple: '“{title}” will not play on this computer. If it is a video, press “Fix this video”.'
   },
   'check.videoNoPicture': {
-    pro: '“{title}” plays sound but no picture: its video codec is not supported. Convert it to MP4 (H.264).',
-    simple: '“{title}” has sound but no picture here. Change it into an MP4 file, for example with the free HandBrake app.'
+    pro: '“{title}” plays sound but no picture: its video codec is not supported. Convert it to MP4 right here.',
+    simple: '“{title}” has sound but no picture here. Press “Fix this video”.'
   },
   'check.videoBroken': { pro: '“{title}” could not be opened: the file looks damaged.', simple: '“{title}” will not open. The file may be broken.' },
   'check.videoSlow': {

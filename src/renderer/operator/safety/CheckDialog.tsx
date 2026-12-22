@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { worstLevel, type CheckFix, type CheckLine } from '../../../shared/safety'
 import type { WordKey } from '../../../shared/words'
 import { useUi } from '../ui'
+import { convertibleLine } from '../../../shared/next/keep-logic'
+import { ConvertButton } from '../next/keep/ConvertButton'
 import { Modal } from './Modal'
 
 interface Props {
@@ -85,6 +87,9 @@ export function CheckDialog({ serviceId, onClose, onSettings, onLost, onPickItem
                   {MARK[l.level]}
                 </span>
                 <span style={{ flex: 1 }}>{t(l.key, l.vars)}</span>
+                {convertibleLine(l.key, l.vars?.ext) ? (
+                  <ConvertButton target={l.serviceItemId != null ? { kind: 'serviceItem', serviceItemId: l.serviceItemId } : { kind: 'background' }} onDone={() => void run()} />
+                ) : null}
                 {l.fix ? (
                   <button className="btn" onClick={() => void fix(l)}>
                     {t(FIX_WORD[l.fix])}

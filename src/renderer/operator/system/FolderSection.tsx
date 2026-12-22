@@ -6,6 +6,7 @@ import type { LiveState } from '../../../shared/types'
 import type { BackupInfo, LibraryInfo, MoveProgress, MoveResult } from '../../../shared/system'
 import { useUi } from '../ui'
 import { refuseIfLocked, useLock } from '../safety/store'
+import { BackupNowButton, OneSongPanel, UsbPanel, UseFromUsbButton, useBackupKind } from '../next/keep/BackupTools'
 import './system.css'
 
 const h2 = { margin: '12px 0 0', fontSize: 15 } as const
@@ -32,7 +33,8 @@ export function FolderSection() {
   const lock = useLock()
   const busy = useScreenBusy()
   const [info, setInfo] = useState<LibraryInfo | null>(null)
-  const [open, setOpen] = useState<'move' | 'restore' | null>(null)
+  const [open, setOpen] = useState<'move' | 'restore' | 'usb' | 'song' | null>(null)
+  const backupKind = useBackupKind()
   const [progress, setProgress] = useState<MoveProgress | null>(null)
   const [moving, setMoving] = useState(false)
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null)
@@ -48,8 +50,9 @@ export function FolderSection() {
     if (open === 'restore') void window.zamar.system.backups.list().then(setBackups)
   }, [open])
 
-  const toggle = (which: 'move' | 'restore') => {
-    if (open !== which && refuseIfLocked(lock)) return
+  const toggle = (which: 'move' | 'restore' | 'usb' | 'song') => {
+    // Copying to a stick changes nothing in Zamar, so the Sunday lock allows it.
+    if (open !== which && which !== 'usb' && refuseIfLocked(lock)) return
     setNote(null)
     setConfirm(null)
     setOpen(open === which ? null : which)
@@ -129,13 +132,28 @@ export function FolderSection() {
         </div>
       ) : null}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <BackupNowButton
+          disabled={restarting}
+          onNote={(n) => {
+            setNote(n)
+            if (open === 'restore') void window.zamar.system.backups.list().then(setBackups)
+          }}
+        />
+        <button className={`btn ${open === 'usb' ? 'blue' : ''}`} aria-expanded={open === 'usb'} disabled={restarting} onClick={() => toggle('usb')}>
+          {t('keep.usb.button')}
+        </button>
         <button className={`btn ${open === 'move' ? 'blue' : ''}`} aria-expanded={open === 'move'} disabled={restarting} onClick={() => toggle('move')}>
           {t('sys.move.button')}
         </button>
         <button className={`btn ${open === 'restore' ? 'blue' : ''}`} aria-expanded={open === 'restore'} disabled={restarting} onClick={() => toggle('restore')}>
           {t('sys.restore.button')}
         </button>
+        <button className={`btn ${open === 'song' ? 'blue' : ''}`} aria-expanded={open === 'song'} disabled={restarting} onClick={() => toggle('song')}>
+          {t('keep.song.button')}
+        </button>
       </div>
+      {open === 'usb' && !restarting ? <UsbPanel /> : null}
+      {open === 'song' && !restarting ? <OneSongPanel /> : null}
       {open === 'move' && !restarting ? (
         <div className="keystep">
           <div style={{ fontSize: 13, lineHeight: 1.5 }}>{t('sys.move.explain')}</div>
@@ -178,13 +196,16 @@ export function FolderSection() {
               <div key={b.file} className="rowline" role="listitem">
                 <span>
                   {t('sys.restore.row', { date: when(b), songs: b.songs, services: b.services })}{' '}
-                  {b.kind === 'update' ? t('sys.restore.kindUpdate') : b.kind === 'restore' ? t('sys.restore.kindRestore') : ''}
+                  {b.kind === 'update' ? t('sys.restore.kindUpdate') : b.kind === 'restore' ? t('sys.restore.kindRestore') : backupKind(b)}
                 </span>
                 <button className="btn" disabled={busy} onClick={() => setConfirm(b)}>
                   {t('sys.restore.use')}
                 </button>
               </div>
             ))}
+          </div>
+          <div>
+            <UseFromUsbButton disabled={busy} onAdded={() => void window.zamar.system.backups.list().then(setBackups)} onNote={setNote} />
           </div>
         </div>
       ) : null}

@@ -1,3 +1,4 @@
+import { AddOldVideo } from './next/keep/AddOldVideo'
 import { useEffect, useState } from 'react'
 import type { MediaInfo } from '../../shared/types'
 import { mediaUrl } from '../../shared/media'
@@ -75,6 +76,10 @@ export function MediaPanel({ version, selectedId, onPick, onFind, onAdded }: Pro
         >
           {t('media.add')}
         </button>
+      </Need>
+      {/* Old videos (.wmv, .avi…) are converted to MP4 on the way in. */}
+      <Need action="keep2:convert:add">
+        <AddOldVideo dashed />
       </Need>
     </div>
   )

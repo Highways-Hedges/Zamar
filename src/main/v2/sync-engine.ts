@@ -41,6 +41,9 @@ import {
   type Version
 } from '../../shared/v2/sync'
 import { duplicateKey } from '../songs'
+import { cleanCapo } from '../../shared/chords'
+import { cleanItemFx, type ItemFx } from '../../shared/next/edit-fx'
+import { libraryFx, storeLibraryFx } from '../next/edit-fx'
 
 export interface ShareLibrary {
   db: DatabaseSync
@@ -235,6 +238,28 @@ export class ShareEngine {
       .run(kind, uuid, v.updatedAt, v.by)
   }
 
+  /** A song's or slide show's own word effects, to send along. Null when it has none (or the library is from before them). */
+  private fxOf(kind: 'song' | 'presentation', id: number): ItemFx | null {
+    try {
+      return libraryFx(this.db, kind, id)
+    } catch {
+      return null
+    }
+  }
+
+  /** Keep the own effects another computer sent. A record without them (from an older Zamar) leaves this computer's alone. */
+  private keepFx(kind: 'song' | 'presentation', uuid: string, fx: unknown): void {
+    if (fx === undefined) return
+    const table = kind === 'song' ? 'songs' : 'presentations'
+    const id = (this.db.prepare(`SELECT id FROM ${table} WHERE uuid = ?`).get(uuid) as { id: number } | undefined)?.id
+    if (id == null) return
+    try {
+      storeLibraryFx(this.db, kind, id, fx)
+    } catch {
+      // a library from before own effects: nothing to keep them in
+    }
+  }
+
   private addHistory(songId: number, s: SharedSong): void {
     this.db
       .prepare(
@@ -399,7 +424,9 @@ export class ShareEngine {
         linesPerSlide: Number(r.lines_per_slide),
         lyrics2: String(r.lyrics2 ?? ''),
         songKey: String(r.song_key ?? ''),
-        transpose: Number(r.transpose ?? 0)
+        transpose: Number(r.transpose ?? 0),
+        capo: cleanCapo(r.capo),
+        fx: this.fxOf('song', id)
       }
     }
     if (kind === 'service') {
@@ -419,8 +446,10 @@ export class ShareEngine {
         if (ref.kind === 'song') out = (u => (u ? { kind: 'song' as const, song: u } : null))(uuidOf('songs', ref.songId))
         else if (ref.kind === 'media') out = (u => (u ? { kind: 'media' as const, media: u } : null))(uuidOf('media', ref.mediaId))
         else if (ref.kind === 'presentation') out = (u => (u ? { kind: 'presentation' as const, presentation: u } : null))(uuidOf('presentations', ref.presentationId))
-        else if (ref.kind === 'bible') out = { kind: 'bible', bibleId: ref.bibleId, ref: ref.ref, ...(ref.parallelBibleId ? { parallelBibleId: ref.parallelBibleId } : {}) }
-        else if (ref.kind === 'text') out = { kind: 'text', title: ref.title, slides: ref.slides }
+        // Typed words and Bible passages keep their own word effects with their place in the list.
+        const fx = ref.kind === 'bible' || ref.kind === 'text' ? cleanItemFx(ref.fx) : null
+        if (ref.kind === 'bible') out = { kind: 'bible', bibleId: ref.bibleId, ref: ref.ref, ...(ref.parallelBibleId ? { parallelBibleId: ref.parallelBibleId } : {}), ...(fx ? { fx } : {}) }
+        else if (ref.kind === 'text') out = { kind: 'text', title: ref.title, slides: ref.slides, ...(fx ? { fx } : {}) }
         if (out) items.push({ title: row.title, ref: out })
       }
       return { ...base, kind: 'service', name: s.name, date: s.date, items }
@@ -467,7 +496,8 @@ export class ShareEngine {
       mode: r.mode === 'pictures' ? 'pictures' : 'words',
       slides: slides.map((s) => ({ label: String(s.label ?? ''), ...(s.text !== undefined ? { text: String(s.text) } : {}), ...(s.file ? { file: s.file } : {}) })),
       notes: JSON.parse(String(r.notes_json ?? '[]')) as string[],
-      sizes
+      sizes,
+      fx: this.fxOf('presentation', id)
     }
   }
 
@@ -552,6 +582,7 @@ export class ShareEngine {
         .prepare('INSERT INTO presentations(title, source, mode, slides_json, notes_json, search_text, uuid, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
         .run(p.title, p.source, p.mode, JSON.stringify(p.slides), JSON.stringify(p.notes), search, p.uuid, p.updatedAt)
     }
+    this.keepFx('presentation', p.uuid, p.fx)
     this.waits.delete(p.uuid)
     return 'applied'
   }
@@ -593,6 +624,9 @@ export class ShareEngine {
         .prepare('INSERT INTO songs(title, author, copyright, ccli, tags, lyrics, arrangement, lines_per_slide, lyrics2, song_key, transpose, uuid, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         .run(s.title, s.author, s.copyright, s.ccli, s.tags, s.lyrics, s.arrangement, s.linesPerSlide, s.lyrics2 ?? '', s.songKey ?? '', Math.trunc(s.transpose ?? 0), s.uuid, s.updatedAt)
     }
+    // Added after the first shared folders: a record without it leaves this computer's capo alone.
+    if (s.capo !== undefined) this.db.prepare('UPDATE songs SET capo = ? WHERE uuid = ?').run(cleanCapo(s.capo), s.uuid)
+    this.keepFx('song', s.uuid, s.fx)
     this.db.prepare('DELETE FROM deleted_records WHERE kind = ? AND uuid = ?').run('song', s.uuid)
     return 'applied'
   }
@@ -625,6 +659,8 @@ export class ShareEngine {
         ref = { kind: 'bible', bibleId, ref: r.ref, ...(parallel ? { parallelBibleId: parallel } : {}) }
       }
       else if (r.kind === 'text') ref = cleanTextRef(r)
+      const fx = r.kind === 'bible' || r.kind === 'text' ? cleanItemFx(r.fx) : null
+      if (fx && ref && (ref.kind === 'bible' || ref.kind === 'text')) ref.fx = fx
       if (ref) items.push({ title: it.title, ref })
       else missing++
     }

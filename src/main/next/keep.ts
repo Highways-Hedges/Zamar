@@ -11,6 +11,7 @@ import {
   DEFAULT_SCHEDULE,
   dueCheck,
   ADD_KEY,
+  IMPORT_KEY,
   OLD_VIDEO_FORMATS,
   targetKey,
   type AddVideosResult,
@@ -27,6 +28,7 @@ import { getSetting, setSetting } from '../library'
 import { addMedia, nameFromPath } from '../media'
 import { SCHEMA_VERSION } from '../migrations'
 import { backupPath } from '../v1b/folder'
+import { videoHook } from '../importers/video-hook'
 import { convertFile, oldVideos, pointAtNewFile, resolveTarget, type Running } from './keep-convert'
 import { backupSongs, restoreSong } from './keep-songs'
 import { backupSizes, copyToDrive, manualBackup, removableDrives, useBackupFrom } from './keep-usb'
@@ -98,6 +100,9 @@ export function setupKeep(p: V1Parts): { stop(): void } {
       p.broadcast('keep2:convert:progress', null)
     }
   }
+  // Old-format videos inside PowerPoint files are converted as the file is brought in (src/main/import.ts).
+  videoHook.ready = () => !!tool.path()
+  videoHook.convert = (input) => convert(IMPORT_KEY, input)
   handle('keep2:convert:run', async (_e, target: ConvertTarget): Promise<ConvertResult> => {
     const found = target && typeof target === 'object' ? resolveTarget(ctx, target) : null
     if (!found) return { ok: false, reason: 'missing' }
@@ -221,6 +226,8 @@ export function setupKeep(p: V1Parts): { stop(): void } {
   return {
     stop() {
       running?.job.cancel()
+      videoHook.ready = null
+      videoHook.convert = null
       ipcMain.removeListener('remote:service', onService)
       channels.forEach((c) => ipcMain.removeHandler(c))
     }

@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { Song, SongInput, SongSummary, SongVersion } from '../shared/types'
 import { firstLine } from '../shared/song'
-import { cleanSteps, plainLyrics } from '../shared/chords'
+import { cleanCapo, cleanSteps, plainLyrics } from '../shared/chords'
 import { countTags, hasTags, parseSongQuery, splitTags } from '../shared/v1a'
 
 interface SongRow {
@@ -18,6 +18,7 @@ interface SongRow {
   lyrics2: string
   song_key: string
   transpose: number
+  capo?: number
 }
 
 function toSong(r: SongRow): Song {
@@ -34,7 +35,8 @@ function toSong(r: SongRow): Song {
     updatedAt: r.updated_at,
     lyrics2: r.lyrics2 ?? '',
     key: r.song_key ?? '',
-    transpose: r.transpose ?? 0
+    transpose: r.transpose ?? 0,
+    capo: cleanCapo(r.capo)
   }
 }
 
@@ -152,6 +154,7 @@ export function saveSong(db: DatabaseSync, s: SongInput, importBatchId: number |
       const lyrics2 = s.lyrics2 ?? existing.lyrics2
       const key = s.key === undefined ? existing.key : cleanKey(s.key)
       const transpose = s.transpose === undefined ? existing.transpose : cleanSteps(s.transpose)
+      const capo = s.capo === undefined ? existing.capo : cleanCapo(s.capo)
       const changed =
         existing.title !== title ||
         existing.lyrics !== s.lyrics ||
@@ -163,7 +166,8 @@ export function saveSong(db: DatabaseSync, s: SongInput, importBatchId: number |
         existing.linesPerSlide !== lps ||
         existing.lyrics2 !== lyrics2 ||
         existing.key !== key ||
-        existing.transpose !== transpose
+        existing.transpose !== transpose ||
+        existing.capo !== capo
       if (!changed) return existing
       // One history entry per editing burst: skip if the last snapshot is under a minute old.
       const last = db
@@ -172,17 +176,17 @@ export function saveSong(db: DatabaseSync, s: SongInput, importBatchId: number |
       if (!last || last.age > 60) snapshot(db, s.id)
       db.prepare(
         `UPDATE songs SET title=?, author=?, copyright=?, ccli=?, tags=?, lyrics=?, arrangement=?, lines_per_slide=?,
-         lyrics2=?, song_key=?, transpose=?, updated_at=datetime('now') WHERE id=?`
-      ).run(title, s.author, s.copyright, s.ccli, s.tags, s.lyrics, s.arrangement, lps, lyrics2, key, transpose, s.id)
+         lyrics2=?, song_key=?, transpose=?, capo=?, updated_at=datetime('now') WHERE id=?`
+      ).run(title, s.author, s.copyright, s.ccli, s.tags, s.lyrics, s.arrangement, lps, lyrics2, key, transpose, capo, s.id)
       return getSong(db, s.id)!
     }
   }
   const res = db
     .prepare(
-      `INSERT INTO songs(title, author, copyright, ccli, tags, lyrics, arrangement, lines_per_slide, import_batch_id, lyrics2, song_key, transpose)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO songs(title, author, copyright, ccli, tags, lyrics, arrangement, lines_per_slide, import_batch_id, lyrics2, song_key, transpose, capo)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-    .run(title, s.author, s.copyright, s.ccli, s.tags, s.lyrics, s.arrangement, lps, importBatchId, s.lyrics2 ?? '', cleanKey(s.key), cleanSteps(s.transpose ?? 0))
+    .run(title, s.author, s.copyright, s.ccli, s.tags, s.lyrics, s.arrangement, lps, importBatchId, s.lyrics2 ?? '', cleanKey(s.key), cleanSteps(s.transpose ?? 0), cleanCapo(s.capo))
   return getSong(db, Number(res.lastInsertRowid))!
 }
 

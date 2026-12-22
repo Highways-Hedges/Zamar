@@ -14,11 +14,14 @@ import { parseDocxSong, deckWords, type DeckWords } from './importers/deck-words
 import { parseAppFiles } from './importers/apps'
 import { readPptx, type Deck } from './importers/pptx'
 import { deckVideos, type SlideVideo } from './importers/pptx-video'
+import { videoHook } from './importers/video-hook'
+import os from 'node:os'
 import { parseEasyWorshipSchedule } from './importers/ewsx'
 import { isOpenLpList, readOpenLpService } from './importers/openlp-service'
 import { readFreeShowProject } from './importers/freeshow-project'
 import { proBundleBackgrounds, readProPlaylist } from './importers/pro-playlist'
-import { listSongs, type BroughtList, type ListMedia } from './importers/service-list'
+import { readPro6Playlist } from './importers/pro6-playlist'
+import { listSongs, type BroughtList, type ListFile, type ListMedia } from './importers/service-list'
 import { parseReference } from '../shared/reference'
 import { cleanTextRef } from '../shared/v1a'
 import type { BroughtLine } from '../shared/next/bring'
@@ -55,8 +58,8 @@ interface Pending {
   songs: (ParsedSong | null)[]
   bible?: BibleData
   presentation?: PendingPresentation
-  /** A service list from another program: what to put in the list, in order. */
-  service?: { name: string; entries: PendingEntry[] }
+  /** Service lists from another program, one per service file chosen: what to put in each list, in order. */
+  services?: { name: string; entries: PendingEntry[] }[]
   /** Background pictures and videos to add to the media collection. */
   backgrounds?: ListMedia[]
 }
@@ -66,6 +69,11 @@ type PendingEntry =
   | { kind: 'song'; key: number }
   | { kind: 'item'; ref: ItemRef; title: string }
   | { kind: 'media'; media: ListMedia }
+  /** A PowerPoint file that was inside the service file: brought in as a slide show when the import is saved. */
+  | { kind: 'slides'; title: string; file: ListFile }
+
+/** What a slide show file became: the items to put in a service list. */
+type MadeDeck = { ref: ItemRef; title: string }[]
 
 /** Read a service list file from another program, or null when the file is not one. */
 function readListFile(f: { name: string; data: Uint8Array }): BroughtList | null {
@@ -77,10 +85,11 @@ function readListFile(f: { name: string; data: Uint8Array }): BroughtList | null
   if (isOpenLpList(name, f.data)) return readOpenLpService(f.data, name)
   if (/\.project$/i.test(name)) return readFreeShowProject(f.data, name)
   if (/\.proplaylist$/i.test(name)) return readProPlaylist(f.data, name)
+  if (/\.pro[456]plx$/i.test(name)) return readPro6Playlist(f.data, name)
   return null
 }
 
-const LIST_FILE = /\.(ewsx|osz|osj|project|proplaylist)$/i
+const LIST_FILE = /\.(ewsx|osz|osj|project|proplaylist|pro[456]plx)$/i
 
 /** Files that are a Bible, even when they were dropped or chosen as songs. */
 function looksLikeBible(files: { name: string; data: Uint8Array }[]): boolean {
@@ -129,8 +138,8 @@ export class Importer {
   previewApps(files: { name: string; data: Uint8Array }[]): ImportPreview {
     if (looksLikeBible(files)) return this.previewBible(files)
     const rows: Row[] = []
-    // A service file also becomes a service list, in its own order.
-    let service: { list: BroughtList; start: number; songs: ParsedSong[] } | undefined
+    // Every service file also becomes a service list of its own, in its own order.
+    const found: { list: BroughtList; start: number; songs: ParsedSong[] }[] = []
     const backgrounds: ListMedia[] = []
     const lists = files.filter((f) => LIST_FILE.test(f.name))
     for (const f of lists) {
@@ -140,7 +149,7 @@ export class Importer {
         if (!list) throw new Error('Zamar cannot read this kind of file yet.')
         const songs = listSongs(list)
         if (!list.entries.length) rows.push({ name, error: 'Nothing in this service could be brought in.' })
-        if (!service && list.entries.length) service = { list, start: rows.length, songs }
+        if (list.entries.length) found.push({ list, start: rows.length, songs })
         for (const song of songs) rows.push({ name, song })
         backgrounds.push(...list.backgrounds)
       } catch (e) {
@@ -156,9 +165,9 @@ export class Importer {
     for (const f of others) if (/\.probundle$/i.test(f.name)) backgrounds.push(...proBundleBackgrounds(f.data))
     const preview = this.songPreview(files, rows)
     const pending = this.pending.get(preview.id)!
-    if (service) {
+    const takenNames = new Set<string>()
+    for (const { list, start, songs } of found) {
       // Keys are row numbers, and songPreview keeps one row per song in the same order.
-      const { list, start, songs } = service
       const entries: PendingEntry[] = []
       const lines: BroughtLine[] = []
       const skipped = [...list.skipped]
@@ -177,6 +186,14 @@ export class Importer {
           const ref = cleanTextRef({ title: e.title, slides: e.slides })
           entries.push({ kind: 'item', ref, title: ref.title || ref.slides[0].split('\n')[0].slice(0, 60) })
           lines.push({ kind: 'text', title: ref.title || ref.slides[0].split('\n')[0].slice(0, 60) })
+        } else if (e.kind === 'slides') {
+          // A PowerPoint file is opened now, so a damaged one is known before anything is saved.
+          const count = this.slideCount(e.file)
+          if (count === 0) skipped.push(e.title)
+          else {
+            entries.push({ kind: 'slides', title: e.title, file: e.file })
+            lines.push({ kind: 'slides', title: e.title, ...(count ? { slides: count } : {}) })
+          }
         } else {
           const p = this.passage(e)
           if (!p) skipped.push(e.title)
@@ -187,8 +204,14 @@ export class Importer {
         }
       }
       if (entries.length) {
-        preview.service = { name: list.name, items: entries.length, skipped, lines }
-        pending.service = { name: list.name, entries }
+        // Two files with the same name (e.g. "Sunday" from two programs) become two lists that can be told apart.
+        let name = list.name
+        for (let n = 2; takenNames.has(name.toLowerCase()); n++) name = `${list.name} (${n})`
+        takenNames.add(name.toLowerCase())
+        const service = { name, items: entries.length, skipped, lines }
+        preview.service ??= service
+        ;(preview.services ??= []).push(service)
+        ;(pending.services ??= []).push({ name, entries })
       }
     }
     // The same background used by several songs is one picture.
@@ -230,7 +253,7 @@ export class Importer {
   private forgetOldMedia(keep: string): void {
     for (const [id, p] of this.pending) {
       if (id === keep) continue
-      if (p.backgrounds?.length || p.service?.entries.some((e) => e.kind === 'media')) this.pending.delete(id)
+      if (p.backgrounds?.length || p.services?.some((s) => s.entries.some((e) => e.kind === 'media' || e.kind === 'slides'))) this.pending.delete(id)
     }
   }
 
@@ -326,7 +349,20 @@ export class Importer {
           : { kind: 'slides', title: words.title, parts: String(words.slides.length), sample: words.slides.find((x) => x.text.trim())?.text.split('\n').slice(0, 3) ?? [] },
       tools,
       remembered,
-      videos: videos.length ? { count: videos.filter((v) => !v.problem).length, missing: videos.filter((v) => v.problem).map((v) => v.name) } : undefined
+      videos: videos.length
+        ? (() => {
+            // Old-format videos inside the file are made into MP4s on the way in, when the video tool is here.
+            const old = videos.filter((v) => v.problem === 'format' && v.path).map((v) => v.name)
+            const canConvert = !!videoHook.convert
+            const odd = videos.filter((v) => v.problem === 'format' && !(canConvert && v.path)).map((v) => v.name)
+            return {
+              count: videos.filter((v) => !v.problem).length,
+              missing: videos.filter((v) => v.problem === 'linked').map((v) => v.name),
+              ...(odd.length ? { odd } : {}),
+              ...(canConvert && old.length ? { convert: old, toolReady: !!videoHook.ready?.() } : {})
+            }
+          })()
+        : undefined
     }
     if (preview.presentation.words.kind === 'none') {
       remembered.words = false
@@ -440,6 +476,18 @@ export class Importer {
     }
     const chosenKeys = [...new Set(keys)].filter((k) => !!p.songs[k])
     const chosen = chosenKeys.map((k) => p.songs[k]!)
+    // PowerPoint files inside a service file: making their pictures is slow, so it is done before anything is saved.
+    const decks = new Map<ListFile, Awaited<ReturnType<Importer['prepareDeck']>>>()
+    const notes: string[] = []
+    for (const s of p.services ?? []) {
+      for (const e of s.entries) {
+        if (e.kind !== 'slides' || decks.has(e.file)) continue
+        const deck = await this.prepareDeck(e.file, label, onProgress)
+        decks.set(e.file, deck)
+        if (!deck) notes.push(`slidesFailed:${e.title}`)
+        else notes.push(...deck.notes.filter((n) => n.startsWith('video')))
+      }
+    }
     this.db.exec('BEGIN')
     try {
       const res = this.db.prepare('INSERT INTO import_batches(kind, label, count) VALUES (?, ?, ?)').run('songs', label, chosen.length)
@@ -456,10 +504,19 @@ export class Importer {
       })
       const added: number[] = []
       for (const m of p.backgrounds ?? []) this.keepMedia(m, added)
-      const serviceId = p.service ? this.makeService(p, savedIds, batchId, added) : undefined
+      const made = new Map<ListFile, MadeDeck>()
+      for (const [file, deck] of decks) if (deck) made.set(file, deck.save(batchId).made)
+      const serviceIds = (p.services ?? []).map((s) => this.makeService(p, s, savedIds, added, made)).filter((id): id is number => id !== undefined)
+      if (serviceIds.length) this.remember('import.batchServices', batchId, serviceIds.length === 1 ? serviceIds[0] : serviceIds)
       if (added.length) this.remember('import.batchMedia', batchId, added)
       this.db.exec('COMMIT')
-      return { ...this.batch(batchId), serviceId, mediaAdded: added.length || undefined }
+      return {
+        ...this.batch(batchId),
+        serviceId: serviceIds[0],
+        ...(serviceIds.length > 1 ? { serviceIds } : {}),
+        mediaAdded: added.length || undefined,
+        ...(notes.length ? { notes } : {})
+      }
     } catch (e) {
       this.db.exec('ROLLBACK')
       throw e
@@ -488,15 +545,16 @@ export class Importer {
    * order. A song is the one just brought in, or the copy already in the
    * library when it was left unticked as a duplicate.
    */
-  private makeService(p: Pending, savedIds: Map<number, number>, batchId: number, added: number[]): number | undefined {
-    if (!p.service) return undefined
+  private makeService(p: Pending, service: { name: string; entries: PendingEntry[] }, savedIds: Map<number, number>, added: number[], decks: Map<ListFile, MadeDeck>): number | undefined {
+    // Every song by its words: the oldest copy first. This also finds a song that
+    // another of the chosen service files brought in a moment ago.
     const existing = new Map<string, number>()
-    for (const r of this.db.prepare('SELECT id, title, lyrics FROM songs WHERE import_batch_id IS NOT ? ORDER BY id').all(batchId) as { id: number; title: string; lyrics: string }[]) {
+    for (const r of this.db.prepare('SELECT id, title, lyrics FROM songs ORDER BY id').all() as { id: number; title: string; lyrics: string }[]) {
       const k = duplicateKey(r.title, r.lyrics)
       if (!existing.has(k)) existing.set(k, r.id)
     }
     const items: { ref: ItemRef; title: string }[] = []
-    for (const e of p.service.entries) {
+    for (const e of service.entries) {
       if (e.kind === 'song') {
         const song = p.songs[e.key]
         if (!song) continue
@@ -504,13 +562,56 @@ export class Importer {
         if (id) items.push({ ref: { kind: 'song', songId: id }, title: song.title })
       } else if (e.kind === 'media') {
         items.push({ ref: { kind: 'media', mediaId: this.keepMedia(e.media, added) }, title: e.media.name })
+      } else if (e.kind === 'slides') {
+        items.push(...(decks.get(e.file) ?? []))
       } else if (e.ref.kind !== 'bible' || this.bibles.get(e.ref.bibleId)) items.push({ ref: e.ref, title: e.title })
     }
     if (!items.length) return undefined
-    const service = createService(this.db, p.service.name)
-    for (const it of items) addServiceItem(this.db, service.id, it.ref, it.title)
-    this.remember('import.batchServices', batchId, service.id)
-    return service.id
+    const made = createService(this.db, service.name)
+    for (const it of items) addServiceItem(this.db, made.id, it.ref, it.title)
+    return made.id
+  }
+
+  /** How many slides a PowerPoint file has; 0 when it cannot be opened; null for kinds only another program can open. */
+  private slideCount(file: ListFile): number | null {
+    if (file.ext !== 'pptx' && file.ext !== 'ppsx') return null
+    try {
+      return readPptx(file.data).slides.filter((s) => !s.hidden).length
+    } catch {
+      return 0
+    }
+  }
+
+  /**
+   * Get a slide show file from inside a service file ready to be saved: as
+   * pictures of the slides when this computer can make them (so it looks as it
+   * did in the other program), else as its words. Null when neither works.
+   */
+  private async prepareDeck(file: ListFile, label: string, onProgress?: (done: number, total: number) => void) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zamar-list-slides-'))
+    const safe = path.basename(file.name).replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_') || `slides.${file.ext}`
+    const temp = path.join(dir, safe)
+    try {
+      fs.writeFileSync(temp, file.data)
+      const preview = await this.previewPresentation(temp)
+      const pp = this.pending.get(preview.id)?.presentation
+      this.pending.delete(preview.id)
+      if (!pp || preview.errors.length) return null
+      const hasWords = preview.presentation?.words.kind !== 'none' && !!pp.words
+      if (pp.tools.length) {
+        try {
+          return await this.preparePresentation(pp, label, { pictures: true }, onProgress, false)
+        } catch (e) {
+          if (!hasWords) throw e
+        }
+      }
+      return hasWords ? await this.preparePresentation(pp, label, { words: true }, onProgress, false) : null
+    } catch (e) {
+      console.error('Bringing in a slide show from a service file failed', e)
+      return null
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true })
+    }
   }
 
   private async commitPresentation(
@@ -519,6 +620,33 @@ export class Importer {
     options: ImportOptions,
     onProgress?: (done: number, total: number) => void
   ): Promise<ImportBatch> {
+    const ready = await this.preparePresentation(pp, label, options, onProgress)
+    this.db.exec('BEGIN')
+    try {
+      const res = this.db.prepare('INSERT INTO import_batches(kind, label, count) VALUES (?, ?, ?)').run('presentation', label, 0)
+      const batchId = Number(res.lastInsertRowid)
+      const { count } = ready.save(batchId)
+      this.db.prepare('UPDATE import_batches SET count = ? WHERE id = ?').run(count, batchId)
+      this.db.exec('COMMIT')
+      return { ...this.batch(batchId), tool: ready.used, notes: ready.notes }
+    } catch (e) {
+      this.db.exec('ROLLBACK')
+      throw e
+    }
+  }
+
+  /**
+   * The slow part of bringing in a presentation file (making pictures, copying
+   * and converting videos), done before anything is saved. save() then writes
+   * the song or slide shows into an import batch, inside the caller's transaction.
+   */
+  private async preparePresentation(
+    pp: PendingPresentation,
+    label: string,
+    options: ImportOptions,
+    onProgress?: (done: number, total: number) => void,
+    remember = true
+  ): Promise<{ notes: string[]; used?: PictureTool; save(batchId: number): { count: number; made: MadeDeck } }> {
     const wantWords = !!options.words && !!pp.words
     const wantPictures = !!options.pictures && pp.tools.length > 0
     if (!wantWords && !wantPictures) throw new Error('Choose at least one way to bring in this file.')
@@ -546,7 +674,7 @@ export class Importer {
       if (!used) throw new Error(`Zamar could not make pictures of these slides. ${lastError instanceof Error ? lastError.message : ''}`.trim())
       if (options.tool && used !== options.tool) notes.push(`fallback:${options.tool}`)
     }
-    this.rememberChoice(pp.hash, { words: wantWords, pictures: wantPictures })
+    if (remember) this.rememberChoice(pp.hash, { words: wantWords, pictures: wantPictures })
 
     const notesOf = pp.deck ? pp.deck.slides.filter((s) => !s.hidden).map((s) => s.notes) : []
     const words = pp.words
@@ -556,9 +684,20 @@ export class Importer {
     const shownNumbers = pp.deck ? pp.deck.slides.filter((s) => !s.hidden).map((s) => s.number) : []
     for (const v of pp.videos) {
       if (v.problem === 'linked') notes.push(`videoLinked:${v.name}`)
-      else if (v.problem === 'format') notes.push(`videoFormat:${v.name}`)
       const bytes = v.path ? pp.deck?.files[v.path] : undefined
       const index = shownNumbers.indexOf(v.slide)
+      if (v.problem === 'format') {
+        // An old-format video (.wmv, .avi…): make an MP4 of it, so its slide plays it like any other.
+        const made = bytes && index >= 0 ? await this.convertSlideVideo(bytes, v.name) : 'cannot'
+        if (made === 'cannot' || made === 'failed') notes.push(`videoFormat:${v.name}`)
+        else if (made === 'noTool') notes.push(`videoNeedsTool:${v.name}`)
+        else {
+          addMedia(this.db, { file: made.file, kind: 'video', name: `${title} · ${index + 1}` })
+          videoOf.set(index, made.file)
+          notes.push(`videoConverted:${v.name}`)
+        }
+        continue
+      }
       if (!bytes || index < 0) continue
       try {
         const file = storeBytes(this.mediaDir, bytes, v.name.split('.').pop() ?? 'mp4')
@@ -572,34 +711,53 @@ export class Importer {
     if (videoOf.size) notes.push(`videos:${videoOf.size}`)
     const withVideos = (slides: PresentationSlide[]): PresentationSlide[] =>
       slides.map((s, i) => (videoOf.has(i) ? { ...s, file: videoOf.get(i) } : s))
-    this.db.exec('BEGIN')
-    try {
-      const res = this.db.prepare('INSERT INTO import_batches(kind, label, count) VALUES (?, ?, ?)').run('presentation', label, 0)
-      const batchId = Number(res.lastInsertRowid)
-      let count = 0
+    const save = (batchId: number): { count: number; made: MadeDeck } => {
+      const made: MadeDeck = []
       if (wantWords && words) {
         if (words.kind === 'song') {
           const s = words.song
-          saveSong(this.db, { title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: '', lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide ?? 2, key: s.key }, batchId)
-          notes.push('song')
+          const song = saveSong(this.db, { title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: '', lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide ?? 2, key: s.key }, batchId)
+          if (!notes.includes('song')) notes.push('song')
+          made.push({ ref: { kind: 'song', songId: song.id }, title: s.title })
         } else {
           const slides = words.slides.map((x) => ({ label: x.label, text: x.text }))
-          savePresentation(this.db, { title, source: label, mode: 'words', slides: slides.length === shownNumbers.length ? withVideos(slides) : slides, notes: notesOf }, batchId)
+          const id = savePresentation(this.db, { title, source: label, mode: 'words', slides: slides.length === shownNumbers.length ? withVideos(slides) : slides, notes: notesOf }, batchId)
+          made.push({ ref: { kind: 'presentation', presentationId: id }, title })
         }
-        count++
       }
       if (wantPictures) {
-        const made: PresentationSlide[] = pictures.map((file, i) => ({ label: String(i + 1), file }))
-        const slides = pictures.length === shownNumbers.length ? withVideos(made) : made
-        savePresentation(this.db, { title, source: label, mode: 'pictures', slides, notes: pictures.length === notesOf.length ? notesOf : [] }, batchId)
-        count++
+        const pics: PresentationSlide[] = pictures.map((file, i) => ({ label: String(i + 1), file }))
+        const slides = pictures.length === shownNumbers.length ? withVideos(pics) : pics
+        const id = savePresentation(this.db, { title, source: label, mode: 'pictures', slides, notes: pictures.length === notesOf.length ? notesOf : [] }, batchId)
+        made.push({ ref: { kind: 'presentation', presentationId: id }, title })
       }
-      this.db.prepare('UPDATE import_batches SET count = ? WHERE id = ?').run(count, batchId)
-      this.db.exec('COMMIT')
-      return { ...this.batch(batchId), tool: used, notes }
+      return { count: made.length, made }
+    }
+    return { notes, used, save }
+  }
+
+  /**
+   * Make an MP4 of an old-format video that was inside a presentation file.
+   * The bytes go to a temporary file for the converter and are removed again.
+   */
+  private async convertSlideVideo(bytes: Uint8Array, name: string): Promise<{ file: string } | 'noTool' | 'failed' | 'cannot'> {
+    if (!videoHook.convert) return 'cannot'
+    if (videoHook.ready && !videoHook.ready()) return 'noTool'
+    const ext = (name.toLowerCase().match(/\.([a-z0-9]{1,8})$/)?.[1] ?? 'avi')
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zamar-slide-video-'))
+    const temp = path.join(dir, `video.${ext}`)
+    try {
+      fs.writeFileSync(temp, bytes)
+      const r = await videoHook.convert(temp)
+      if (r.ok) return { file: r.file }
+      if (r.reason === 'noTool') return 'noTool'
+      console.error('Converting a video from a presentation failed', r.reason, r.detail ?? '')
+      return 'failed'
     } catch (e) {
-      this.db.exec('ROLLBACK')
-      throw e
+      console.error('Converting a video from a presentation failed', e)
+      return 'failed'
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true })
     }
   }
 
@@ -641,8 +799,8 @@ export class Importer {
     if (r.kind === 'bible' && r.bible_id) this.bibles.remove(r.bible_id)
     else {
       // A service list made from a schedule goes too.
-      const services = this.setting<Record<string, number>>('import.batchServices', {})
-      if (services[String(batchId)]) deleteService(this.db, services[String(batchId)])
+      const services = this.setting<Record<string, number | number[]>>('import.batchServices', {})
+      for (const id of [services[String(batchId)] ?? []].flat()) deleteService(this.db, id)
       // So do the pictures and videos it added, unless something else uses them now.
       const media = this.setting<Record<string, number[]>>('import.batchMedia', {})[String(batchId)] ?? []
       for (const id of media) if (!this.mediaInUse(id)) removeMedia(this.db, id)

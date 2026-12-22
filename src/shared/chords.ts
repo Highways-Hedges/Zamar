@@ -23,6 +23,13 @@ export function isChord(name: string): boolean {
   return CHORD_NAME.test(name.trim())
 }
 
+/** A chord written as a Nashville number: 1, 2m7, b7, 5/7, #4dim. Only for showing; songs are saved with chord names. */
+const NUMBER_NAME = /^(?:b|#)?[1-7][⁰¹²³⁴-⁹]{0,2}(?:maj|min|mi|m|M|sus|dim|aug|add|°|ø|\+|-)?\d{0,2}(?:\(?(?:sus|add|maj|no|b|#|\+|-)?\d{1,2}\)?)*(?:\/(?:b|#)?[1-7])?$/
+
+export function isNumberChord(name: string): boolean {
+  return NUMBER_NAME.test(name.trim())
+}
+
 /** One piece of a line: the chord that starts it (may be '') and the words under it. */
 export interface ChordSegment {
   chord: string
@@ -30,12 +37,12 @@ export interface ChordSegment {
 }
 
 /** Split a line into chord and word pieces. A line with no chords is one piece with no chord. */
-export function parseChordLine(line: string): ChordSegment[] {
+export function parseChordLine(line: string, numbers = false): ChordSegment[] {
   const out: ChordSegment[] = []
   let last = 0
   let chord = ''
   for (const m of line.matchAll(INLINE)) {
-    if (!isChord(m[1])) continue
+    if (!isChord(m[1]) && !(numbers && isNumberChord(m[1]))) continue
     const at = m.index ?? 0
     const text = line.slice(last, at)
     if (text || chord) out.push({ chord, text })
@@ -230,4 +237,85 @@ export function keepChords(oldWithChords: string, newPlain: string): string {
       return list.length > 1 ? list.shift()! : list[0]
     })
     .join('\n')
+}
+
+// ---------------------------------------------------------------- capo and number chords
+
+/** A capo fret: 0 (none) to 11. */
+export function cleanCapo(n: unknown): number {
+  const v = Math.round(Number(n) || 0)
+  return v > 0 && v <= 11 ? v : 0
+}
+
+/** The key whose chord shapes a guitarist plays with a capo on, e.g. band key A with capo 2 -> G. */
+export function capoKey(key: string, capo: number): string {
+  return capo ? transposeKey(key, -capo) : key
+}
+
+/** Chords as a guitarist with a capo plays them: every chord `capo` half steps lower. `key` is the key the text is in. */
+export function capoText(text: string, capo: number, key = ''): string {
+  const c = cleanCapo(capo)
+  if (!c || !hasChords(text)) return text
+  const shapes = capoKey(key || songKey(text), c)
+  const flats = prefersFlats(shapes, shapes ? '' : text)
+  return text.replace(INLINE, (m, name: string) => (isChord(name) ? `[${transposeChord(name, -c, flats)}]` : m))
+}
+
+/** Steps of the major scale, by half steps above the key note. */
+const DEGREES = ['1', 'b2', '2', 'b3', '3', '4', '#4', '5', 'b6', '6', 'b7', '7']
+
+const RAISED = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹']
+
+/** The note numbers are counted from: the key itself, or for a minor key its relative major (Am -> C), as Nashville charts do. */
+function numberHome(key: string): number {
+  const k = keyOfChord(key)
+  if (!k) return -1
+  const minor = k.endsWith('m')
+  const root = noteIndex(minor ? k.slice(0, -1) : k)
+  return root < 0 ? -1 : (root + (minor ? 3 : 0)) % 12
+}
+
+/**
+ * One chord as a Nashville number in a key: in G, "G" -> "1", "Am7" -> "2m7",
+ * "D7" -> "5⁷", "D/F#" -> "5/7", "F" -> "b7". Without a key the chord is left as it is.
+ */
+export function nashvilleChord(chord: string, key: string): string {
+  const home = numberHome(key)
+  if (home < 0 || !isChord(chord) || /^N\.?C/.test(chord)) return chord
+  const m = chord.match(/^([A-G](?:#|b|♯|♭)?)(.*?)(?:\/([A-G](?:#|b|♯|♭)?))?$/)
+  if (!m) return chord
+  const degree = (note: string) => {
+    const i = noteIndex(note)
+    return i < 0 ? note : DEGREES[(i - home + 12) % 12]
+  }
+  // "D7" in G would read "57": a number straight after the step is written small and high (5⁷).
+  const rest = m[2].replace(/^\d{1,2}/, (d) => [...d].map((c) => RAISED[Number(c)]).join(''))
+  return degree(m[1]) + rest + (m[3] ? '/' + degree(m[3]) : '')
+}
+
+/** Every chord in the text as a number in the key the text is in. */
+export function nashvilleText(text: string, key = ''): string {
+  const k = key || songKey(text)
+  if (!k || !hasChords(text)) return text
+  return text.replace(INLINE, (m, name: string) => (isChord(name) ? `[${nashvilleChord(name, k)}]` : m))
+}
+
+/** How chords are written for the band: chord names (G, Am7) or Nashville numbers (1, 2m7). */
+export type ChordStyle = 'letters' | 'numbers'
+
+export function cleanChordStyle(v: unknown): ChordStyle {
+  return v === 'numbers' ? 'numbers' : 'letters'
+}
+
+/**
+ * Chords the way the band wants to read them. `key` is the key the text is in.
+ * Numbers are the same with or without a capo, so a capo only changes chord names.
+ */
+export function chordsFor(text: string, o: { key?: string; style?: ChordStyle; capo?: number }): string {
+  if (!hasChords(text)) return text
+  if (o.style === 'numbers') {
+    const shown = nashvilleText(text, o.key)
+    if (shown !== text || (o.key ?? songKey(text))) return shown
+  }
+  return o.capo ? capoText(text, o.capo, o.key) : text
 }

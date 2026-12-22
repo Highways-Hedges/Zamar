@@ -13,3 +13,5 @@
 :root[data-look='contrast'] .bring-note.warn { color: #FFD21F; }
 .bring-list { flex-shrink: 0; }
 .bring-list + .tablebox { min-height: 104px; flex-shrink: 0; }
+/* Several service files at once: each list keeps to a few lines. */
+.bring-lines.compact { max-height: 150px; }

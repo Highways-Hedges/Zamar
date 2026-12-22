@@ -402,6 +402,20 @@ function proSlideText(slide: XNode): string[] {
   return lines
 }
 
+/** The words of each slide of a ProPresenter 4, 5 or 6 document, in order. Slides without words are left out. */
+export function proPresenterSlides(xml: string): string[] {
+  if (!/<RVPresentationDocument/i.test(xml)) return []
+  return descendants(parseXmlTree(xml), 'RVDisplaySlide')
+    .filter((s) => s.attrs.enabled !== 'false')
+    .map((s) => proSlideText(s).join('\n'))
+    .filter(Boolean)
+}
+
+/** The category ProPresenter 6 gives a document ("Song", "Bible", "Presentation"…), or ''. */
+export function proPresenterCategory(xml: string): string {
+  return (xml.match(/<RVPresentationDocument\b[^>]*?\bcategory="([^"]*)"/i)?.[1] ?? '').trim()
+}
+
 /** ProPresenter 4, 5 and 6 documents (.pro4, .pro5, .pro6). ProPresenter 7 files are read in pro7.ts. */
 export function parseProPresenter(xml: string, fileName: string): ParsedSong {
   if (!/<RVPresentationDocument/i.test(xml)) {
@@ -451,7 +465,7 @@ export function parseProPresenter(xml: string, fileName: string): ParsedSong {
 
 // ---------------------------------------------------------------- choose
 
-export const APP_EXTENSIONS = ['sqlite', 'db', 'osz', 'show', 'project', 'pro4', 'pro5', 'pro6', 'pro', 'probundle', 'proplaylist', 'ewsx']
+export const APP_EXTENSIONS = ['sqlite', 'db', 'osz', 'show', 'project', 'pro4', 'pro5', 'pro6', 'pro', 'probundle', 'proplaylist', 'pro6plx', 'pro5plx', 'pro4plx', 'ewsx']
 
 /**
  * Read files from other worship programs. EasyWorship needs Songs.db and SongWords.db together.

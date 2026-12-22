@@ -188,6 +188,8 @@ export type ConvertResult =
 
 /** The progress key while videos are being added (see "keep2:convert:add"). */
 export const ADD_KEY = 'add'
+/** The progress key of a video being converted while a PowerPoint file is brought in. */
+export const IMPORT_KEY = 'import'
 
 export type AddVideosResult =
   | { ok: true; added: number; failed: { name: string; reason: string; detail?: string }[] }

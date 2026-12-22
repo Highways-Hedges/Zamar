@@ -28,6 +28,8 @@ import { buildItem } from '../items'
 import * as services from '../services'
 import { MAX_ZIP_BYTES, writeZip, ZipReader, type ZipSource } from './zipfile'
 import { BIBLE_EXT, writeBibleFile, type BibleData } from '../bible-file'
+import { cleanItemFx, type ItemFx } from '../../shared/next/edit-fx'
+import { libraryFx, storeLibraryFx } from '../next/edit-fx'
 import { familyNames, FONT_EXTENSIONS, fontFileName, mayTravel, safeFontName, type FontStore, type FoundFont } from '../v1b/fontfile'
 
 export class ServiceFileError extends Error {
@@ -103,12 +105,23 @@ function packVerses(bibles: BibleStore, bibleId: string, ref: Extract<ItemRef, {
   }
 }
 
+/** A song's or slide show's own word effects, or null (also for a library from before them). */
+function ownFx(db: DatabaseSync, kind: 'song' | 'presentation', id: number): ItemFx | null {
+  try {
+    return libraryFx(db, kind, id)
+  } catch {
+    return null
+  }
+}
+
 /** Gather everything a service needs into a manifest. */
 export function packService(ctx: PackContext, serviceId: number): Packed {
   const svc = services.listServices(ctx.db).find((s) => s.id === serviceId)
   if (!svc) throw new ServiceFileError('damaged')
   const songs: SongInput[] = []
   const songIndex = new Map<number, number>()
+  const songFx: (ItemFx | null)[] = []
+  const presentationFx: (ItemFx | null)[] = []
   const media: PackedMedia[] = []
   const mediaIndex = new Map<number, number>()
   const presentations: PackedPresentation[] = []
@@ -130,7 +143,8 @@ export function packService(ctx: PackContext, serviceId: number): Packed {
         if (s) {
           i = songs.length
           songIndex.set(ref.songId, i)
-          songs.push({ title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: s.tags, lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide, lyrics2: s.lyrics2, key: s.key, transpose: s.transpose })
+          songs.push({ title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: s.tags, lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide, lyrics2: s.lyrics2, key: s.key, transpose: s.transpose, ...(s.capo ? { capo: s.capo } : {}) })
+          songFx.push(ownFx(ctx.db, 'song', ref.songId))
         }
       }
       if (i !== undefined) packed = { kind: 'song', song: i }
@@ -147,7 +161,8 @@ export function packService(ctx: PackContext, serviceId: number): Packed {
         ref: ref.ref,
         ...(ref.parallelBibleId ? { parallel: { bibleId: ref.parallelBibleId, abbreviation: second?.abbreviation ?? '', name: second?.name ?? ref.parallelBibleId } } : {}),
         ...(ref.thirdBibleId ? { third: { bibleId: ref.thirdBibleId, abbreviation: ctx.bibles.get(ref.thirdBibleId)?.abbreviation ?? '', name: ctx.bibles.get(ref.thirdBibleId)?.name ?? ref.thirdBibleId } } : {}),
-        ...(ref.versionsLayout === 'side' ? { versionsLayout: 'side' as const } : {})
+        ...(ref.versionsLayout === 'side' ? { versionsLayout: 'side' as const } : {}),
+        ...(cleanItemFx(ref.fx) ? { fx: cleanItemFx(ref.fx)! } : {})
       }
     } else if (ref.kind === 'media') {
       let i = mediaIndex.get(ref.mediaId)
@@ -171,13 +186,15 @@ export function packService(ctx: PackContext, serviceId: number): Packed {
           i = presentations.length
           presentationIndex.set(ref.presentationId, i)
           presentations.push({ title: p.title, source: p.source, mode: p.mode, slides: p.slides, notes: p.notes })
+          presentationFx.push(ownFx(ctx.db, 'presentation', ref.presentationId))
           for (const s of p.slides) if (s.file) files.add(s.file)
         }
       }
       if (i !== undefined) packed = { kind: 'presentation', presentation: i }
     } else if (ref.kind === 'text') {
       const t = cleanTextRef(ref)
-      packed = { kind: 'text', title: t.title, slides: t.slides }
+      const fx = cleanItemFx(ref.fx)
+      packed = { kind: 'text', title: t.title, slides: t.slides, ...(fx ? { fx } : {}) }
     }
     if (packed) items.push({ title: it.title, ref: packed })
     else skipped.push(it.title)
@@ -234,7 +251,10 @@ export function packService(ctx: PackContext, serviceId: number): Packed {
     theme: ctx.theme,
     logo: ctx.logo,
     bibles: [...packedBibles.values()],
-    fonts
+    fonts,
+    // Only when something has an effect of its own, so other files stay as they were.
+    ...(songFx.some(Boolean) ? { songFx } : {}),
+    ...(presentationFx.some(Boolean) ? { presentationFx } : {})
   }
   return { manifest, files: [...files], skipped, fontFiles, fontsPacked, fontsNotAllowed }
 }
@@ -418,10 +438,26 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
     if (m === 'newer') throw new ServiceFileError('newer')
     if (!m) throw new ServiceFileError('notZamar')
 
+    /**
+     * The own word effects a song or slide show came with. A song this computer
+     * already had keeps the choices made here; it takes the file's only when it has none.
+     */
+    const takeFx = (kind: 'song' | 'presentation', id: number, raw: unknown, isNew: boolean) => {
+      const fx = cleanItemFx(raw)
+      if (!fx) return
+      try {
+        if (isNew || !libraryFx(ctx.db, kind, id)) storeLibraryFx(ctx.db, kind, id, fx)
+      } catch {
+        // a library from before own effects
+      }
+    }
+    const songFx = Array.isArray(m.songFx) ? m.songFx : []
+    const presentationFx = Array.isArray(m.presentationFx) ? m.presentationFx : []
+
     // songs
     let songsAdded = 0
     let songsMatched = 0
-    const songIds = m.songs.map((s) => {
+    const songIds = m.songs.map((s, index) => {
       const song: SongInput = {
         title: str(s?.title, 300).trim() || 'Song',
         author: str(s?.author, 300),
@@ -434,15 +470,19 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
         // Added in version 2; older files simply have none.
         lyrics2: str(s?.lyrics2),
         key: str(s?.key, 8),
-        transpose: Math.round(Number(s?.transpose) || 0)
+        transpose: Math.round(Number(s?.transpose) || 0),
+        capo: Math.round(Number(s?.capo) || 0)
       }
       const existing = findSong(ctx.db, song)
       if (existing !== null) {
         songsMatched++
+        takeFx('song', existing, songFx[index], false)
         return existing
       }
       songsAdded++
-      return saveSong(ctx.db, song).id
+      const id = saveSong(ctx.db, song).id
+      takeFx('song', id, songFx[index], true)
+      return id
     })
 
     // pictures, videos and sound
@@ -471,7 +511,7 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
 
     // slide shows
     let slidesAdded = 0
-    const presentationIds = (Array.isArray(m.presentations) ? m.presentations : []).map((p) => {
+    const presentationIds = (Array.isArray(m.presentations) ? m.presentations : []).map((p, index) => {
       if (!p || !Array.isArray(p.slides) || !p.slides.length) return null
       const slides = p.slides.map((s, i) => {
         const file = typeof s?.file === 'string' ? s.file : undefined
@@ -483,15 +523,20 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
       const same = (ctx.db.prepare('SELECT id, slides_json FROM presentations WHERE title = ?').all(title) as { id: number; slides_json: string }[]).find(
         (r) => JSON.stringify(JSON.parse(r.slides_json)) === json
       )
-      if (same) return same.id
+      if (same) {
+        takeFx('presentation', same.id, presentationFx[index], false)
+        return same.id
+      }
       slidesAdded++
-      return savePresentation(ctx.db, {
+      const made = savePresentation(ctx.db, {
         title,
         source: str(p.source, 300),
         mode: p.mode === 'pictures' ? 'pictures' : 'words',
         slides,
         notes: Array.isArray(p.notes) ? p.notes.map((n) => str(n, 20_000)) : []
       })
+      takeFx('presentation', made, presentationFx[index], true)
+      return made
     })
 
     // the list itself
@@ -525,8 +570,10 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
       if (r?.kind === 'song' && songIds[r.song] !== undefined) ref = { kind: 'song', songId: songIds[r.song] }
       else if (r?.kind === 'media' && mediaIds[r.media] != null) ref = { kind: 'media', mediaId: mediaIds[r.media]! }
       else if (r?.kind === 'presentation' && presentationIds[r.presentation] != null) ref = { kind: 'presentation', presentationId: presentationIds[r.presentation]! }
-      else if (r?.kind === 'text') ref = cleanTextRef(r)
-      else if (r?.kind === 'bible' && r.ref && typeof r.ref.book === 'string') {
+      else if (r?.kind === 'text') {
+        const fx = cleanItemFx(r.fx)
+        ref = { ...cleanTextRef(r), ...(fx ? { fx } : {}) }
+      } else if (r?.kind === 'bible' && r.ref && typeof r.ref.book === 'string') {
         const id = findBible(ctx.bibles, str(r.bibleId, 200), str(r.abbreviation, 40)) ?? missing(str(r.bibleId, 200), str(r.abbreviation, 40), str(r.name, 120))
         ref = { kind: 'bible', bibleId: id ?? str(r.bibleId, 200), ref: r.ref }
         if (r.parallel) {
@@ -541,6 +588,8 @@ export function openServiceFile(ctx: UnpackContext, file: string): Unpacked {
           else biblesMissing.add(str(r.third.name, 120) || str(r.third.abbreviation, 40))
         }
         if (r.versionsLayout === 'side') ref.versionsLayout = 'side'
+        const fx = cleanItemFx(r.fx)
+        if (fx) ref.fx = fx
       }
       if (!ref) {
         skipped.push(title)

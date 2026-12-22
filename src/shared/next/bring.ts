@@ -7,7 +7,7 @@ const word = <T extends Record<string, { pro: string; simple: string }>>(w: T): 
 
 /** One line of a service list that is about to be brought in from another program. */
 export interface BroughtLine {
-  kind: 'song' | 'bible' | 'media' | 'text'
+  kind: 'song' | 'bible' | 'media' | 'text' | 'slides'
   title: string
   /**
    * How a Bible passage comes in: from the same Bible in Zamar ('same'), as
@@ -19,6 +19,8 @@ export interface BroughtLine {
   bible?: string
   /** Media: picture, video or sound. */
   media?: 'image' | 'video' | 'audio'
+  /** A slide show file (PowerPoint): how many slides, when known. */
+  slides?: number
 }
 
 /** The service list an import will make, shown before anything is saved. */
@@ -36,7 +38,7 @@ export const BRING_WORDS = word({
     simple: 'Songs and whole service lists from OpenLP, FreeShow, EasyWorship and ProPresenter'
   },
   'bring.appsHelp': {
-    pro: 'Service lists: OpenLP service file (.osz), FreeShow project (.project), ProPresenter playlist (.proPlaylist), EasyWorship schedule (.ewsx). Songs only: OpenLP songs.sqlite, EasyWorship Songs.db with SongWords.db, ProPresenter .pro, .pro6 or .proBundle, FreeShow .show.',
+    pro: 'Service lists: OpenLP service file (.osz), FreeShow project (.project), ProPresenter 7 playlist (.proPlaylist), ProPresenter 6 playlist (.pro6plx), EasyWorship schedule (.ewsx). Several at once is fine. Songs only: OpenLP songs.sqlite, EasyWorship Songs.db with SongWords.db, ProPresenter .pro, .pro6 or .proBundle, FreeShow .show.',
     simple: 'Choose the service file you saved from the other program. Its songs, verses and pictures come along.'
   },
   'bring.listTitle': {
@@ -64,8 +66,8 @@ export const BRING_WORDS = word({
     simple: 'These parts cannot come along: {names}'
   },
   'bring.skippedWhy': {
-    pro: 'PowerPoint files, web pages, and pictures or videos that were not saved inside the file. Add them in Zamar afterwards.',
-    simple: 'They are slide shows, web pages, or pictures that are not inside the file. Add them yourself afterwards.'
+    pro: 'Web pages, and PowerPoint files, pictures or videos that were not saved inside the file. Add them in Zamar afterwards.',
+    simple: 'They are web pages, or slide shows and pictures that are not inside the file. Add them yourself afterwards.'
   },
   'bring.backgrounds': {
     pro: '{n} background pictures and videos from the file are added to Media.',

@@ -25,12 +25,12 @@ function Clock() {
 }
 
 /** Words with the band's chords above them, in amber. */
-function ChordLines({ chords }: { chords: string }) {
+function ChordLines({ chords, numbers }: { chords: string; numbers?: boolean }) {
   return (
     <>
       {chords.split('\n').map((line, i) => (
         <div key={i} style={{ marginBottom: '0.15em' }}>
-          {parseChordLine(line).map((seg, k) => (
+          {parseChordLine(line, numbers).map((seg, k) => (
             <span key={k} style={{ display: 'inline-flex', flexDirection: 'column', verticalAlign: 'bottom' }}>
               <span style={{ color: AMBER, fontSize: '0.6em', fontWeight: 800, lineHeight: 1.1, minHeight: '1.1em', paddingRight: seg.chord && seg.text.trim().length < seg.chord.length ? '0.35em' : 0 }}>
                 {seg.chord || '\u00a0'}
@@ -190,6 +190,11 @@ function Stage() {
           {f.label ? <span style={{ color: AMBER, fontWeight: 700 }}> · {f.label}</span> : null}
         </span>
         {f.key ? <span style={{ color: '#101217', background: AMBER, fontWeight: 800, padding: `${2 * u}px ${14 * u}px`, borderRadius: 8 * u }}>{t('stage2.key', { key: f.key })}</span> : null}
+        {f.key && f.capo && f.capoKey ? (
+          <span data-testid="stage-capo" style={{ color: AMBER, border: `${2 * u}px solid ${AMBER}`, fontWeight: 800, padding: `0 ${12 * u}px`, borderRadius: 8 * u, whiteSpace: 'nowrap' }}>
+            {t('more.stage.capo', { n: String(f.capo), key: f.capoKey })}
+          </span>
+        ) : null}
         {f.total ? (
           <span>
             {f.index} / {f.total}
@@ -208,7 +213,7 @@ function Stage() {
           <Versions first={current} versions={f.versions} u={u} scale={scale} />
         ) : current ? (
           <Fit text={f.chords ?? current} max={(f.chords ? 84 : 96) * u * scale} color="#fff">
-            {f.chords ? <ChordLines chords={f.chords} /> : undefined}
+            {f.chords ? <ChordLines chords={f.chords} numbers={f.chordNumbers} /> : undefined}
           </Fit>
         ) : (
           <div style={{ fontSize: 40 * u, color: '#6C7482', alignSelf: 'center' }}>{t('stage.nothing')}</div>
@@ -226,7 +231,7 @@ function Stage() {
           </div>
           {f.next ? (
             <Fit text={f.nextChords ?? f.next} max={56 * u * scale} color="#C9CED8">
-              {f.nextChords ? <ChordLines chords={f.nextChords} /> : undefined}
+              {f.nextChords ? <ChordLines chords={f.nextChords} numbers={f.chordNumbers} /> : undefined}
             </Fit>
           ) : null}
         </div>

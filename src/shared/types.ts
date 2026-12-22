@@ -32,14 +32,17 @@ export interface Song {
   key: string
   /** Half steps to move the chords up (+) or down (-) for this church's band. */
   transpose: number
+  /** The fret the guitarist puts a capo on for this song (0 = none). */
+  capo: number
 }
 
 /** Fields left out keep what the song already has (or are empty for a new song). */
-export type SongInput = Omit<Song, 'id' | 'updatedAt' | 'lyrics2' | 'key' | 'transpose'> & {
+export type SongInput = Omit<Song, 'id' | 'updatedAt' | 'lyrics2' | 'key' | 'transpose' | 'capo'> & {
   id?: number
   lyrics2?: string
   key?: string
   transpose?: number
+  capo?: number
 }
 
 export interface SongSummary {
@@ -278,6 +281,8 @@ export interface PresentItem {
   slides: Slide[]
   /** A song's key as the band plays it (after any key change), e.g. "A". */
   key?: string
+  /** A song's capo fret for the guitarist, when it has chords and one is set. */
+  capo?: number
   /** The saved look this item uses instead of the usual one. */
   theme?: Theme
 }
@@ -447,6 +452,10 @@ export interface StageSettings {
   textSize: number
   /** Show the band's chords above the words, when a song has them. */
   showChords?: boolean
+  /** Write chords as names (G, Am7) or as Nashville numbers (1, 2m7). Left out = names. */
+  chordStyle?: 'letters' | 'numbers'
+  /** For a song with a capo: write the chord shapes the guitarist plays instead of the sounding chords. */
+  capoShapes?: boolean
   /** Bible slides with two or three versions: show all of them (the default) or only the first. */
   bibleVersions?: 'all' | 'first'
 }
@@ -528,6 +537,11 @@ export interface StageFrame {
   second?: string
   /** The key the band plays in, e.g. "A" (shown when chords are). */
   key?: string
+  /** The song's capo fret and the key whose shapes the guitarist then plays, e.g. 2 and "G". */
+  capo?: number
+  capoKey?: string
+  /** The chords in this frame are Nashville numbers. */
+  chordNumbers?: boolean
   /** A Bible slide's second and third versions, when it has them and the church wants them here. */
   versions?: StageVersions
   /** The look uses a Nastaliq font (Urdu): the singers' screen writes Urdu the same way. */
@@ -614,7 +628,17 @@ export interface ImportPreviewPresentation {
   /** The choice made for this file (or the last file) before. */
   remembered: { words: boolean; pictures: boolean }
   /** Videos on the slides: how many come along, and the names of ones that cannot (linked, or a kind Zamar cannot play). */
-  videos?: { count: number; missing: string[] }
+  videos?: {
+    count: number
+    /** Linked videos: not inside the file. */
+    missing: string[]
+    /** Inside the file, but a kind Zamar cannot play or convert. */
+    odd?: string[]
+    /** Old-format videos (.wmv, .avi…) that are made into MP4s as the file comes in. */
+    convert?: string[]
+    /** Whether the video tool that converts them is on this computer yet. */
+    toolReady?: boolean
+  }
 }
 
 export interface ImportPreviewSong {
@@ -636,6 +660,8 @@ export interface ImportPreview {
   presentation?: ImportPreviewPresentation
   /** A service list from another program (OpenLP, FreeShow, ProPresenter, EasyWorship): the service list that will be made. */
   service?: BroughtService
+  /** Every service list that will be made, one per service file chosen (the first is `service`). */
+  services?: BroughtService[]
   /** Background pictures and videos inside the files that will be added to the media collection. */
   backgrounds?: number
   errors: string[]
@@ -653,6 +679,8 @@ export interface ImportBatch {
   notes?: string[]
   /** A service list made by this import (from another program's service file). */
   serviceId?: number
+  /** Every service list made, when several service files were brought in at once. */
+  serviceIds?: number[]
   /** Pictures and videos this import added to the media collection. */
   mediaAdded?: number
 }

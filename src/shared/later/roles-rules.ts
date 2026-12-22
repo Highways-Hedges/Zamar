@@ -155,6 +155,15 @@ export const ROLE_TABLE: Record<string, Need> = {
   'language:download': 'admin',
   'language:saveBlank': 'admin',
   'language:remove': 'admin',
+  // ---- help and getting started (src/main/next/guide.ts): reading What's new is for everyone,
+  // changing a translation is the same kind of thing as adding a language.
+  'guide2:whatsNew:get': 'open',
+  'guide2:whatsNew:seen': 'open',
+  'guide2:lang:get': 'open',
+  'guide2:lang:saveText': 'admin',
+  'guide2:lang:create': 'admin',
+  'guide2:lang:saveChangesFile': 'admin',
+  'guide2:lang:openSendPage': 'operator',
   // ---- Sunday safety
   'safety:lock:get': 'open',
   'safety:lock:lock': 'operator',

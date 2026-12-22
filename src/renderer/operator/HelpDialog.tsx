@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { HELP_TOPICS, searchHelp } from '../../shared/help'
 import { useUi } from './ui'
+import { openWhatsNew } from './next/guide/WhatsNew'
 
 /** Searchable help, written in the same Simple or Pro words as the rest of the window. */
 export function HelpDialog({ onClose, topic, onTour }: { onClose(): void; topic?: string; onTour?(): void }) {
@@ -49,6 +50,9 @@ export function HelpDialog({ onClose, topic, onTour }: { onClose(): void; topic?
                 {t('sys.tour.again')}
               </button>
             ) : null}
+            <button className="btn" title={t('guide.new.openHint')} onClick={openWhatsNew}>
+              {t('guide.new.open')}
+            </button>
             <div className="list" role="listbox" aria-label={t('help.all')}>
               {found.map((x) => (
                 <button key={x.id} role="option" aria-selected={page?.id === x.id} className={`row ${page?.id === x.id ? 'selected' : ''}`} onClick={() => setOpenId(x.id)}>

@@ -17,11 +17,12 @@ function findTarget(step: TourStep): HTMLElement | null {
   return null
 }
 
-export function Tour({ onClose }: { onClose(): void }) {
+/** `steps` defaults to the first-start tour; the Pro chapters (src/shared/next/guide-tour.ts) pass their own. */
+export function Tour({ onClose, steps = TOUR_STEPS }: { onClose(): void; steps?: TourStep[] }) {
   const { t } = useUi()
   const shortcuts = useShortcuts()
   // Which steps can be shown, worked out once when the tour opens.
-  const [visible] = useState(() => TOUR_STEPS.map((s) => !!findTarget(s)))
+  const [visible] = useState(() => steps.map((s) => !!s.always || !!findTarget(s)))
   const [at, setAt] = useState(() => nextVisibleStep(visible, 0, 1))
   const [rect, setRect] = useState<DOMRect | null>(null)
   const shown = visible.filter(Boolean).length
@@ -44,7 +45,7 @@ export function Tour({ onClose }: { onClose(): void }) {
   useLayoutEffect(() => {
     if (at < 0) return
     const measure = () => {
-      const el = findTarget(TOUR_STEPS[at])
+      const el = findTarget(steps[at])
       if (!el) return setRect(null)
       el.scrollIntoView({ block: 'nearest' })
       setRect(el.getBoundingClientRect())
@@ -52,7 +53,7 @@ export function Tour({ onClose }: { onClose(): void }) {
     measure()
     window.addEventListener('resize', measure)
     return () => window.removeEventListener('resize', measure)
-  }, [at])
+  }, [at, steps])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -75,12 +76,12 @@ export function Tour({ onClose }: { onClose(): void }) {
   }, [go, onClose])
 
   if (at < 0) return null
-  const step = TOUR_STEPS[at]
+  const step = steps[at]
   const pad = 6
   const vw = window.innerWidth
   const vh = window.innerHeight
   // The words go below the lit part when there is room, otherwise above it, otherwise beside it.
-  let tip: CSSProperties = { left: 16, bottom: 16 }
+  let tip: CSSProperties = { left: Math.max(16, (vw - 360) / 2), top: Math.max(16, vh / 2 - 110) }
   if (rect) {
     const left = Math.max(16, Math.min(vw - 376, rect.left))
     if (vh - rect.bottom > 220) tip = { left, top: rect.bottom + pad + 10 }
@@ -96,7 +97,7 @@ export function Tour({ onClose }: { onClose(): void }) {
       {rect ? (
         <div className="hole" style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }} />
       ) : (
-        <div className="hole" style={{ left: vw / 2, top: vh / 2, width: 0, height: 0 }} />
+        <div className="hole" style={{ left: vw / 2, top: vh / 2, width: 0, height: 0, border: 'none' }} />
       )}
       <div className="tip" style={tip}>
         <div className="hint">{t('sys.tour.step', { n: number, total: shown })}</div>

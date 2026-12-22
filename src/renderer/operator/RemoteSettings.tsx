@@ -51,10 +51,10 @@ export function RemoteSettingsSection() {
 
   return (
     <>
-      <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('remote.title')}</h2>
+      <h2 style={{ margin: '12px 0 0', fontSize: 15 }} data-tour="remote">{t('remote.title')}</h2>
       <div className="hint">{t('remote.intro')}</div>
       {pro ? (
-        <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 600 }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 600 }} data-tour="remote-on">
           <input type="checkbox" checked={st.on} disabled={busy} onChange={(e) => void turn(e.target.checked)} /> {t('remote.turnOn')}
         </label>
       ) : !st.on ? (
@@ -67,7 +67,7 @@ export function RemoteSettingsSection() {
       ) : null}
       {st.on && st.problem === 'no-network' ? <div className="note">{t('remote.noNetwork')}</div> : null}
       {st.on && link ? (
-        <div className="remotebox">
+        <div className="remotebox" data-tour="remote-code">
           <QrCode rows={link.qr} label={t('remote.scan')} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, flex: '1 1 220px' }}>
             <div style={{ fontWeight: 600 }}>{t('remote.scan')}</div>
@@ -96,7 +96,7 @@ export function RemoteSettingsSection() {
           <div className="hint">{t('remote.firewall')}</div>
           <div className="hint">{t('remote.plain')}</div>
           {pro ? (
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }} data-tour="remote-newcode">
               <button className="btn" onClick={() => void api.newCode().then(setSt)}>
                 {t('remote.newCode')}
               </button>

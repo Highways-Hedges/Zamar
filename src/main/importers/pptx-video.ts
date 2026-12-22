@@ -7,6 +7,7 @@
 import { children, decodeText, descendants, parseXmlTree, resolveZipPath } from './common'
 import type { Deck } from './pptx'
 import { VIDEO_EXTENSIONS } from '../../shared/media'
+import { isOldVideo } from '../../shared/next/keep-logic'
 
 export interface SlideVideo {
   /** 1-based slide number, as in DeckSlide.number. */
@@ -15,7 +16,11 @@ export interface SlideVideo {
   path?: string
   /** File name of the video. */
   name: string
-  /** Why it cannot be played: 'linked' (not inside the file) or 'format' (a kind of video Zamar cannot play). */
+  /**
+   * Why it cannot be played as it is: 'linked' (not inside the file) or 'format'
+   * (a kind of video Zamar cannot play). An old-format video that can be made
+   * into an MP4 (.wmv, .avi, .mpg…) has 'format' and still says where it is (path).
+   */
   problem?: 'linked' | 'format'
 }
 
@@ -77,7 +82,8 @@ export function deckVideos(deck: Deck): SlideVideo[] {
       if (inside) {
         const name = fileNameOf(inside.target)
         const ext = name.toLowerCase().split('.').pop() ?? ''
-        out.push(VIDEO_EXTENSIONS.includes(ext) ? { slide: i + 1, path: inside.target, name } : { slide: i + 1, name, problem: 'format' })
+        if (VIDEO_EXTENSIONS.includes(ext)) out.push({ slide: i + 1, path: inside.target, name })
+        else out.push({ slide: i + 1, name, problem: 'format', ...(isOldVideo(name) ? { path: inside.target } : {}) })
       } else if (targets.length) {
         out.push({ slide: i + 1, name: fileNameOf(targets[0].target), problem: 'linked' })
       } else continue

@@ -14,6 +14,8 @@ import { parseDocxSong, deckWords, type DeckWords } from './importers/deck-words
 import { parseAppFiles } from './importers/apps'
 import { readPptx, type Deck } from './importers/pptx'
 import { deckVideos, type SlideVideo } from './importers/pptx-video'
+import { videoHook } from './importers/video-hook'
+import os from 'node:os'
 import { parseEasyWorshipSchedule } from './importers/ewsx'
 import { isOpenLpList, readOpenLpService } from './importers/openlp-service'
 import { readFreeShowProject } from './importers/freeshow-project'
@@ -326,7 +328,20 @@ export class Importer {
           : { kind: 'slides', title: words.title, parts: String(words.slides.length), sample: words.slides.find((x) => x.text.trim())?.text.split('\n').slice(0, 3) ?? [] },
       tools,
       remembered,
-      videos: videos.length ? { count: videos.filter((v) => !v.problem).length, missing: videos.filter((v) => v.problem).map((v) => v.name) } : undefined
+      videos: videos.length
+        ? (() => {
+            // Old-format videos inside the file are made into MP4s on the way in, when the video tool is here.
+            const old = videos.filter((v) => v.problem === 'format' && v.path).map((v) => v.name)
+            const canConvert = !!videoHook.convert
+            const odd = videos.filter((v) => v.problem === 'format' && !(canConvert && v.path)).map((v) => v.name)
+            return {
+              count: videos.filter((v) => !v.problem).length,
+              missing: videos.filter((v) => v.problem === 'linked').map((v) => v.name),
+              ...(odd.length ? { odd } : {}),
+              ...(canConvert && old.length ? { convert: old, toolReady: !!videoHook.ready?.() } : {})
+            }
+          })()
+        : undefined
     }
     if (preview.presentation.words.kind === 'none') {
       remembered.words = false
@@ -556,9 +571,20 @@ export class Importer {
     const shownNumbers = pp.deck ? pp.deck.slides.filter((s) => !s.hidden).map((s) => s.number) : []
     for (const v of pp.videos) {
       if (v.problem === 'linked') notes.push(`videoLinked:${v.name}`)
-      else if (v.problem === 'format') notes.push(`videoFormat:${v.name}`)
       const bytes = v.path ? pp.deck?.files[v.path] : undefined
       const index = shownNumbers.indexOf(v.slide)
+      if (v.problem === 'format') {
+        // An old-format video (.wmv, .avi…): make an MP4 of it, so its slide plays it like any other.
+        const made = bytes && index >= 0 ? await this.convertSlideVideo(bytes, v.name) : 'cannot'
+        if (made === 'cannot' || made === 'failed') notes.push(`videoFormat:${v.name}`)
+        else if (made === 'noTool') notes.push(`videoNeedsTool:${v.name}`)
+        else {
+          addMedia(this.db, { file: made.file, kind: 'video', name: `${title} · ${index + 1}` })
+          videoOf.set(index, made.file)
+          notes.push(`videoConverted:${v.name}`)
+        }
+        continue
+      }
       if (!bytes || index < 0) continue
       try {
         const file = storeBytes(this.mediaDir, bytes, v.name.split('.').pop() ?? 'mp4')
@@ -600,6 +626,31 @@ export class Importer {
     } catch (e) {
       this.db.exec('ROLLBACK')
       throw e
+    }
+  }
+
+  /**
+   * Make an MP4 of an old-format video that was inside a presentation file.
+   * The bytes go to a temporary file for the converter and are removed again.
+   */
+  private async convertSlideVideo(bytes: Uint8Array, name: string): Promise<{ file: string } | 'noTool' | 'failed' | 'cannot'> {
+    if (!videoHook.convert) return 'cannot'
+    if (videoHook.ready && !videoHook.ready()) return 'noTool'
+    const ext = (name.toLowerCase().match(/\.([a-z0-9]{1,8})$/)?.[1] ?? 'avi')
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zamar-slide-video-'))
+    const temp = path.join(dir, `video.${ext}`)
+    try {
+      fs.writeFileSync(temp, bytes)
+      const r = await videoHook.convert(temp)
+      if (r.ok) return { file: r.file }
+      if (r.reason === 'noTool') return 'noTool'
+      console.error('Converting a video from a presentation failed', r.reason, r.detail ?? '')
+      return 'failed'
+    } catch (e) {
+      console.error('Converting a video from a presentation failed', e)
+      return 'failed'
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true })
     }
   }
 

@@ -479,6 +479,12 @@ function PresentationChoice(props: {
       </div>
       {p.videos?.count ? <div className="hint">{t('import.videos', { n: p.videos.count })}</div> : null}
       {p.videos?.missing.length ? <div className="hint" style={{ color: '#F7C77A' }}>{t('import.videosMissing', { names: p.videos.missing.join(', ') })}</div> : null}
+      {p.videos?.odd?.length ? <div className="hint" style={{ color: '#F7C77A' }}>{t('import.videosOdd', { names: p.videos.odd.join(', ') })}</div> : null}
+      {p.videos?.convert?.length ? (
+        <div className="hint" data-testid="old-videos-hint" style={p.videos.toolReady ? undefined : { color: '#F7C77A' }}>
+          {t(p.videos.toolReady ? 'more.videos.willConvert' : 'more.videos.needTool', { names: p.videos.convert.join(', ') })}
+        </div>
+      ) : null}
       {!props.asWords && !props.asPictures ? <div className="hint">{t('import.atLeastOne')}</div> : null}
     </>
   )
@@ -490,11 +496,15 @@ function VideoNotes({ notes }: { notes: string[] }) {
   const added = Number(notes.find((n) => n.startsWith('videos:'))?.slice(7) ?? 0)
   const linked = notes.filter((n) => n.startsWith('videoLinked:')).map((n) => n.slice(12))
   const odd = notes.filter((n) => n.startsWith('videoFormat:')).map((n) => n.slice(12))
-  if (!added && !linked.length && !odd.length) return null
+  const converted = notes.filter((n) => n.startsWith('videoConverted:')).map((n) => n.slice(15))
+  const needTool = notes.filter((n) => n.startsWith('videoNeedsTool:')).map((n) => n.slice(15))
+  if (!added && !linked.length && !odd.length && !converted.length && !needTool.length) return null
   return (
     <div style={{ color: '#C9D3CC' }}>
       {added ? <div>{t('import.videosAdded', { n: added })}</div> : null}
       {linked.length ? <div style={{ color: '#F7C77A' }}>{t('import.videosMissing', { names: linked.join(', ') })}</div> : null}
+      {converted.length ? <div data-testid="old-videos-done">{t('more.videos.converted', { names: converted.join(', ') })}</div> : null}
+      {needTool.length ? <div style={{ color: '#F7C77A' }}>{t('more.videos.leftOut', { names: needTool.join(', ') })}</div> : null}
       {odd.length ? <div style={{ color: '#F7C77A' }}>{t('import.videosOdd', { names: odd.join(', ') })}</div> : null}
     </div>
   )

@@ -614,7 +614,17 @@ export interface ImportPreviewPresentation {
   /** The choice made for this file (or the last file) before. */
   remembered: { words: boolean; pictures: boolean }
   /** Videos on the slides: how many come along, and the names of ones that cannot (linked, or a kind Zamar cannot play). */
-  videos?: { count: number; missing: string[] }
+  videos?: {
+    count: number
+    /** Linked videos: not inside the file. */
+    missing: string[]
+    /** Inside the file, but a kind Zamar cannot play or convert. */
+    odd?: string[]
+    /** Old-format videos (.wmv, .avi…) that are made into MP4s as the file comes in. */
+    convert?: string[]
+    /** Whether the video tool that converts them is on this computer yet. */
+    toolReady?: boolean
+  }
 }
 
 export interface ImportPreviewSong {

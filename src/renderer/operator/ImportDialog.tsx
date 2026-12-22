@@ -217,7 +217,7 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
             {preview.service ? (
               <div className={(preview.services?.length ?? 0) > 1 ? 'bring-lists' : undefined} style={{ display: 'contents' }}>
                 {(preview.services ?? [preview.service]).map((s, i) => (
-                  <ServicePreview key={i} service={s} backgrounds={i === 0 ? preview.backgrounds : undefined} songs={preview.songs} chosen={chosen} compact={(preview.services?.length ?? 0) > 1} />
+                  <ServicePreview key={i} service={s} backgrounds={i === (preview.services?.length ?? 1) - 1 ? preview.backgrounds : undefined} songs={preview.songs} chosen={chosen} compact={(preview.services?.length ?? 0) > 1} />
                 ))}
               </div>
             ) : preview.backgrounds ? (

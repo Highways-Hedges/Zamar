@@ -91,7 +91,21 @@ export const MORE_WORDS = word({
   'more.chart.labelShapes': same('{key} shapes'),
   'more.chart.labelNumbers': { pro: 'Nashville numbers', simple: 'numbers' },
   'more.chart.labelOrder': same('Order'),
-  'more.chart.labelCcli': same('CCLI song number {n}')
+  'more.chart.labelCcli': same('CCLI song number {n}'),
+
+  // ---- help
+  'help.more.title': { pro: 'Capo, number chords and printed chord charts', simple: 'Capo, number chords and chords on paper' },
+  'help.more.body': {
+    pro: 'Capo: open a song, and under “Chords for the band” choose the fret. The singers’ screen then shows “Capo 2 · G shapes” beside the key. In Settings, under the singers’ screen, tick the capo box to write the chords as the shapes the guitarist fingers.\nNashville numbers: in the same place, choose to write chords as numbers (1, 4, 5, 6m). The song needs a key for this.\nChord chart: in the song editor press “Chord chart…”. Choose chord names or numbers, one or two columns and the text size, then print it or save it as a PDF.\nShared folder and service files: a song’s or slide’s own effect and a song’s capo now travel with it.\nOther programs: ProPresenter 6 playlists (.pro6plx) come in as a service order, PowerPoint files inside an OpenLP service come in as presentations, and you can choose several service files at once. Old videos inside a PowerPoint file are converted to MP4 when the video tool is downloaded.',
+    simple: 'Capo: open a song and choose the fret beside “Capo”. The singers’ screen then shows the capo next to the key.\nNumber chords: in Settings you can show the chords as numbers, such as 1, 4 and 5. The song needs a key first.\nChords on paper: open a song and press “Print the chords…”. Pick how it should look. Then print it, or save it as a PDF.\nA song’s own effect and its capo now go with it to your other computers.\nYou can now bring in ProPresenter 6 playlists, and choose more than one service file at a time.\nOld videos inside PowerPoint slides are made ready to play, once you have the video tool from Settings.'
+  }
 })
 
-export const MORE_HELP: HelpTopic[] = []
+export const MORE_HELP: HelpTopic[] = [
+  {
+    id: 'more',
+    title: 'help.more.title',
+    body: 'help.more.body',
+    also: 'capo fret guitar shapes nashville numbers number system chord chart lead sheet print pdf paper band pro6plx propresenter 6 playlist openlp powerpoint several service files wmv avi old video inside powerpoint own effect shared folder'
+  }
+]

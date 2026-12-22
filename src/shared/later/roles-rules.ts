@@ -276,7 +276,9 @@ export const ROLE_TABLE: Record<string, Need> = {
   'roles:saveCampus': 'admin',
   'roles:removeCampus': 'admin',
   'roles:setCampus': 'admin',
-  'roles:log': 'admin'
+  'roles:log': 'admin',
+  // The 15 new features, piece C: which alphabets the computer's fonts have (only looks).
+  'stage2:fonts': 'open'
 }
 
 /**

@@ -447,6 +447,17 @@ export interface StageSettings {
   textSize: number
   /** Show the band's chords above the words, when a song has them. */
   showChords?: boolean
+  /** Bible slides with two or three versions: show all of them (the default) or only the first. */
+  bibleVersions?: 'all' | 'first'
+}
+
+/** The other Bible versions of the slide on the big screen, for the singers' screen. */
+export interface StageVersions {
+  /** The first version's short name ('' when not known). */
+  first: string
+  others: { abbreviation: string; text: string }[]
+  /** Side by side, as on the big screen, instead of under each other. */
+  side: boolean
 }
 
 export const DEFAULT_STAGE: StageSettings = { on: false, displayId: null, showNext: true, showClock: true, textSize: 100, showChords: true }
@@ -517,6 +528,10 @@ export interface StageFrame {
   second?: string
   /** The key the band plays in, e.g. "A" (shown when chords are). */
   key?: string
+  /** A Bible slide's second and third versions, when it has them and the church wants them here. */
+  versions?: StageVersions
+  /** The look uses a Nastaliq font (Urdu): the singers' screen writes Urdu the same way. */
+  nastaliq?: boolean
 }
 
 export interface DisplayInfo {

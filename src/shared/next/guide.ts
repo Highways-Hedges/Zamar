@@ -32,6 +32,62 @@ export const GUIDE_WORDS = word({
     pro: 'Settings has a translation editor: each English phrase beside the translation. Fixes are saved as you type, survive language updates, and export as one small file to send back for everyone.',
     simple: 'In Settings you can now correct Zamar in your own language. You see the English and your language side by side. You can save your fixes to a small file and send it, so every church gets them.'
   },
+  // ---- the other pieces' features (added in the closing pass, so the page covers all 15)
+  'guide.new.lists.title': { pro: 'Whole services from OpenLP, FreeShow and ProPresenter', simple: 'Bring a whole service from another program' },
+  'guide.new.lists.body': {
+    pro: 'Under “Bring in files”, “Other worship programs” now opens an OpenLP service file, a FreeShow project or a ProPresenter 7 playlist as a ready service order, like EasyWorship schedules. Every item is shown before anything is saved.',
+    simple: 'Under “Bring in files” you can now open a whole service saved from OpenLP, FreeShow or ProPresenter. Zamar shows you each part first, then makes the list for you.'
+  },
+  'guide.new.passages.title': { pro: 'Bible passages and backgrounds come along too', simple: 'Verses and backgrounds come along too' },
+  'guide.new.passages.body': {
+    pro: 'EasyWorship and ProPresenter files now bring their Bible passages into the service order and their background pictures and videos into Media, not only the songs.',
+    simple: 'Files from EasyWorship and ProPresenter now bring their Bible verses and their background pictures and videos, not only the songs.'
+  },
+  'guide.new.sword.title': { pro: 'More SWORD Bibles load', simple: 'More Bibles can be added' },
+  'guide.new.sword.body': {
+    pro: 'SWORD modules with NRSV, Catholic, Luther and other verse numberings now load with the right verse numbers. Before, only KJV numbering was read.',
+    simple: 'More SWORD Bibles can now be added. That includes Bibles that count their verses differently, such as NRSV, Catholic and Luther Bibles.'
+  },
+  'guide.new.undo.title': { pro: 'Undo and redo in the service order', simple: 'Take back a change to today’s list' },
+  'guide.new.undo.body': {
+    pro: 'Undo and Redo above the service order take back adding, removing or moving an item. Ctrl+Z works too (Cmd+Z on a Mac). In the song editor, Find and replace changes a word everywhere in a song.',
+    simple: 'Removed the wrong song? Press Undo above today’s list. And inside a song, “Find and change words” fixes a word everywhere in that song at once.'
+  },
+  'guide.new.ownfx.title': { pro: 'An effect for one song or one slide', simple: 'A word effect for just one song or slide' },
+  'guide.new.ownfx.body': {
+    pro: 'Effect, beside an item’s title, gives that item or single slides their own word effect, e.g. Typewriter only on the sermon points. Everything else keeps the effect from Settings.',
+    simple: 'Press “Word effect” beside a song’s name to choose how its words arrive, for the whole song or for one slide. Everything else stays as it is in Settings.'
+  },
+  'guide.new.accent.title': { pro: 'Accent colour', simple: 'An accent colour for your church' },
+  'guide.new.accent.body': {
+    pro: 'Each theme now has an accent colour. Colour effects use it in place of Zamar’s gold.',
+    simple: 'In Settings you can pick one accent colour to go with your look. Effects that colour the words use it.'
+  },
+  'guide.new.stagebibles.title': { pro: 'All Bible versions on the stage display', simple: "Every Bible on the singers' screen" },
+  'guide.new.stagebibles.body': {
+    pro: 'A passage shown in two or three versions now shows all of them on the stage display, each under its abbreviation. Settings can limit it to the first version.',
+    simple: "When a verse is shown from two or three Bibles, the singers' screen now shows all of them. In Settings you can ask for only the first."
+  },
+  'guide.new.urdu.title': { pro: 'Urdu Nastaliq, and fonts by script', simple: 'An Urdu font, and fonts for your language' },
+  'guide.new.urdu.body': {
+    pro: 'Zamar ships Noto Nastaliq Urdu. “Fonts by script” in Settings shows each font set in the script you pick and marks fonts that lack it.',
+    simple: 'Zamar now comes with a font that writes Urdu the way Urdu books do. “Fonts for your language” in Settings shows how each font writes your language.'
+  },
+  'guide.new.oldvideo.title': { pro: 'Convert old videos to MP4', simple: 'Old videos that would not play' },
+  'guide.new.oldvideo.body': {
+    pro: '“Add an old video as MP4” under Media converts .wmv, .avi and similar files, and the pre-service check offers “Convert to MP4” for a video this computer cannot play. It needs the video tool, a one-time download. The original file is never changed.',
+    simple: 'Under Pictures, “Add an old video” makes a copy of an old video that plays. The check before the service offers “Fix this video” for one that will not play. Your own file is not changed.'
+  },
+  'guide.new.backup.title': { pro: 'Back up now, to a USB stick, and restore one song', simple: 'Safety copies when you want them' },
+  'guide.new.backup.body': {
+    pro: 'Settings has “Back up now” and “Copy backup to a USB stick”. “Restore one song” opens a backup and brings back a single song without touching anything else.',
+    simple: 'In Settings, “Make a safety copy now” saves your songs at once. “Copy to a USB stick” puts a copy on a stick. “Bring back one song” brings back only that song.'
+  },
+  'guide.new.autocheck.title': { pro: 'The pre-service check runs by itself', simple: 'The check before the service runs by itself' },
+  'guide.new.autocheck.body': {
+    pro: 'Enter your service days and times once under “Automatic pre-service check”. Thirty minutes before each one, Zamar runs the check and shows the result. It only runs while Zamar is open.',
+    simple: 'Tell Zamar when your services start. It then checks everything 30 minutes before. Zamar must be open for this.'
+  },
   'guide.new.whatsnew.title': same('This page'),
   'guide.new.whatsnew.body': {
     pro: 'After each update Zamar shows once what changed. It never appears during a service: only when Zamar starts.',

@@ -8,6 +8,7 @@ import { LogoSettingsSection } from './LogoSettings'
 import { V1Settings } from './V1Settings'
 import { LaterSettings } from './later'
 import { NextSettings } from './next'
+import { NASTALIQ_FONT } from '../../shared/next/stage-scripts'
 import { AddonLooks } from './later/addons'
 import { V2Settings } from './V2Settings'
 import { TransitionSettingsSection } from './TransitionSettings'
@@ -33,7 +34,8 @@ const FONTS: [string, string][] = [
   ['Verdana', 'Verdana, Geneva, sans-serif'],
   ['Georgia', 'Georgia, "Times New Roman", serif'],
   ['Times New Roman', '"Times New Roman", Times, serif'],
-  ['Noto Sans', '"Noto Sans", "Inter Variable", sans-serif']
+  ['Noto Sans', '"Noto Sans", "Inter Variable", sans-serif'],
+  ['Noto Nastaliq Urdu (built in)', NASTALIQ_FONT]
 ]
 const COLORS: [string, string][] = [
   ['White', '#FFFFFF'],

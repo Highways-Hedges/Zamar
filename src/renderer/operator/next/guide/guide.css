@@ -7,7 +7,7 @@
 .guide-new li { border-inline-start: 3px solid var(--live); padding-inline-start: 12px; }
 .guide-new li strong { display: block; font-size: 15px; margin-bottom: 3px; }
 .guide-new li span { color: var(--muted); line-height: 1.5; font-size: 14px; }
-.guide-new .foot { display: flex; gap: 12px; align-items: center; }
+.guide-new .foot { display: flex; gap: 12px; align-items: center; position: sticky; bottom: -24px; margin: 0 -24px -24px; padding: 12px 24px 16px; background: var(--raised); border-top: 1px solid var(--line2); }
 .guide-new .foot .hint { flex: 1; }
 
 .guide-click { border: 1px solid var(--live-line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--raised); }

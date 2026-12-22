@@ -266,7 +266,7 @@ describe('SWORD Bible modules', () => {
   it('explains locked modules, other verse numbering and non-Bible modules', () => {
     const one = new Map([[4, 'x']])
     expect(() => parseBibleFiles([{ name: 'a.zip', data: swordZip(CONF + 'CipherKey=\n', one, one) }])).toThrow(/locked/)
-    expect(() => parseBibleFiles([{ name: 'a.zip', data: swordZip(CONF.replace('Versification=KJV', 'Versification=NRSV'), one, one) }])).toThrow(/NRSV/)
+    expect(() => parseBibleFiles([{ name: 'a.zip', data: swordZip(CONF.replace('Versification=KJV', 'Versification=Elvish'), one, one) }])).toThrow(/Elvish/)
     expect(() => parseBibleFiles([{ name: 'a.zip', data: swordZip(CONF.replace('ModDrv=zText', 'ModDrv=zCom'), one, one) }])).toThrow(/not a Bible/)
   })
 })
@@ -355,12 +355,14 @@ function ewSchedule(): Uint8Array {
 }
 
 describe('EasyWorship schedules', () => {
-  it('reads the songs in schedule order and leaves out Bible passages', () => {
+  it('reads the songs in schedule order and keeps Bible passages', () => {
     const s = parseEasyWorshipSchedule(ewSchedule(), 'Sunday 21 Dec.ewsx')
     expect(s.name).toBe('Sunday 21 Dec')
     expect(s.songs.map((x) => x.title)).toEqual(['Holy, Holy, Holy', 'Blessed Assurance'])
     expect(s.order).toEqual([0, 1, 0])
-    expect(s.skipped).toEqual(['John 3:16'])
+    expect(s.skipped).toEqual([])
+    expect(s.entries.map((e) => e.kind)).toEqual(['song', 'song', 'bible', 'song'])
+    expect(s.entries[2]).toMatchObject({ title: 'John 3:16', reference: 'John 3:16', slides: ['For God so loved the world'] })
     const ba = s.songs[1]
     expect(ba).toMatchObject({ author: 'Fanny Crosby', copyright: 'Public Domain', ccli: '22324' })
     expect(ba.lyrics).toMatch(/Verse 1[\s\S]*Blessed assurance, Jesus is mine\nO what a foretaste of glory divine[\s\S]*Chorus[\s\S]*This is my story/)
@@ -380,13 +382,17 @@ describe('EasyWorship schedules', () => {
     const old = saveSong(d, { title: 'Holy, Holy, Holy', author: '', copyright: '', ccli: '', tags: '', lyrics: 'Verse 1\nHoly, holy, holy\nLord God Almighty', arrangement: '', linesPerSlide: 2 })
     const before = listServices(d).length
     const preview = imp.previewApps([{ name: '/x/Sunday 21 Dec.ewsx', data: ewSchedule() }])
-    expect(preview.service).toEqual({ name: 'Sunday 21 Dec', items: 3, skipped: ['John 3:16'] })
+    expect(preview.service).toMatchObject({ name: 'Sunday 21 Dec', items: 4, skipped: [] })
+    // The background picture inside the schedule comes along too.
+    expect(preview.backgrounds).toBe(1)
     expect(preview.songs.map((s) => s.status)).toEqual(['duplicate', 'new'])
     const batch = await imp.commit(preview.id, preview.songs.filter((s) => s.status === 'new').map((s) => s.key))
     expect(batch.count).toBe(1)
     expect(batch.serviceId).toBeTruthy()
     const items = serviceItems(d, batch.serviceId!)
-    expect(items.map((i) => i.title)).toEqual(['Holy, Holy, Holy', 'Blessed Assurance', 'Holy, Holy, Holy'])
+    // No Bible in this library: the passage comes in as typed slides with the schedule's own words.
+    expect(items.map((i) => i.title)).toEqual(['Holy, Holy, Holy', 'Blessed Assurance', 'John 3:16', 'Holy, Holy, Holy'])
+    expect(items[2].ref).toEqual({ kind: 'text', title: 'John 3:16', slides: ['For God so loved the world'] })
     expect(items[0].ref).toEqual({ kind: 'song', songId: old.id })
     expect(getSong(d, (items[1].ref as { songId: number }).songId)!.title).toBe('Blessed Assurance')
     expect(listServices(d)).toHaveLength(before + 1)

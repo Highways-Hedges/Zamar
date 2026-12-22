@@ -12,6 +12,7 @@ import type { TestPatternId } from './v2/backrow'
 import type { CameraFrame, CameraState } from './v2/ndi'
 import type { SongUseApi } from './song-usage'
 import type { TextItemRef, V1aApi } from './v1a'
+import type { BroughtService } from './next/bring'
 import type { ItemFx, OwnEffect } from './next/edit-fx'
 
 export interface Song {
@@ -618,8 +619,10 @@ export interface ImportPreview {
   songs: ImportPreviewSong[]
   bible?: { name: string; abbreviation: string; language: string; copyright: string; books: number; verses: number; duplicateOf?: string }
   presentation?: ImportPreviewPresentation
-  /** A schedule from another program (EasyWorship .ewsx): the service list that will be made. */
-  service?: { name: string; items: number; skipped: string[] }
+  /** A service list from another program (OpenLP, FreeShow, ProPresenter, EasyWorship): the service list that will be made. */
+  service?: BroughtService
+  /** Background pictures and videos inside the files that will be added to the media collection. */
+  backgrounds?: number
   errors: string[]
 }
 
@@ -633,8 +636,10 @@ export interface ImportBatch {
   /** Presentations: how the pictures were made, and anything the person should know. */
   tool?: PictureTool
   notes?: string[]
-  /** A service list made by this import (from an EasyWorship schedule). */
+  /** A service list made by this import (from another program's service file). */
   serviceId?: number
+  /** Pictures and videos this import added to the media collection. */
+  mediaAdded?: number
 }
 
 /** The later features (src/shared/later and friends): each wraps this in its own typed calls. */

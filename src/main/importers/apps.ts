@@ -210,38 +210,50 @@ export function parseOpenLpDatabase(data: Uint8Array): ParsedSong[] {
   })
 }
 
-/** An OpenLP service file (.osz): the songs inside it. */
-export function parseOpenLpService(data: Uint8Array): ParsedSong[] {
-  const files = unzipSync(data)
+export interface OpenLpServiceItem {
+  serviceitem?: { header?: Record<string, unknown>; data?: unknown[] }
+}
+
+/** The items of an OpenLP service file (.osz, or the .osj list inside it). */
+export function openLpServiceItems(files: Record<string, Uint8Array>): OpenLpServiceItem[] {
   const osj = Object.keys(files).find((f) => /\.osj$/i.test(f))
   if (!osj) throw new Error('This is not an OpenLP service file.')
-  const items = JSON.parse(decodeText(files[osj])) as { serviceitem?: { header?: Record<string, unknown>; data?: { raw_slide?: string; verseTag?: string }[] } }[]
-  const out: ParsedSong[] = []
-  for (const it of items) {
-    const h = it.serviceitem?.header
-    if (!h || h.name !== 'songs') continue
-    const xml = typeof h.xml_version === 'string' ? h.xml_version : ''
-    if (xml && /<song\b/i.test(xml)) {
-      try {
-        out.push(/<lyrics\b/i.test(xml) && /<lines\b/i.test(xml) ? parseOpenLyrics(xml) : { ...emptySong(), title: String(h.title ?? ''), ...openLpLyrics(xml, '') })
-        continue
-      } catch {
-        // fall back to the slides below
-      }
+  const items = JSON.parse(decodeText(files[osj])) as unknown
+  if (!Array.isArray(items)) throw new Error('This is not an OpenLP service file.')
+  return items as OpenLpServiceItem[]
+}
+
+/** The song in one item of an OpenLP service, or null when the item is not a song or has no words. */
+export function openLpServiceSong(it: OpenLpServiceItem): ParsedSong | null {
+  const h = it.serviceitem?.header
+  if (!h || h.name !== 'songs') return null
+  const xml = typeof h.xml_version === 'string' ? h.xml_version : ''
+  if (xml && /<song\b/i.test(xml)) {
+    try {
+      return /<lyrics\b/i.test(xml) && /<lines\b/i.test(xml) ? parseOpenLyrics(xml) : { ...emptySong(), title: String(h.title ?? ''), ...openLpLyrics(xml, '') }
+    } catch {
+      // fall back to the slides below
     }
-    const sections: Section[] = (it.serviceitem?.data ?? []).map((d, i) => ({
-      code: '',
-      label: d.verseTag ? openLyricsLabel(d.verseTag) : `Verse ${i + 1}`,
-      lines: String(d.raw_slide ?? '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
-    }))
-    const song = emptySong()
-    song.title = String(h.title ?? 'Untitled song')
-    song.lyrics = sectionsToText(parseSections(sectionsToText(sections)))
-    const footer = Array.isArray(h.footer) ? (h.footer as string[]) : []
-    song.copyright = footer.find((f) => /©|copyright/i.test(f)) ?? ''
-    if (song.lyrics.trim()) out.push(song)
   }
-  return out
+  const slides = (it.serviceitem?.data ?? []) as { raw_slide?: string; verseTag?: string }[]
+  const sections: Section[] = slides.map((d, i) => ({
+    code: '',
+    label: d.verseTag ? openLyricsLabel(d.verseTag) : `Verse ${i + 1}`,
+    lines: String(d.raw_slide ?? '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+  }))
+  const song = emptySong()
+  song.title = String(h.title ?? 'Untitled song')
+  song.lyrics = sectionsToText(parseSections(sectionsToText(sections)))
+  const footer = Array.isArray(h.footer) ? (h.footer as string[]) : []
+  song.copyright = footer.find((f) => /©|copyright/i.test(f)) ?? ''
+  return song.lyrics.trim() ? song : null
+}
+
+/** An OpenLP service file (.osz): the songs inside it. */
+export function parseOpenLpService(data: Uint8Array): ParsedSong[] {
+  return openLpServiceItems(unzipSync(data))
+    .map(openLpServiceSong)
+    .filter((s): s is ParsedSong => !!s)
 }
 
 // ---------------------------------------------------------------- FreeShow
@@ -249,14 +261,16 @@ export function parseOpenLpService(data: Uint8Array): ParsedSong[] {
 interface FsLine {
   text?: { value?: string }[]
 }
-interface FsSlide {
+export interface FsSlide {
   group?: string | null
   globalGroup?: string
   children?: string[]
   items?: { lines?: FsLine[] }[]
 }
-interface FsShow {
+export interface FsShow {
   name?: string
+  category?: string | null
+  reference?: { type?: string; data?: Record<string, unknown> }
   meta?: Record<string, string>
   slides?: Record<string, FsSlide>
   layouts?: Record<string, { slides?: { id: string }[] }>
@@ -265,7 +279,7 @@ interface FsShow {
 
 const FS_GROUP: Record<string, string> = { verse: 'Verse', chorus: 'Chorus', pre_chorus: 'Pre-Chorus', bridge: 'Bridge', intro: 'Intro', outro: 'Ending', tag: 'Tag', break: 'Interlude' }
 
-function fsSlideLines(s: FsSlide | undefined): string[] {
+export function fsSlideLines(s: FsSlide | undefined): string[] {
   if (!s) return []
   return (s.items ?? []).flatMap((it) =>
     (it.lines ?? [])
@@ -279,7 +293,20 @@ function fsSlideLines(s: FsSlide | undefined): string[] {
 /** A FreeShow song (.show file). */
 export function parseFreeShow(text: string, fileName: string): ParsedSong {
   const json = JSON.parse(text) as unknown
-  const show = (Array.isArray(json) ? json[1] : json) as FsShow
+  return freeShowSong((Array.isArray(json) ? json[1] : json) as FsShow, fileName)
+}
+
+/** The slides of a FreeShow show in the order its layout plays them, each with its words. */
+export function freeShowSlides(show: FsShow): string[] {
+  const slides = show.slides ?? {}
+  const layout = show.layouts?.[show.settings?.activeLayout ?? ''] ?? Object.values(show.layouts ?? {})[0]
+  const parents = Object.entries(slides).filter(([, s]) => s.group !== null && s.group !== undefined).map(([id]) => id)
+  const order = layout?.slides?.map((s) => s.id).filter((id) => slides[id]) ?? (parents.length ? parents : Object.keys(slides))
+  return order.flatMap((id) => [id, ...(slides[id].children ?? [])]).map((id) => fsSlideLines(slides[id]).join('\n'))
+}
+
+/** A FreeShow show (already read from its JSON) as a song. */
+export function freeShowSong(show: FsShow, fileName: string): ParsedSong {
   if (!show || typeof show !== 'object' || !show.slides) throw new Error('This is not a FreeShow song file.')
   const song = emptySong()
   const meta = show.meta ?? {}
@@ -424,7 +451,7 @@ export function parseProPresenter(xml: string, fileName: string): ParsedSong {
 
 // ---------------------------------------------------------------- choose
 
-export const APP_EXTENSIONS = ['sqlite', 'db', 'osz', 'show', 'pro4', 'pro5', 'pro6', 'pro', 'probundle', 'ewsx']
+export const APP_EXTENSIONS = ['sqlite', 'db', 'osz', 'show', 'project', 'pro4', 'pro5', 'pro6', 'pro', 'probundle', 'proplaylist', 'ewsx']
 
 /**
  * Read files from other worship programs. EasyWorship needs Songs.db and SongWords.db together.

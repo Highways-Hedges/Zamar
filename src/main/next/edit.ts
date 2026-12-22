@@ -13,6 +13,7 @@ import { checkGate } from '../later/gate'
 import { buildItem, itemHooks } from '../items'
 import { fxOf, setLibraryFx, setListFx } from './edit-fx'
 import { ListUndo } from './edit-list'
+import { printChart, saveChartPdf } from './edit-chart'
 
 /** What the window is told about an item's own effects. */
 export interface FxAnswer {
@@ -131,10 +132,14 @@ export function setupEdit(p: V1Parts): { stop(): void } {
   handle('edit2:fx:putLibrary', 'songs:save', (_e, ref: ItemRef, raw: unknown) => (fxHome(ref, false)?.where === 'library' ? put(ref, null, raw) : { where: null, fx: null }))
   handle('edit2:fx:putList', 'services:editText', (_e, ref: ItemRef, itemId: number, raw: unknown) => (fxHome(ref, inList(itemId))?.where === 'list' ? put(ref, itemId, raw) : { where: null, fx: null }))
 
+  // ---- printed chord charts (the song editor's "Chord chart")
+  handle('edit2:chart:print', null, (_e, song: unknown, options: unknown) => printChart(p, song, options))
+  handle('edit2:chart:pdf', null, (_e, song: unknown, options: unknown) => saveChartPdf(p, song, options))
+
   return {
     stop() {
       ipcMain.removeListener('remote:service', onService)
-      for (const ch of ['edit2:list:steps', 'edit2:list:step', 'edit2:fx:get', 'edit2:fx:putLibrary', 'edit2:fx:putList']) ipcMain.removeHandler(ch)
+      for (const ch of ['edit2:list:steps', 'edit2:list:step', 'edit2:fx:get', 'edit2:fx:putLibrary', 'edit2:fx:putList', 'edit2:chart:print', 'edit2:chart:pdf']) ipcMain.removeHandler(ch)
       itemHooks.fx = () => null
     }
   }

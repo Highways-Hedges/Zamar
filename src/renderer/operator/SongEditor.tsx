@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Song, SongInput, SongVersion, Theme } from '../../shared/types'
 import { buildSongSlides, cleanPastedLyrics, parseSections } from '../../shared/song'
-import { cleanSteps, hasChords, keepChords, plainLyrics, songKey, transposeKey } from '../../shared/chords'
+import { capoKey, cleanCapo, cleanSteps, hasChords, keepChords, plainLyrics, songKey, transposeKey } from '../../shared/chords'
+import { ChordChart } from './next/edit/ChordChart'
 import type { SongExtraSettings } from '../../shared/song-usage'
 import { SongUsage } from './SongsV2'
 import { SlideView } from '../common/SlideView'
@@ -21,7 +22,7 @@ interface Props {
   onDeleted(): void
 }
 
-const EMPTY: SongInput = { title: '', author: '', copyright: '', ccli: '', tags: '', lyrics: '', arrangement: '', linesPerSlide: 2, lyrics2: '', key: '', transpose: 0 }
+const EMPTY: SongInput = { title: '', author: '', copyright: '', ccli: '', tags: '', lyrics: '', arrangement: '', linesPerSlide: 2, lyrics2: '', key: '', transpose: 0, capo: 0 }
 
 export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) {
   const { t, pro, logoFrame } = useUi()
@@ -178,6 +179,8 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
   const setLyrics = (text: string) => update({ lyrics: hideChords ? keepChords(song.lyrics, text) : text }, 'lyrics')
   const key = songKey(song.lyrics, song.key)
   const steps = cleanSteps(song.transpose ?? 0)
+  const capo = cleanCapo(song.capo)
+  const [chartOpen, setChartOpen] = useState(false)
   // Second-language parts that do not line up with the first language.
   const secondNotes = useMemo(() => {
     if (!song.lyrics2?.trim()) return [] as string[]
@@ -365,6 +368,24 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
                       </button>
                     ) : null}
                   </div>
+                  {chorded ? (
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 6 }} data-testid="capo-row">
+                      <span className="hint">{t('more.capo.label')}</span>
+                      <select className="select" style={{ width: 110 }} value={capo} aria-label={t('more.capo.label')} title={t('more.capo.hint')} onChange={(e) => update({ capo: Number(e.target.value) })}>
+                        <option value={0}>{t('more.capo.none')}</option>
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                          <option key={n} value={n}>
+                            {t('more.capo.fret', { n })}
+                          </option>
+                        ))}
+                      </select>
+                      {capo && key ? <span style={{ fontWeight: 700 }}>{t('more.capo.shapes', { key: capoKey(transposeKey(key, steps), capo) })}</span> : null}
+                      <span style={{ flex: 1 }} />
+                      <button className="btn" data-testid="chart-open" onClick={() => setChartOpen(true)}>
+                        {t('more.chart.button')}
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
               ) : null}
             </>
@@ -513,6 +534,7 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
           </section>
         </div>
       </div>
+      {chartOpen ? <ChordChart song={song} onClose={() => setChartOpen(false)} /> : null}
     </div>
   )
 }

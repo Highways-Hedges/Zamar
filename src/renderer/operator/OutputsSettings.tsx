@@ -125,6 +125,22 @@ export function OutputsSettingsSection({ display }: { display: DisplayStatus | n
               <input type="checkbox" checked={stage.showChords !== false} onChange={(e) => void saveStage({ showChords: e.target.checked })} /> {t('stage2.chords')}
             </label>
           </div>
+          {stage.showChords !== false ? (
+            <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', alignItems: 'center' }} data-testid="stage-chord-options">
+              <label style={check}>
+                {t('more.stage.style')}
+                <select className="select" value={stage.chordStyle === 'numbers' ? 'numbers' : 'letters'} onChange={(e) => void saveStage({ chordStyle: e.target.value === 'numbers' ? 'numbers' : 'letters' })}>
+                  <option value="letters">{t('more.stage.letters')}</option>
+                  <option value="numbers">{t('more.stage.numbers')}</option>
+                </select>
+              </label>
+              {stage.chordStyle !== 'numbers' ? (
+                <label style={check}>
+                  <input type="checkbox" checked={!!stage.capoShapes} onChange={(e) => void saveStage({ capoShapes: e.target.checked })} /> {t('more.stage.capoShapes')}
+                </label>
+              ) : null}
+            </div>
+          ) : null}
         </>
       ) : null}
 

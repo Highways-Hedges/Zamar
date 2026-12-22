@@ -3,6 +3,7 @@
 // word effects), the singers' screen, the livestream caption and the contrast guard.
 
 import { stageVersions } from '../shared/next/stage-versions'
+import { capoKey, chordsFor } from '../shared/chords'
 import { usesNastaliq } from '../shared/next/stage-scripts'
 import { clipboard, ipcMain, nativeImage, screen, type BrowserWindow } from 'electron'
 import fs from 'node:fs'
@@ -221,19 +222,31 @@ export class Extras {
       media: c && (c.kind === 'image' || c.kind === 'video') ? (s.item?.title ?? '') : c?.kind === 'audio' ? c.title : '',
       // The singers' screen also gets a message meant only for it.
       overlay: this.d.stageOverlay?.() ?? this.d.baseFrame().overlay,
-      ...this.bandExtras(cur, next, s.item?.key)
+      ...this.bandExtras(cur, next, s.item?.key, s.item?.capo)
     }
   }
 
   /** Chords, key and second language for the singers' screen. */
-  private bandExtras(cur: Slide | undefined, next: Slide | undefined, key: string | undefined): Partial<StageFrame> {
+  private bandExtras(cur: Slide | undefined, next: Slide | undefined, key: string | undefined, capo = 0): Partial<StageFrame> {
     const out: Partial<StageFrame> = {}
     const c = cur?.content
     const n = next?.content
-    const chords = this.stage().showChords !== false
-    if (chords && c?.kind === 'song' && c.chords) out.chords = c.chords
-    if (chords && n?.kind === 'song' && n.chords) out.nextChords = n.chords
-    if (chords && key && (out.chords || out.nextChords)) out.key = key
+    const st = this.stage()
+    const chords = st.showChords !== false
+    // The band reads chord names, Nashville numbers, or (with a capo) the shapes the guitarist plays.
+    const numbers = st.chordStyle === 'numbers' && !!key
+    const shapes = !numbers && !!st.capoShapes && !!key ? capo : 0
+    const shown = (text: string) => chordsFor(text, { key, style: numbers ? 'numbers' : 'letters', capo: shapes })
+    if (chords && c?.kind === 'song' && c.chords) out.chords = shown(c.chords)
+    if (chords && n?.kind === 'song' && n.chords) out.nextChords = shown(n.chords)
+    if (chords && key && (out.chords || out.nextChords)) {
+      out.key = key
+      if (numbers) out.chordNumbers = true
+      if (capo) {
+        out.capo = capo
+        out.capoKey = capoKey(key, capo)
+      }
+    }
     if (c?.kind === 'song' && c.second) out.second = c.second
     const versions = stageVersions(cur, this.stage().bibleVersions)
     if (versions) out.versions = versions

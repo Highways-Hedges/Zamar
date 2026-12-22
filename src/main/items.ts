@@ -93,7 +93,8 @@ function buildPlain(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, theme: T
       title: song.title,
       subtitle: [song.author, song.copyright].filter(Boolean).join(' · '),
       slides,
-      ...(key ? { key: transposeKeyFor(key, song.transpose) } : {})
+      ...(key ? { key: transposeKeyFor(key, song.transpose) } : {}),
+      ...(key && song.capo && slides.some((s) => s.content.kind === 'song' && s.content.chords) ? { capo: song.capo } : {})
     }
   }
   if (ref.kind === 'presentation') {

@@ -41,6 +41,7 @@ import {
   type Version
 } from '../../shared/v2/sync'
 import { duplicateKey } from '../songs'
+import { cleanCapo } from '../../shared/chords'
 import { cleanItemFx, type ItemFx } from '../../shared/next/edit-fx'
 import { libraryFx, storeLibraryFx } from '../next/edit-fx'
 
@@ -424,6 +425,7 @@ export class ShareEngine {
         lyrics2: String(r.lyrics2 ?? ''),
         songKey: String(r.song_key ?? ''),
         transpose: Number(r.transpose ?? 0),
+        capo: cleanCapo(r.capo),
         fx: this.fxOf('song', id)
       }
     }
@@ -622,6 +624,8 @@ export class ShareEngine {
         .prepare('INSERT INTO songs(title, author, copyright, ccli, tags, lyrics, arrangement, lines_per_slide, lyrics2, song_key, transpose, uuid, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         .run(s.title, s.author, s.copyright, s.ccli, s.tags, s.lyrics, s.arrangement, s.linesPerSlide, s.lyrics2 ?? '', s.songKey ?? '', Math.trunc(s.transpose ?? 0), s.uuid, s.updatedAt)
     }
+    // Added after the first shared folders: a record without it leaves this computer's capo alone.
+    if (s.capo !== undefined) this.db.prepare('UPDATE songs SET capo = ? WHERE uuid = ?').run(cleanCapo(s.capo), s.uuid)
     this.keepFx('song', s.uuid, s.fx)
     this.db.prepare('DELETE FROM deleted_records WHERE kind = ? AND uuid = ?').run('song', s.uuid)
     return 'applied'

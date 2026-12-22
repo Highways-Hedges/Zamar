@@ -55,6 +55,8 @@ export interface SharedSong extends RecordBase {
   songKey?: string
   /** Semitones to move the chords. */
   transpose?: number
+  /** The capo fret for the guitarist (0: none). Left out by a Zamar from before it. */
+  capo?: number
   /** The song's own word effects (null: none). Left out by a Zamar from before these travelled; then each computer keeps its own. */
   fx?: ItemFx | null
 }
@@ -240,7 +242,7 @@ export function validateRecord(kind: ShareKind, uuid: string, v: unknown): Share
     case 'song':
       if (![r.title, r.author, r.copyright, r.ccli, r.tags, r.arrangement].every((x) => isStr(x, 2000)) || !isStr(r.lyrics, 500_000) || !isNum(r.linesPerSlide)) return null
       if ((r.lyrics2 !== undefined && !isStr(r.lyrics2, 500_000)) || (r.songKey !== undefined && !isStr(r.songKey, 10)) || (r.transpose !== undefined && !isNum(r.transpose))) return null
-      if (!fxOk(r.fx)) return null
+      if (!fxOk(r.fx) || (r.capo !== undefined && !isNum(r.capo))) return null
       return r as unknown as SharedSong
     case 'service':
       if (!isStr(r.name, 500) || !isStr(r.date, 40) || !Array.isArray(r.items) || r.items.length > 2000) return null

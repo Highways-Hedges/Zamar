@@ -305,6 +305,10 @@ export const MIGRATIONS: string[] = [
   CREATE TRIGGER IF NOT EXISTS own_effects_presentation_ad AFTER DELETE ON presentations BEGIN
     DELETE FROM own_effects WHERE kind = 'presentation' AND ref_id = old.id;
   END;
+  `,
+  // a song's capo fret for the guitarist (0 = none): shown on the singers' screen and on printed chord charts
+  `
+  ALTER TABLE songs ADD COLUMN capo INTEGER NOT NULL DEFAULT 0;
   `
 ]
 

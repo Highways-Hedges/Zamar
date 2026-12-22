@@ -5,6 +5,7 @@
 import type { HelpTopic } from '../help'
 
 const word = <T extends Record<string, { pro: string; simple: string }>>(w: T): T => w
+const same = (text: string) => ({ pro: text, simple: text })
 
 export const MORE_WORDS = word({
   // ---- old videos inside PowerPoint files
@@ -45,7 +46,52 @@ export const MORE_WORDS = word({
   'more.lists.made': {
     pro: '{n} service orders are ready: {names}.',
     simple: '{n} lists are ready: {names}.'
-  }
+  },
+  // ---- capo and number chords
+  'more.capo.label': same('Capo'),
+  'more.capo.none': { pro: 'No capo', simple: 'None' },
+  'more.capo.fret': same('Fret {n}'),
+  'more.capo.shapes': { pro: 'Guitar plays {key} shapes', simple: 'The guitar plays as if in {key}' },
+  'more.capo.hint': {
+    pro: 'The singers’ screen and printed charts show the capo next to the key.',
+    simple: 'The band sees the capo next to the key.'
+  },
+  'more.stage.capo': same('Capo {n} · {key} shapes'),
+  'more.stage.style': { pro: 'Write chords as', simple: 'Show the chords as' },
+  'more.stage.letters': { pro: 'Chord names (G, Am7)', simple: 'Chord names (G, Am7)' },
+  'more.stage.numbers': { pro: 'Nashville numbers (1, 2m7)', simple: 'Numbers (1, 2m7)' },
+  'more.stage.capoShapes': {
+    pro: 'For songs with a capo, show the shapes the guitarist plays',
+    simple: 'When a song has a capo, show the chords the guitar player fingers'
+  },
+  // ---- printed chord charts
+  'more.chart.button': { pro: 'Chord chart…', simple: 'Print the chords…' },
+  'more.chart.title': { pro: 'Chord chart', simple: 'Chords on paper' },
+  'more.chart.intro': {
+    pro: 'One page for the band, in the key they play. Unsaved changes in the editor are included.',
+    simple: 'One page for the band, in the key they play.'
+  },
+  'more.chart.style': { pro: 'Chords', simple: 'Chords' },
+  'more.chart.capoShapes': { pro: 'Capo {n}: write the {key} shapes', simple: 'Capo {n}: write the chords the guitar fingers' },
+  'more.chart.columns': { pro: 'Two columns', simple: 'Two columns' },
+  'more.chart.size': { pro: 'Text size', simple: 'Size of the words' },
+  'more.chart.print': { pro: 'Print…', simple: 'Print…' },
+  'more.chart.pdf': { pro: 'Save as PDF…', simple: 'Save as a PDF…' },
+  'more.chart.saved': same('Saved: {file}'),
+  'more.chart.printed': { pro: 'Sent to the printer.', simple: 'Sent to the printer.' },
+  'more.chart.failed': { pro: 'The chart could not be made. {detail}', simple: 'That did not work. {detail}' },
+  'more.chart.noKey': {
+    pro: 'Numbers need a key. Type the key in the editor first.',
+    simple: 'To show numbers, first type the key next to the chords.'
+  },
+  'more.chart.saveTitle': { pro: 'Save chord chart', simple: 'Save the chords' },
+  'more.chart.fileWord': same('chords'),
+  'more.chart.labelKey': same('Key {key}'),
+  'more.chart.labelCapo': same('Capo {n}'),
+  'more.chart.labelShapes': same('{key} shapes'),
+  'more.chart.labelNumbers': { pro: 'Nashville numbers', simple: 'numbers' },
+  'more.chart.labelOrder': same('Order'),
+  'more.chart.labelCcli': same('CCLI song number {n}')
 })
 
 export const MORE_HELP: HelpTopic[] = []

@@ -227,6 +227,8 @@ export const ROLE_TABLE: Record<string, Need> = {
   'edit2:fx:get': 'open',
   'edit2:fx:putLibrary': 'planner',
   'edit2:fx:putList': 'planner',
+  'edit2:chart:print': 'open',
+  'edit2:chart:pdf': 'open',
   // ---- version 2 songs (src/main/song-usage.ts): the band's key changes during the service
   'songs:moveKey': 'operator',
   'songUse:report': 'open',

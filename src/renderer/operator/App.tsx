@@ -22,6 +22,7 @@ import { HelpDialog } from './HelpDialog'
 import { SafetyPanel } from './safety/SafetyPanel'
 import { refuseIfLocked, useLock } from './safety/store'
 import { LaterToolbar } from './later'
+import { NextExtras } from './next'
 import { can, onRolesChanged, refuseByRole, useRoles } from './later/roles'
 import { offerAddonFile } from './later/addons'
 import { SpanScreenNote } from './later/span'
@@ -527,6 +528,7 @@ export function App() {
                 }}
               />
             )}
+            <NextExtras />
             <ListenCards
               onShow={async (ref) => {
                 const item = await select(ref)

@@ -12,6 +12,7 @@ import { V1B_SYSTEM_WORDS } from './words-v1b-system'
 import { V1B_EFFECTS_WORDS } from './words-v1b-effects'
 import { V1B_SAFETY_WORDS } from './words-v1b-safety'
 import { LATER_WORDS } from './words-later'
+import { NEXT_WORDS } from './next'
 import { V2_WORDS } from './words-v2'
 import { SONGS2_WORDS } from './words-songs2'
 import { V1A_WORDS } from './words-v1a'
@@ -26,6 +27,8 @@ export interface Word {
 const same = (text: string): Word => ({ pro: text, simple: text })
 
 export const WORDS = {
+  // ---- the 15 new features, one file per piece (src/shared/next/)
+  ...NEXT_WORDS,
   // ---- later features: listening, recording, permissions, add-ons, joined projectors (src/shared/later/)
   ...LATER_WORDS,
   // ---- release 0.5: transitions, singers' screen, livestream (src/shared/words05.ts)

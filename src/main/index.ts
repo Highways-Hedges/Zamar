@@ -48,6 +48,7 @@ import { onTranslationChange, word, type UiMode, type WordKey } from '../shared/
 import { setupV1, type V1 } from './v1'
 import { setupV1b } from './v1b'
 import { setupLater } from './later'
+import { setupNext } from './next'
 import { openAddonFromOutside } from './later/addons'
 import type { LaterFeature } from './later/parts'
 import { setupV2, type V2 } from './v2'
@@ -70,6 +71,7 @@ let projector: ProjectorManager
 /** Transitions, the singers' screen, the livestream caption and the contrast guard. */
 let extras: Extras
 let v1b: { stop(): void } | undefined
+let next: { stop(): void } | undefined
 let importer: Importer
 let operator: BrowserWindow | null = null
 let webFinder: WebFinder
@@ -784,6 +786,7 @@ async function start(): Promise<void> {
   const v1Parts = { lib, bibles, live, theme, logo, t, broadcast, window: () => (operator && !operator.isDestroyed() ? operator : null) }
   v1 = setupV1(v1Parts)
   v1b = setupV1b(v1Parts)
+  next = setupNext(v1Parts)
   v2 = setupV2({
     lib,
     bibles,
@@ -855,6 +858,7 @@ app.on('before-quit', (e) => {
   try {
     v1?.stop()
     v1b?.stop()
+    next?.stop()
     later?.stop()
     v2?.stop()
     projector?.destroy()

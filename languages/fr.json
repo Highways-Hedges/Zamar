@@ -6048,6 +6048,174 @@
     "help.whatsnew.title": {
       "pro": "Les nouveautés après une mise à jour",
       "simple": "Les nouveautés après une mise à jour"
+    },
+    "more.videos.willConvert": {
+      "pro": "Les vidéos d’ancien format des diapositives sont converties en MP4 à l’arrivée du fichier : {names}. Cela peut prendre quelques minutes.",
+      "simple": "Ces anciennes vidéos sont préparées pour la lecture à l’arrivée du fichier : {names}. Cela peut prendre quelques minutes."
+    },
+    "more.videos.needTool": {
+      "pro": "Ces vidéos sont dans un ancien format : {names}. Pour les importer, téléchargez d’abord l’outil vidéo dans Réglages, « Anciens formats vidéo ». Sans lui, elles sont laissées de côté.",
+      "simple": "Ces anciennes vidéos ne peuvent pas encore être lues : {names}. Ouvrez Réglages et obtenez d’abord l’outil vidéo sous « Anciennes vidéos ». Sans lui, elles sont laissées de côté."
+    },
+    "more.videos.converted": {
+      "pro": "Converties en MP4 et lues sur leurs diapositives : {names}.",
+      "simple": "Ces anciennes vidéos sont prêtes et sont lues sur leurs diapositives : {names}."
+    },
+    "more.videos.leftOut": {
+      "pro": "Laissées de côté car l’outil vidéo n’est pas encore téléchargé : {names}. Obtenez-le dans Réglages, « Anciens formats vidéo », puis importez de nouveau le fichier.",
+      "simple": "Ces anciennes vidéos ont été laissées de côté : {names}. Obtenez l’outil vidéo dans Réglages, sous « Anciennes vidéos ». Puis importez de nouveau le fichier."
+    },
+    "bring.kind.slides": {
+      "pro": "Présentation",
+      "simple": "Diaporama"
+    },
+    "more.slides.count": {
+      "pro": "{n} diapositives, du fichier PowerPoint contenu dans le fichier du culte",
+      "simple": "{n} diapositives, du PowerPoint contenu dans le fichier"
+    },
+    "more.slides.note": {
+      "pro": "Du fichier de présentation contenu dans le fichier du culte. Nécessite PowerPoint ou LibreOffice sur cet ordinateur.",
+      "simple": "Du diaporama contenu dans le fichier. Cet ordinateur a besoin de PowerPoint ou de LibreOffice pour l’ouvrir."
+    },
+    "more.slides.failed": {
+      "pro": "Ces présentations n’ont pas pu être ouvertes, elles ne sont donc pas dans l’ordre du culte : {names}. Importez-les séparément sous « PowerPoint, Keynote ou PDF ».",
+      "simple": "Ces diaporamas n’ont pas pu être ouverts : {names}. Importez-les séparément sous « Diapositives PowerPoint »."
+    },
+    "more.lists.several": {
+      "pro": "Vous avez choisi {n} fichiers de culte. Chacun devient un ordre du culte à part. Un chant présent dans plusieurs n’est ajouté qu’une fois.",
+      "simple": "Vous avez choisi {n} fichiers de culte. Chacun devient sa propre liste. Un chant présent dans plusieurs n’est ajouté qu’une fois."
+    },
+    "more.lists.made": {
+      "pro": "{n} ordres du culte sont prêts : {names}.",
+      "simple": "{n} listes sont prêtes : {names}."
+    },
+    "more.capo.label": {
+      "pro": "Capo",
+      "simple": "Capo"
+    },
+    "more.capo.none": {
+      "pro": "Sans capo",
+      "simple": "Aucun"
+    },
+    "more.capo.fret": {
+      "pro": "Case {n}",
+      "simple": "Case {n}"
+    },
+    "more.capo.shapes": {
+      "pro": "La guitare joue les positions de {key}",
+      "simple": "La guitare joue comme en {key}"
+    },
+    "more.capo.hint": {
+      "pro": "L’écran des chanteurs et les grilles imprimées affichent le capo à côté de la tonalité.",
+      "simple": "Le groupe voit le capo à côté de la tonalité."
+    },
+    "more.stage.capo": {
+      "pro": "Capo {n} · positions de {key}",
+      "simple": "Capo {n} · positions de {key}"
+    },
+    "more.stage.style": {
+      "pro": "Écrire les accords en",
+      "simple": "Afficher les accords en"
+    },
+    "more.stage.letters": {
+      "pro": "Noms d’accords (G, Am7)",
+      "simple": "Noms d’accords (G, Am7)"
+    },
+    "more.stage.numbers": {
+      "pro": "Chiffres de Nashville (1, 2m7)",
+      "simple": "Chiffres (1, 2m7)"
+    },
+    "more.stage.capoShapes": {
+      "pro": "Pour les chants avec capo, afficher les positions jouées par le guitariste",
+      "simple": "Quand un chant a un capo, afficher les accords que le guitariste joue"
+    },
+    "more.chart.button": {
+      "pro": "Grille d’accords…",
+      "simple": "Imprimer les accords…"
+    },
+    "more.chart.title": {
+      "pro": "Grille d’accords",
+      "simple": "Accords sur papier"
+    },
+    "more.chart.intro": {
+      "pro": "Une page pour le groupe, dans la tonalité jouée. Les modifications non enregistrées de l’éditeur sont incluses.",
+      "simple": "Une page pour le groupe, dans la tonalité jouée."
+    },
+    "more.chart.style": {
+      "pro": "Accords",
+      "simple": "Accords"
+    },
+    "more.chart.capoShapes": {
+      "pro": "Capo {n} : écrire les positions de {key}",
+      "simple": "Capo {n} : écrire les accords que joue la guitare"
+    },
+    "more.chart.columns": {
+      "pro": "Deux colonnes",
+      "simple": "Deux colonnes"
+    },
+    "more.chart.size": {
+      "pro": "Taille du texte",
+      "simple": "Taille des mots"
+    },
+    "more.chart.print": {
+      "pro": "Imprimer…",
+      "simple": "Imprimer…"
+    },
+    "more.chart.pdf": {
+      "pro": "Enregistrer en PDF…",
+      "simple": "Enregistrer dans un PDF…"
+    },
+    "more.chart.saved": {
+      "pro": "Enregistré : {file}",
+      "simple": "Enregistré : {file}"
+    },
+    "more.chart.printed": {
+      "pro": "Envoyé à l’imprimante.",
+      "simple": "Envoyé à l’imprimante."
+    },
+    "more.chart.failed": {
+      "pro": "La grille n’a pas pu être créée. {detail}",
+      "simple": "Cela n’a pas marché. {detail}"
+    },
+    "more.chart.noKey": {
+      "pro": "Les chiffres ont besoin d’une tonalité. Saisissez d’abord la tonalité dans l’éditeur.",
+      "simple": "Pour afficher des chiffres, saisissez d’abord la tonalité à côté des accords."
+    },
+    "more.chart.saveTitle": {
+      "pro": "Enregistrer la grille d’accords",
+      "simple": "Enregistrer les accords"
+    },
+    "more.chart.fileWord": {
+      "pro": "accords",
+      "simple": "accords"
+    },
+    "more.chart.labelKey": {
+      "pro": "Tonalité {key}",
+      "simple": "Tonalité {key}"
+    },
+    "more.chart.labelCapo": {
+      "pro": "Capo {n}",
+      "simple": "Capo {n}"
+    },
+    "more.chart.labelShapes": {
+      "pro": "positions de {key}",
+      "simple": "positions de {key}"
+    },
+    "more.chart.labelNumbers": {
+      "pro": "Chiffres de Nashville",
+      "simple": "chiffres"
+    },
+    "more.chart.labelOrder": {
+      "pro": "Ordre",
+      "simple": "Ordre"
+    },
+    "more.chart.labelCcli": {
+      "pro": "Numéro de chant CCLI {n}",
+      "simple": "Numéro de chant CCLI {n}"
+    },
+    "help.more.title": {
+      "pro": "Capo, accords chiffrés et grilles d’accords imprimées",
+      "simple": "Capo, accords chiffrés et accords sur papier"
     }
   }
 }

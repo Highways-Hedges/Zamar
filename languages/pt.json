@@ -6048,6 +6048,174 @@
     "help.whatsnew.title": {
       "pro": "Novidades depois de uma atualização",
       "simple": "Novidades depois de uma atualização"
+    },
+    "more.videos.willConvert": {
+      "pro": "Os vídeos de formato antigo dos slides são convertidos para MP4 ao trazer o arquivo: {names}. Isso pode levar alguns minutos.",
+      "simple": "Estes vídeos antigos são preparados para tocar ao trazer o arquivo: {names}. Pode levar alguns minutos."
+    },
+    "more.videos.needTool": {
+      "pro": "Estes vídeos estão em um formato antigo: {names}. Para trazê-los, baixe primeiro a ferramenta de vídeo em Configurações, “Formatos de vídeo antigos”. Sem ela, eles ficam de fora.",
+      "simple": "Estes vídeos antigos ainda não tocam: {names}. Abra Configurações e obtenha primeiro a ferramenta de vídeo em “Vídeos antigos”. Sem ela, eles ficam de fora."
+    },
+    "more.videos.converted": {
+      "pro": "Convertidos para MP4 e tocando em seus slides: {names}.",
+      "simple": "Estes vídeos antigos ficaram prontos e tocam em seus slides: {names}."
+    },
+    "more.videos.leftOut": {
+      "pro": "Deixados de fora porque a ferramenta de vídeo ainda não foi baixada: {names}. Obtenha-a em Configurações, “Formatos de vídeo antigos”, e traga o arquivo de novo.",
+      "simple": "Estes vídeos antigos ficaram de fora: {names}. Obtenha a ferramenta de vídeo em Configurações, em “Vídeos antigos”. Depois traga o arquivo de novo."
+    },
+    "bring.kind.slides": {
+      "pro": "Apresentação",
+      "simple": "Apresentação de slides"
+    },
+    "more.slides.count": {
+      "pro": "{n} slides, do arquivo PowerPoint dentro do arquivo do culto",
+      "simple": "{n} slides, do PowerPoint dentro do arquivo"
+    },
+    "more.slides.note": {
+      "pro": "Do arquivo de apresentação dentro do arquivo do culto. Precisa do PowerPoint ou do LibreOffice neste computador.",
+      "simple": "Da apresentação de slides dentro do arquivo. Este computador precisa do PowerPoint ou do LibreOffice para abri-la."
+    },
+    "more.slides.failed": {
+      "pro": "Estas apresentações não puderam ser abertas, então não estão na ordem do culto: {names}. Traga-as separadamente em “PowerPoint, Keynote ou PDF”.",
+      "simple": "Estas apresentações de slides não puderam ser abertas: {names}. Traga-as separadamente em “Slides do PowerPoint”."
+    },
+    "more.lists.several": {
+      "pro": "Você escolheu {n} arquivos de culto. Cada um vira uma ordem do culto própria. Uma música que está em mais de um é adicionada uma só vez.",
+      "simple": "Você escolheu {n} arquivos de culto. Cada um vira sua própria lista. Uma música que está em mais de um é adicionada uma só vez."
+    },
+    "more.lists.made": {
+      "pro": "{n} ordens do culto estão prontas: {names}.",
+      "simple": "{n} listas estão prontas: {names}."
+    },
+    "more.capo.label": {
+      "pro": "Capotraste",
+      "simple": "Capotraste"
+    },
+    "more.capo.none": {
+      "pro": "Sem capotraste",
+      "simple": "Nenhum"
+    },
+    "more.capo.fret": {
+      "pro": "Casa {n}",
+      "simple": "Casa {n}"
+    },
+    "more.capo.shapes": {
+      "pro": "O violão toca as formas de {key}",
+      "simple": "O violão toca como se fosse em {key}"
+    },
+    "more.capo.hint": {
+      "pro": "A tela dos cantores e as cifras impressas mostram o capotraste ao lado do tom.",
+      "simple": "A banda vê o capotraste ao lado do tom."
+    },
+    "more.stage.capo": {
+      "pro": "Capotraste {n} · formas de {key}",
+      "simple": "Capotraste {n} · formas de {key}"
+    },
+    "more.stage.style": {
+      "pro": "Escrever os acordes como",
+      "simple": "Mostrar os acordes como"
+    },
+    "more.stage.letters": {
+      "pro": "Nomes dos acordes (G, Am7)",
+      "simple": "Nomes dos acordes (G, Am7)"
+    },
+    "more.stage.numbers": {
+      "pro": "Números de Nashville (1, 2m7)",
+      "simple": "Números (1, 2m7)"
+    },
+    "more.stage.capoShapes": {
+      "pro": "Em músicas com capotraste, mostrar as formas que o violonista toca",
+      "simple": "Quando a música tem capotraste, mostrar os acordes que o violonista faz"
+    },
+    "more.chart.button": {
+      "pro": "Folha de cifras…",
+      "simple": "Imprimir os acordes…"
+    },
+    "more.chart.title": {
+      "pro": "Folha de cifras",
+      "simple": "Acordes no papel"
+    },
+    "more.chart.intro": {
+      "pro": "Uma página para a banda, no tom em que tocam. As alterações não salvas do editor estão incluídas.",
+      "simple": "Uma página para a banda, no tom em que tocam."
+    },
+    "more.chart.style": {
+      "pro": "Acordes",
+      "simple": "Acordes"
+    },
+    "more.chart.capoShapes": {
+      "pro": "Capotraste {n}: escrever as formas de {key}",
+      "simple": "Capotraste {n}: escrever os acordes que o violão faz"
+    },
+    "more.chart.columns": {
+      "pro": "Duas colunas",
+      "simple": "Duas colunas"
+    },
+    "more.chart.size": {
+      "pro": "Tamanho do texto",
+      "simple": "Tamanho das palavras"
+    },
+    "more.chart.print": {
+      "pro": "Imprimir…",
+      "simple": "Imprimir…"
+    },
+    "more.chart.pdf": {
+      "pro": "Salvar como PDF…",
+      "simple": "Salvar como um PDF…"
+    },
+    "more.chart.saved": {
+      "pro": "Salvo: {file}",
+      "simple": "Salvo: {file}"
+    },
+    "more.chart.printed": {
+      "pro": "Enviado para a impressora.",
+      "simple": "Enviado para a impressora."
+    },
+    "more.chart.failed": {
+      "pro": "Não foi possível criar a folha. {detail}",
+      "simple": "Isso não funcionou. {detail}"
+    },
+    "more.chart.noKey": {
+      "pro": "Os números precisam de um tom. Digite primeiro o tom no editor.",
+      "simple": "Para mostrar números, digite primeiro o tom ao lado dos acordes."
+    },
+    "more.chart.saveTitle": {
+      "pro": "Salvar folha de cifras",
+      "simple": "Salvar os acordes"
+    },
+    "more.chart.fileWord": {
+      "pro": "acordes",
+      "simple": "acordes"
+    },
+    "more.chart.labelKey": {
+      "pro": "Tom {key}",
+      "simple": "Tom {key}"
+    },
+    "more.chart.labelCapo": {
+      "pro": "Capotraste {n}",
+      "simple": "Capotraste {n}"
+    },
+    "more.chart.labelShapes": {
+      "pro": "formas de {key}",
+      "simple": "formas de {key}"
+    },
+    "more.chart.labelNumbers": {
+      "pro": "Números de Nashville",
+      "simple": "números"
+    },
+    "more.chart.labelOrder": {
+      "pro": "Ordem",
+      "simple": "Ordem"
+    },
+    "more.chart.labelCcli": {
+      "pro": "Número da música CCLI {n}",
+      "simple": "Número da música CCLI {n}"
+    },
+    "help.more.title": {
+      "pro": "Capotraste, acordes em números e folhas de cifras impressas",
+      "simple": "Capotraste, acordes em números e acordes no papel"
     }
   }
 }

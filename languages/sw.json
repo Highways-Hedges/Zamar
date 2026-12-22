@@ -6048,6 +6048,174 @@
     "help.whatsnew.title": {
       "pro": "Mambo mapya baada ya sasisho",
       "simple": "Mambo mapya baada ya sasisho"
+    },
+    "more.videos.willConvert": {
+      "pro": "Video za muundo wa zamani kwenye slaidi hubadilishwa kuwa MP4 faili linapoingia: {names}. Hii inaweza kuchukua dakika chache.",
+      "simple": "Video hizi za zamani zinatayarishwa ili zicheze faili linapoingia: {names}. Inaweza kuchukua dakika chache."
+    },
+    "more.videos.needTool": {
+      "pro": "Video hizi ziko katika muundo wa zamani: {names}. Ili kuzileta, pakua kwanza zana ya video kwenye Mipangilio, “Miundo ya zamani ya video”. Bila hiyo zinaachwa.",
+      "simple": "Video hizi za zamani bado hazichezi: {names}. Fungua Mipangilio na upate kwanza zana ya video chini ya “Video za zamani”. Bila hiyo zinaachwa."
+    },
+    "more.videos.converted": {
+      "pro": "Zimebadilishwa kuwa MP4 na zinacheza kwenye slaidi zake: {names}.",
+      "simple": "Video hizi za zamani zimetayarishwa na zinacheza kwenye slaidi zake: {names}."
+    },
+    "more.videos.leftOut": {
+      "pro": "Zimeachwa kwa sababu zana ya video bado haijapakuliwa: {names}. Ipate kwenye Mipangilio, “Miundo ya zamani ya video”, kisha lete faili tena.",
+      "simple": "Video hizi za zamani ziliachwa: {names}. Pata zana ya video kwenye Mipangilio chini ya “Video za zamani”. Kisha lete faili tena."
+    },
+    "bring.kind.slides": {
+      "pro": "Wasilisho",
+      "simple": "Onyesho la slaidi"
+    },
+    "more.slides.count": {
+      "pro": "Slaidi {n}, kutoka faili la PowerPoint lililo ndani ya faili la ibada",
+      "simple": "Slaidi {n}, kutoka PowerPoint iliyo ndani ya faili"
+    },
+    "more.slides.note": {
+      "pro": "Kutoka faili la wasilisho lililo ndani ya faili la ibada. Inahitaji PowerPoint au LibreOffice kwenye kompyuta hii.",
+      "simple": "Kutoka onyesho la slaidi lililo ndani ya faili. Kompyuta hii inahitaji PowerPoint au LibreOffice ili kulifungua."
+    },
+    "more.slides.failed": {
+      "pro": "Mawasilisho haya hayakuweza kufunguliwa, kwa hiyo hayamo kwenye mpangilio wa ibada: {names}. Yalete peke yake chini ya “PowerPoint, Keynote au PDF”.",
+      "simple": "Maonyesho haya ya slaidi hayakuweza kufunguliwa: {names}. Yalete peke yake chini ya “Slaidi za PowerPoint”."
+    },
+    "more.lists.several": {
+      "pro": "Umechagua mafaili {n} ya ibada. Kila moja linakuwa mpangilio wake wa ibada. Wimbo ulio kwenye zaidi ya moja unaongezwa mara moja.",
+      "simple": "Umechagua mafaili {n} ya ibada. Kila moja linakuwa orodha yake. Wimbo ulio kwenye zaidi ya moja unaongezwa mara moja."
+    },
+    "more.lists.made": {
+      "pro": "Mipangilio {n} ya ibada iko tayari: {names}.",
+      "simple": "Orodha {n} ziko tayari: {names}."
+    },
+    "more.capo.label": {
+      "pro": "Kapo",
+      "simple": "Kapo"
+    },
+    "more.capo.none": {
+      "pro": "Bila kapo",
+      "simple": "Hakuna"
+    },
+    "more.capo.fret": {
+      "pro": "Freti {n}",
+      "simple": "Freti {n}"
+    },
+    "more.capo.shapes": {
+      "pro": "Gitaa linapiga maumbo ya {key}",
+      "simple": "Gitaa linapiga kana kwamba ni {key}"
+    },
+    "more.capo.hint": {
+      "pro": "Skrini ya waimbaji na karatasi zilizochapishwa zinaonyesha kapo kando ya ufunguo.",
+      "simple": "Bendi inaona kapo kando ya ufunguo."
+    },
+    "more.stage.capo": {
+      "pro": "Kapo {n} · maumbo ya {key}",
+      "simple": "Kapo {n} · maumbo ya {key}"
+    },
+    "more.stage.style": {
+      "pro": "Andika kodi kama",
+      "simple": "Onyesha kodi kama"
+    },
+    "more.stage.letters": {
+      "pro": "Majina ya kodi (G, Am7)",
+      "simple": "Majina ya kodi (G, Am7)"
+    },
+    "more.stage.numbers": {
+      "pro": "Namba za Nashville (1, 2m7)",
+      "simple": "Namba (1, 2m7)"
+    },
+    "more.stage.capoShapes": {
+      "pro": "Kwa nyimbo zenye kapo, onyesha maumbo anayopiga mpiga gitaa",
+      "simple": "Wimbo ukiwa na kapo, onyesha kodi ambazo mpiga gitaa anashika"
+    },
+    "more.chart.button": {
+      "pro": "Karatasi ya kodi…",
+      "simple": "Chapisha kodi…"
+    },
+    "more.chart.title": {
+      "pro": "Karatasi ya kodi",
+      "simple": "Kodi kwenye karatasi"
+    },
+    "more.chart.intro": {
+      "pro": "Ukurasa mmoja kwa bendi, katika ufunguo wanaopiga. Mabadiliko yasiyohifadhiwa kwenye kihariri yamejumuishwa.",
+      "simple": "Ukurasa mmoja kwa bendi, katika ufunguo wanaopiga."
+    },
+    "more.chart.style": {
+      "pro": "Kodi",
+      "simple": "Kodi"
+    },
+    "more.chart.capoShapes": {
+      "pro": "Kapo {n}: andika maumbo ya {key}",
+      "simple": "Kapo {n}: andika kodi ambazo gitaa linashika"
+    },
+    "more.chart.columns": {
+      "pro": "Safu mbili",
+      "simple": "Safu mbili"
+    },
+    "more.chart.size": {
+      "pro": "Ukubwa wa maandishi",
+      "simple": "Ukubwa wa maneno"
+    },
+    "more.chart.print": {
+      "pro": "Chapisha…",
+      "simple": "Chapisha…"
+    },
+    "more.chart.pdf": {
+      "pro": "Hifadhi kama PDF…",
+      "simple": "Hifadhi kama PDF…"
+    },
+    "more.chart.saved": {
+      "pro": "Imehifadhiwa: {file}",
+      "simple": "Imehifadhiwa: {file}"
+    },
+    "more.chart.printed": {
+      "pro": "Imetumwa kwa printa.",
+      "simple": "Imetumwa kwa printa."
+    },
+    "more.chart.failed": {
+      "pro": "Karatasi haikuweza kutengenezwa. {detail}",
+      "simple": "Hilo halikufanikiwa. {detail}"
+    },
+    "more.chart.noKey": {
+      "pro": "Namba zinahitaji ufunguo. Andika kwanza ufunguo kwenye kihariri.",
+      "simple": "Ili kuonyesha namba, andika kwanza ufunguo kando ya kodi."
+    },
+    "more.chart.saveTitle": {
+      "pro": "Hifadhi karatasi ya kodi",
+      "simple": "Hifadhi kodi"
+    },
+    "more.chart.fileWord": {
+      "pro": "kodi",
+      "simple": "kodi"
+    },
+    "more.chart.labelKey": {
+      "pro": "Ufunguo {key}",
+      "simple": "Ufunguo {key}"
+    },
+    "more.chart.labelCapo": {
+      "pro": "Kapo {n}",
+      "simple": "Kapo {n}"
+    },
+    "more.chart.labelShapes": {
+      "pro": "maumbo ya {key}",
+      "simple": "maumbo ya {key}"
+    },
+    "more.chart.labelNumbers": {
+      "pro": "Namba za Nashville",
+      "simple": "namba"
+    },
+    "more.chart.labelOrder": {
+      "pro": "Mpangilio",
+      "simple": "Mpangilio"
+    },
+    "more.chart.labelCcli": {
+      "pro": "Namba ya wimbo ya CCLI {n}",
+      "simple": "Namba ya wimbo ya CCLI {n}"
+    },
+    "help.more.title": {
+      "pro": "Kapo, kodi za namba na karatasi za kodi zilizochapishwa",
+      "simple": "Kapo, kodi za namba na kodi kwenye karatasi"
     }
   }
 }

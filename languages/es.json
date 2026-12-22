@@ -6048,6 +6048,174 @@
     "help.whatsnew.title": {
       "pro": "Novedades después de una actualización",
       "simple": "Novedades después de una actualización"
+    },
+    "more.videos.willConvert": {
+      "pro": "Los vídeos de formato antiguo de las diapositivas se convierten a MP4 al traer el archivo: {names}. Puede tardar unos minutos.",
+      "simple": "Estos vídeos antiguos se preparan para reproducirse al traer el archivo: {names}. Puede tardar unos minutos."
+    },
+    "more.videos.needTool": {
+      "pro": "Estos vídeos están en un formato antiguo: {names}. Para traerlos, descarga primero la herramienta de vídeo en Ajustes, «Formatos de vídeo antiguos». Sin ella se omiten.",
+      "simple": "Estos vídeos antiguos todavía no se pueden reproducir: {names}. Abre Ajustes y consigue primero la herramienta de vídeo en «Vídeos antiguos». Sin ella se omiten."
+    },
+    "more.videos.converted": {
+      "pro": "Convertidos a MP4 y reproduciéndose en sus diapositivas: {names}.",
+      "simple": "Estos vídeos antiguos quedaron listos y se reproducen en sus diapositivas: {names}."
+    },
+    "more.videos.leftOut": {
+      "pro": "Omitidos porque la herramienta de vídeo aún no está descargada: {names}. Consíguela en Ajustes, «Formatos de vídeo antiguos», y vuelve a traer el archivo.",
+      "simple": "Estos vídeos antiguos se omitieron: {names}. Consigue la herramienta de vídeo en Ajustes, en «Vídeos antiguos». Luego vuelve a traer el archivo."
+    },
+    "bring.kind.slides": {
+      "pro": "Presentación",
+      "simple": "Pase de diapositivas"
+    },
+    "more.slides.count": {
+      "pro": "{n} diapositivas, del archivo de PowerPoint que está dentro del archivo del culto",
+      "simple": "{n} diapositivas, del PowerPoint que está dentro del archivo"
+    },
+    "more.slides.note": {
+      "pro": "Del archivo de presentación que está dentro del archivo del culto. Necesita PowerPoint o LibreOffice en este ordenador.",
+      "simple": "Del pase de diapositivas que está dentro del archivo. Este ordenador necesita PowerPoint o LibreOffice para abrirlo."
+    },
+    "more.slides.failed": {
+      "pro": "Estas presentaciones no se pudieron abrir, así que no están en el orden del culto: {names}. Tráelas por separado en «PowerPoint, Keynote o PDF».",
+      "simple": "Estos pases de diapositivas no se pudieron abrir: {names}. Tráelos por separado en «Diapositivas de PowerPoint»."
+    },
+    "more.lists.several": {
+      "pro": "Elegiste {n} archivos de culto. Cada uno se convierte en un orden del culto propio. Una canción que está en más de uno se añade una sola vez.",
+      "simple": "Elegiste {n} archivos de culto. Cada uno se convierte en su propia lista. Una canción que está en más de uno se añade una sola vez."
+    },
+    "more.lists.made": {
+      "pro": "{n} órdenes del culto están listos: {names}.",
+      "simple": "{n} listas están listas: {names}."
+    },
+    "more.capo.label": {
+      "pro": "Cejilla",
+      "simple": "Cejilla"
+    },
+    "more.capo.none": {
+      "pro": "Sin cejilla",
+      "simple": "Ninguna"
+    },
+    "more.capo.fret": {
+      "pro": "Traste {n}",
+      "simple": "Traste {n}"
+    },
+    "more.capo.shapes": {
+      "pro": "La guitarra toca posiciones de {key}",
+      "simple": "La guitarra toca como si fuera en {key}"
+    },
+    "more.capo.hint": {
+      "pro": "La pantalla de los cantantes y las hojas impresas muestran la cejilla junto al tono.",
+      "simple": "La banda ve la cejilla junto al tono."
+    },
+    "more.stage.capo": {
+      "pro": "Cejilla {n} · posiciones de {key}",
+      "simple": "Cejilla {n} · posiciones de {key}"
+    },
+    "more.stage.style": {
+      "pro": "Escribir los acordes como",
+      "simple": "Mostrar los acordes como"
+    },
+    "more.stage.letters": {
+      "pro": "Nombres de acordes (G, Am7)",
+      "simple": "Nombres de acordes (G, Am7)"
+    },
+    "more.stage.numbers": {
+      "pro": "Números de Nashville (1, 2m7)",
+      "simple": "Números (1, 2m7)"
+    },
+    "more.stage.capoShapes": {
+      "pro": "En canciones con cejilla, mostrar las posiciones que toca el guitarrista",
+      "simple": "Cuando una canción lleva cejilla, mostrar los acordes que pone el guitarrista"
+    },
+    "more.chart.button": {
+      "pro": "Hoja de acordes…",
+      "simple": "Imprimir los acordes…"
+    },
+    "more.chart.title": {
+      "pro": "Hoja de acordes",
+      "simple": "Acordes en papel"
+    },
+    "more.chart.intro": {
+      "pro": "Una página para la banda, en el tono en que tocan. Incluye los cambios sin guardar del editor.",
+      "simple": "Una página para la banda, en el tono en que tocan."
+    },
+    "more.chart.style": {
+      "pro": "Acordes",
+      "simple": "Acordes"
+    },
+    "more.chart.capoShapes": {
+      "pro": "Cejilla {n}: escribir las posiciones de {key}",
+      "simple": "Cejilla {n}: escribir los acordes que pone la guitarra"
+    },
+    "more.chart.columns": {
+      "pro": "Dos columnas",
+      "simple": "Dos columnas"
+    },
+    "more.chart.size": {
+      "pro": "Tamaño del texto",
+      "simple": "Tamaño de las palabras"
+    },
+    "more.chart.print": {
+      "pro": "Imprimir…",
+      "simple": "Imprimir…"
+    },
+    "more.chart.pdf": {
+      "pro": "Guardar como PDF…",
+      "simple": "Guardar como un PDF…"
+    },
+    "more.chart.saved": {
+      "pro": "Guardado: {file}",
+      "simple": "Guardado: {file}"
+    },
+    "more.chart.printed": {
+      "pro": "Enviado a la impresora.",
+      "simple": "Enviado a la impresora."
+    },
+    "more.chart.failed": {
+      "pro": "No se pudo crear la hoja. {detail}",
+      "simple": "Eso no funcionó. {detail}"
+    },
+    "more.chart.noKey": {
+      "pro": "Los números necesitan un tono. Escribe primero el tono en el editor.",
+      "simple": "Para mostrar números, escribe primero el tono junto a los acordes."
+    },
+    "more.chart.saveTitle": {
+      "pro": "Guardar hoja de acordes",
+      "simple": "Guardar los acordes"
+    },
+    "more.chart.fileWord": {
+      "pro": "acordes",
+      "simple": "acordes"
+    },
+    "more.chart.labelKey": {
+      "pro": "Tono {key}",
+      "simple": "Tono {key}"
+    },
+    "more.chart.labelCapo": {
+      "pro": "Cejilla {n}",
+      "simple": "Cejilla {n}"
+    },
+    "more.chart.labelShapes": {
+      "pro": "posiciones de {key}",
+      "simple": "posiciones de {key}"
+    },
+    "more.chart.labelNumbers": {
+      "pro": "Números de Nashville",
+      "simple": "números"
+    },
+    "more.chart.labelOrder": {
+      "pro": "Orden",
+      "simple": "Orden"
+    },
+    "more.chart.labelCcli": {
+      "pro": "Número de canción CCLI {n}",
+      "simple": "Número de canción CCLI {n}"
+    },
+    "help.more.title": {
+      "pro": "Cejilla, acordes con números y hojas de acordes impresas",
+      "simple": "Cejilla, acordes con números y acordes en papel"
     }
   }
 }

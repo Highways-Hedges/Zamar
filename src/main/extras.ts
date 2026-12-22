@@ -22,6 +22,7 @@ import {
 } from '../shared/types'
 import { cleanTransitions, fallbackTransitions, type TransitionSettings } from '../shared/transitions'
 import { buildSteps } from '../shared/transitions/units'
+import { transitionsFor } from '../shared/next/edit-fx'
 import { checkContrast, type Rgb } from '../shared/contrast'
 import { mimeOf } from '../shared/media'
 import { getSetting, setSetting, type Library } from './library'
@@ -102,7 +103,9 @@ export class Extras {
 
   /** What the screens actually play: the chosen settings, or plain fades on a computer that cannot keep up. */
   private playing(): TransitionSettings {
-    const t = this.transitions()
+    // A slide with its own word effect plays that one (src/shared/next/edit-fx.ts).
+    const air = this.d.live.onAir()
+    const t = transitionsFor(this.transitions(), air.item?.slides[air.index]?.content)
     return this.slow && t.fallback ? fallbackTransitions(t) : t
   }
 
@@ -144,7 +147,7 @@ export class Extras {
   // ---- frames
 
   /** How many lines of a slide wait for a press of Next. */
-  steps = (slide: Slide['content'] | undefined): number => buildSteps(slide, this.transitions().effect)
+  steps = (slide: Slide['content'] | undefined): number => buildSteps(slide, transitionsFor(this.transitions(), slide).effect)
 
   contrast(): ContrastReport {
     const th = this.d.theme()

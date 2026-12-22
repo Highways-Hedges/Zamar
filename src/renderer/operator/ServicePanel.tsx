@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ServiceItem } from '../../shared/types'
 import { isBlankText } from '../../shared/v1a'
 import { useUi } from './ui'
 import { Need } from './later/roles'
+import { ListHeading } from './next/edit/ListUndo'
 
 interface Props {
   items: ServiceItem[]
@@ -44,10 +45,20 @@ export function ServicePanel({ items, selectedId, liveId, onPick, onMove, onRemo
     setDragId(null)
     setDropAt(null)
   }
+  // The picked item changed underneath (an undo, or its own effect was set): pick it again so its slides are rebuilt.
+  const pickedRef = useRef<{ id: number; ref: string } | null>(null)
+  useEffect(() => {
+    const it = selectedId === null ? undefined : items.find((x) => x.id === selectedId)
+    const now = it ? { id: it.id, ref: JSON.stringify(it.ref) } : null
+    const was = pickedRef.current
+    pickedRef.current = now
+    if (it && now && was && was.id === now.id && was.ref !== now.ref) onPick(it)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, selectedId])
   const line = <div aria-hidden="true" style={{ height: 3, margin: '-2px 0', borderRadius: 2, background: 'var(--live)' }} />
   return (
     <section>
-      <h2 className="h2">{t('service.title')}</h2>
+      <ListHeading title={t('service.title')} />
       {!items.length ? <div className="hint">{t('service.empty')}</div> : null}
       <div className="list" onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setDropAt(null)}>
         {items.map((it, i) => (

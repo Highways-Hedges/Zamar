@@ -12,6 +12,7 @@ import type { TestPatternId } from './v2/backrow'
 import type { CameraFrame, CameraState } from './v2/ndi'
 import type { SongUseApi } from './song-usage'
 import type { TextItemRef, V1aApi } from './v1a'
+import type { ItemFx, OwnEffect } from './next/edit-fx'
 
 export interface Song {
   id: number
@@ -82,6 +83,8 @@ export type SlideContent =
       second?: string
       /** How the second language sits: under each line, or all together under the first. */
       secondLayout?: 'lines' | 'block'
+      /** This slide's own word effect, in place of the one from Settings (src/shared/next/edit-fx.ts). */
+      fx?: OwnEffect
     }
   | {
       kind: 'bible'
@@ -96,6 +99,8 @@ export type SlideContent =
       columns?: boolean
       /** The first Bible's short name, shown at the top of its column. */
       abbreviation?: string
+      /** This slide's own word effect, in place of the one from Settings. */
+      fx?: OwnEffect
     }
   /** A full-screen picture. file is a name inside the library's media folder. */
   | { kind: 'image'; file: string; /** 0 to 80: how much to darken it. */ dim?: number; /** Small credit line, e.g. the photographer and licence. */ credit?: string }
@@ -133,6 +138,8 @@ export interface MediaItemRef {
 /** A saved look (src/shared/v1a.ts) used for this one item instead of the usual look. */
 export interface ItemLook {
   look?: string
+  /** Own word effects for this one place in a service list (typed words, Bible passages). */
+  fx?: ItemFx
 }
 
 export type ItemRef = (SongItemRef | BibleItemRef | MediaItemRef | PresentationItemRef | TextItemRef) & ItemLook
@@ -301,6 +308,8 @@ export interface Theme {
   logoWhite?: boolean
   /** Right-to-left words (Arabic, Hebrew, Urdu, Persian): 'auto' finds out line by line. Default auto. */
   rtl?: 'auto' | 'on' | 'off'
+  /** The look's accent colour, e.g. "#F2A33A": effects that recolour words use it. Left out = Zamar's gold. */
+  accent?: string
 }
 
 export const DEFAULT_THEME: Theme = {

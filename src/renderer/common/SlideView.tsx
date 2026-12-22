@@ -8,6 +8,7 @@ import { mediaUrl } from '../../shared/media'
 import { NO_TRANSITIONS, type TransitionSettings, type WordEffectSpec } from '../../shared/transitions'
 import { TransitionLayer } from './TransitionLayer'
 import { useWordEffect } from './useWordEffect'
+import { withAccent } from '../../shared/next/edit-fx'
 import { cleanOutline, outlineShadow, WHITE_LOGO_FILTER } from '../../shared/v1a'
 import { letters } from '../../shared/transitions/units'
 
@@ -267,7 +268,7 @@ function FixedSlide({
           logoCentred={box?.horizontal === 'center'}
           layout={layout}
           band={band}
-          effect={effectOn ? tr.effect : null}
+          effect={effectOn ? withAccent(tr.effect, theme) : null}
           build={build}
         />
       )

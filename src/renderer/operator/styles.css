@@ -60,7 +60,8 @@ a { color: var(--link); }
 .body { flex: 1; display: flex; min-height: 0; }
 .left { width: 300px; flex: none; display: flex; flex-direction: column; background: var(--panel); border-right: 1px solid var(--line); min-height: 0; }
 .center { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 16px; gap: 12px; overflow: auto; }
-.right { width: 340px; flex: none; display: flex; flex-direction: column; gap: 16px; padding: 16px; background: var(--panel); border-left: 1px solid var(--line); overflow: auto; }
+.right { width: 340px; flex: none; display: flex; flex-direction: column; gap: 16px; padding: 16px; background: var(--panel); border-left: 1px solid var(--line); overflow: auto; scrollbar-gutter: stable; }
+/* The gutter is kept so the column never flickers between "needs a scrollbar" and "does not" (the live copy's height follows its width). */
 
 .tabs { display: flex; padding: 10px 10px 0; gap: 4px; }
 .tab { flex: 1; padding: 9px 0; border: none; border-radius: 6px 6px 0 0; background: transparent; color: var(--muted); font-weight: 600; }

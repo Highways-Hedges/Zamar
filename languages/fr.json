@@ -4828,6 +4828,1226 @@
     "stage2.key": {
       "pro": "Tonalité {key}",
       "simple": "Tonalité {key}"
+    },
+    "bring.appsHint": {
+      "pro": "OpenLP, FreeShow, EasyWorship 6 et 7, ProPresenter 4 à 7 : chants et déroulés de culte entiers",
+      "simple": "Chants et listes de culte entières venant d'OpenLP, FreeShow, EasyWorship et ProPresenter"
+    },
+    "bring.appsHelp": {
+      "pro": "Déroulés de culte : fichier de service OpenLP (.osz), projet FreeShow (.project), liste ProPresenter (.proPlaylist), programme EasyWorship (.ewsx). Chants seulement : songs.sqlite d'OpenLP, Songs.db avec SongWords.db d'EasyWorship, .pro, .pro6 ou .proBundle de ProPresenter, .show de FreeShow.",
+      "simple": "Choisissez le fichier du culte enregistré depuis l'autre logiciel. Ses chants, ses versets et ses images viennent avec."
+    },
+    "bring.listTitle": {
+      "pro": "Deviendra le déroulé de culte « {name} » ({n} éléments)",
+      "simple": "Vous obtenez une liste pour le culte appelée « {name} » ({n} parties)"
+    },
+    "bring.kind.song": {
+      "pro": "Chant",
+      "simple": "Chant"
+    },
+    "bring.kind.bible": {
+      "pro": "Passage biblique",
+      "simple": "Versets"
+    },
+    "bring.kind.image": {
+      "pro": "Image",
+      "simple": "Image"
+    },
+    "bring.kind.video": {
+      "pro": "Vidéo",
+      "simple": "Vidéo"
+    },
+    "bring.kind.audio": {
+      "pro": "Son",
+      "simple": "Son"
+    },
+    "bring.kind.text": {
+      "pro": "Diapositives de texte",
+      "simple": "Paroles tapées"
+    },
+    "bring.passage.same": {
+      "pro": "Depuis {bible} dans Zamar",
+      "simple": "Utilise {bible} dans Zamar"
+    },
+    "bring.passage.typed": {
+      "pro": "Zamar n'a pas cette Bible : le passage arrive en diapositives de texte, avec les mots tels qu'ils étaient",
+      "simple": "Zamar n'a pas cette Bible. Les mots arrivent tels qu'ils étaient."
+    },
+    "bring.passage.other": {
+      "pro": "Bible absente de Zamar et pas de texte dans le fichier : utilise {bible}",
+      "simple": "Zamar n'a pas cette Bible, il utilise donc {bible}"
+    },
+    "bring.songUnticked": {
+      "pro": "Décoché ci-dessous : laissé hors du déroulé de culte",
+      "simple": "Pas coché ci-dessous, donc laissé hors de la liste"
+    },
+    "bring.skipped": {
+      "pro": "Ne peuvent pas venir : {names}",
+      "simple": "Ces parties ne peuvent pas venir : {names}"
+    },
+    "bring.skippedWhy": {
+      "pro": "Fichiers PowerPoint, pages web, et images ou vidéos qui n'étaient pas enregistrées dans le fichier. Ajoutez-les ensuite dans Zamar.",
+      "simple": "Ce sont des diaporamas, des pages web ou des images qui ne sont pas dans le fichier. Ajoutez-les vous-même ensuite."
+    },
+    "bring.backgrounds": {
+      "pro": "{n} images et vidéos de fond du fichier sont ajoutées aux Médias.",
+      "simple": "{n} images et vidéos de fond du fichier sont ajoutées à vos images."
+    },
+    "bring.listOnly": {
+      "pro": "Ce culte n'a aucun chant à importer. Ses autres éléments forment quand même un déroulé de culte.",
+      "simple": "Il n'y a pas de chants dans ce fichier. Les autres parties forment quand même une liste."
+    },
+    "bring.commitList": {
+      "pro": "Importer le déroulé de culte",
+      "simple": "Ajouter la liste"
+    },
+    "bring.made": {
+      "pro": "Le déroulé de culte « {name} » est prêt, chaque élément à sa place.",
+      "simple": "Votre liste « {name} » est prête, chaque partie à sa place."
+    },
+    "bring.mediaAdded": {
+      "pro": "{n} images et vidéos ont été ajoutées aux Médias.",
+      "simple": "{n} images et vidéos ont été ajoutées à vos images."
+    },
+    "help.bring2.title": {
+      "pro": "Déroulés de culte venant d'autres logiciels",
+      "simple": "Reprendre un culte entier d'un autre logiciel"
+    },
+    "edit.undo": {
+      "pro": "Annuler",
+      "simple": "Annuler"
+    },
+    "edit.redo": {
+      "pro": "Rétablir",
+      "simple": "Rétablir"
+    },
+    "edit.undo.hint": {
+      "pro": "Annuler : {what} ({key}+Z)",
+      "simple": "Revenir en arrière : {what} ({key}+Z)"
+    },
+    "edit.redo.hint": {
+      "pro": "Rétablir : {what} ({key}+Shift+Z)",
+      "simple": "Refaire : {what} ({key}+Shift+Z)"
+    },
+    "edit.undo.nothing": {
+      "pro": "Rien à annuler dans ce déroulé de culte",
+      "simple": "Rien à annuler dans la liste du jour"
+    },
+    "edit.redo.nothing": {
+      "pro": "Rien à rétablir",
+      "simple": "Rien à refaire"
+    },
+    "edit.did.add": {
+      "pro": "ajout de « {title} »",
+      "simple": "ajout de « {title} »"
+    },
+    "edit.did.remove": {
+      "pro": "retrait de « {title} »",
+      "simple": "retrait de « {title} »"
+    },
+    "edit.did.move": {
+      "pro": "déplacement de « {title} »",
+      "simple": "déplacement de « {title} »"
+    },
+    "edit.did.change": {
+      "pro": "modification de « {title} »",
+      "simple": "modification de « {title} »"
+    },
+    "edit.did.many": {
+      "pro": "plusieurs changements",
+      "simple": "plusieurs changements"
+    },
+    "edit.undo.done": {
+      "pro": "Annulé : {what}",
+      "simple": "Annulé : {what}"
+    },
+    "edit.redo.done": {
+      "pro": "Rétabli : {what}",
+      "simple": "Refait : {what}"
+    },
+    "edit.undo.locked": {
+      "pro": "Le verrou du dimanche est activé, rien ne peut donc être retiré du déroulé de culte. Déverrouillez d'abord.",
+      "simple": "Le verrou du dimanche est activé, rien ne peut donc être retiré de la liste. Déverrouillez d'abord."
+    },
+    "edit.undo.refused": {
+      "pro": "Vous n'avez pas la permission de modifier le déroulé de culte.",
+      "simple": "Vous n'avez pas le droit de changer la liste."
+    },
+    "edit.find.open": {
+      "pro": "Rechercher et remplacer",
+      "simple": "Trouver et changer des mots"
+    },
+    "edit.find.openHint": {
+      "pro": "Rechercher et remplacer ({key}+F)",
+      "simple": "Trouver un mot dans ce chant et le changer ({key}+F)"
+    },
+    "edit.find.find": {
+      "pro": "Rechercher",
+      "simple": "Rechercher"
+    },
+    "edit.find.replace": {
+      "pro": "Remplacer par",
+      "simple": "Changer en"
+    },
+    "edit.find.count": {
+      "pro": "{n} sur {total}",
+      "simple": "{n} sur {total}"
+    },
+    "edit.find.none": {
+      "pro": "Introuvable",
+      "simple": "Pas dans ce chant"
+    },
+    "edit.find.prev": {
+      "pro": "Précédent",
+      "simple": "Précédent"
+    },
+    "edit.find.next": {
+      "pro": "Suivant",
+      "simple": "Suivant"
+    },
+    "edit.find.one": {
+      "pro": "Remplacer",
+      "simple": "Changer celui-ci"
+    },
+    "edit.find.all": {
+      "pro": "Tout remplacer",
+      "simple": "Tout changer"
+    },
+    "edit.find.case": {
+      "pro": "Respecter la casse",
+      "simple": "Les majuscules doivent correspondre"
+    },
+    "edit.find.whole": {
+      "pro": "Mots entiers",
+      "simple": "Mots entiers seulement"
+    },
+    "edit.find.done": {
+      "pro": "{n} remplacés. Annuler les ramène.",
+      "simple": "{n} changés. Annuler les ramène."
+    },
+    "edit.find.close": {
+      "pro": "Fermer",
+      "simple": "Fermer"
+    },
+    "edit.fx.button": {
+      "pro": "Effet",
+      "simple": "Effet sur les paroles"
+    },
+    "edit.fx.buttonHint": {
+      "pro": "Donner à cet élément, ou à certaines de ses diapositives, son propre effet sur les paroles",
+      "simple": "Choisissez comment les paroles arrivent, juste pour celui-ci"
+    },
+    "edit.fx.title": {
+      "pro": "Effet sur les paroles pour « {title} »",
+      "simple": "Comment les paroles arrivent dans « {title} »"
+    },
+    "edit.fx.introLibrary": {
+      "pro": "Enregistré avec cet élément, il s'applique donc partout où il est affiché. La vitesse vient de Réglages, Transitions. Tout le reste garde l'effet des Réglages.",
+      "simple": "Ce choix est gardé chaque fois que vous affichez celui-ci. Tout le reste demeure comme dans les Réglages."
+    },
+    "edit.fx.introList": {
+      "pro": "Enregistré avec cet élément dans ce déroulé de culte. La vitesse vient de Réglages, Transitions. Tout le reste garde l'effet des Réglages.",
+      "simple": "Ce choix est gardé avec cet élément dans la liste du jour. Tout le reste demeure comme dans les Réglages."
+    },
+    "edit.fx.whole": {
+      "pro": "Tout l'élément",
+      "simple": "Toutes les diapositives"
+    },
+    "edit.fx.usual": {
+      "pro": "Comme dans les Réglages ({name})",
+      "simple": "L'habituel ({name})"
+    },
+    "edit.fx.asWhole": {
+      "pro": "Comme tout l'élément ({name})",
+      "simple": "Comme les autres ({name})"
+    },
+    "edit.fx.none": {
+      "pro": "Aucun effet",
+      "simple": "Aucun effet"
+    },
+    "edit.fx.slides": {
+      "pro": "Diapositives une par une",
+      "simple": "Une seule diapositive"
+    },
+    "edit.fx.slidesHint": {
+      "pro": "Le choix propre à une diapositive l'emporte sur celui de tout l'élément.",
+      "simple": "Pratique pour les points de la prédication : choisissez Machine à écrire pour une diapositive et laissez le reste."
+    },
+    "edit.fx.by": {
+      "pro": "Animer",
+      "simple": "Faire arriver"
+    },
+    "edit.fx.byUsual": {
+      "pro": "Comme l'effet le propose",
+      "simple": "De la façon habituelle"
+    },
+    "edit.fx.color": {
+      "pro": "Couleur",
+      "simple": "Couleur"
+    },
+    "edit.fx.colorAccent": {
+      "pro": "Utiliser la couleur d'accent",
+      "simple": "Utiliser la couleur d'accent"
+    },
+    "edit.fx.clear": {
+      "pro": "Tout effacer",
+      "simple": "Revenir à l'habituel partout"
+    },
+    "edit.fx.play": {
+      "pro": "Lire",
+      "simple": "Montrez-moi"
+    },
+    "edit.fx.locked": {
+      "pro": "Le verrou du dimanche est activé, les chants ne peuvent donc pas être modifiés. Déverrouillez d'abord.",
+      "simple": "Le verrou du dimanche est activé, les chants ne peuvent donc pas être modifiés. Déverrouillez d'abord."
+    },
+    "edit.fx.refused": {
+      "pro": "Vous n'avez pas la permission de modifier ceci.",
+      "simple": "Vous n'avez pas le droit de changer ceci."
+    },
+    "edit.accent.title": {
+      "pro": "Couleur d'accent",
+      "simple": "Couleur d'accent"
+    },
+    "edit.accent.hint": {
+      "pro": "Une couleur de plus qui appartient au thème. Les effets qui recolorent le texte (Couleur de police, Couleur de remplissage, Soulignement, Vague de couleur…) l'utilisent, sauf si l'effet a sa propre couleur, et chaque thème enregistré garde la sienne.",
+      "simple": "Une couleur de plus qui va avec votre apparence. Les effets qui colorent les paroles l'utilisent. Chaque apparence enregistrée garde la sienne."
+    },
+    "edit.accent.pick": {
+      "pro": "Couleur d'accent",
+      "simple": "Choisir la couleur"
+    },
+    "edit.accent.gold": {
+      "pro": "Utiliser le doré de Zamar",
+      "simple": "Revenir au doré de Zamar"
+    },
+    "edit.accent.isGold": {
+      "pro": "Doré de Zamar (par défaut)",
+      "simple": "Doré de Zamar"
+    },
+    "edit.accent.sample": {
+      "pro": "Exemple : Couleur de remplissage",
+      "simple": "L'aspect d'une ligne mise en valeur"
+    },
+    "edit.accent.sampleText": {
+      "pro": "Grâce infinie de notre Dieu",
+      "simple": "Grâce infinie de notre Dieu"
+    },
+    "help.listundo.title": {
+      "pro": "Annuler et rétablir dans le déroulé de culte",
+      "simple": "Annuler un changement dans la liste du jour"
+    },
+    "help.findreplace.title": {
+      "pro": "Rechercher et remplacer dans un chant",
+      "simple": "Trouver un mot dans un chant et le changer"
+    },
+    "help.ownfx.title": {
+      "pro": "Un effet pour un chant ou une diapositive",
+      "simple": "Un effet sur les paroles pour un seul chant ou une seule diapositive"
+    },
+    "help.accent.title": {
+      "pro": "Couleur d'accent",
+      "simple": "La couleur d'accent"
+    },
+    "singers.versions.title": {
+      "pro": "Écran de scène : versions de la Bible",
+      "simple": "Écran des chanteurs : versions de la Bible"
+    },
+    "singers.versions.label": {
+      "pro": "Quand un passage montre deux ou trois versions",
+      "simple": "Quand un verset est affiché dans deux ou trois Bibles"
+    },
+    "singers.versions.all": {
+      "pro": "Afficher toutes les versions, comme sur le projecteur",
+      "simple": "Les afficher toutes, comme sur le grand écran"
+    },
+    "singers.versions.first": {
+      "pro": "Afficher seulement la première version",
+      "simple": "Afficher seulement la première Bible"
+    },
+    "singers.versions.hint": {
+      "pro": "Chaque version se place sous son nom court. Elles suivent la disposition du passage : l'une sous l'autre ou côte à côte.",
+      "simple": "Chaque Bible se place sous son nom court, pour que le lecteur à l'avant trouve la sienne."
+    },
+    "singers.versions.off": {
+      "pro": "L'écran de scène est éteint. Activez-le ci-dessus pour utiliser ceci.",
+      "simple": "L'écran des chanteurs est éteint. Activez-le ci-dessus pour utiliser ceci."
+    },
+    "scriptfont.title": {
+      "pro": "Polices par écriture",
+      "simple": "Polices pour votre langue"
+    },
+    "scriptfont.hint": {
+      "pro": "Choisissez une écriture pour voir chaque police dans celle-ci, puis prenez-en une pour les diapositives. Les signes qui manquent à une police sont pris dans la police intégrée de Zamar pour cette écriture.",
+      "simple": "Choisissez votre langue pour voir comment chaque police l'écrit. Prenez ensuite celle qui vous plaît pour les diapositives."
+    },
+    "scriptfont.script": {
+      "pro": "Écriture",
+      "simple": "Langue"
+    },
+    "scriptfont.own": {
+      "pro": "Texte d'exemple",
+      "simple": "Ou tapez vos propres mots"
+    },
+    "scriptfont.ownHint": {
+      "pro": "Laissez vide pour l'exemple intégré",
+      "simple": "Laissez vide pour voir un verset"
+    },
+    "scriptfont.only": {
+      "pro": "Seulement les polices qui couvrent cette écriture",
+      "simple": "Seulement les polices qui ont ces lettres"
+    },
+    "scriptfont.use": {
+      "pro": "Utiliser",
+      "simple": "Utiliser cette police"
+    },
+    "scriptfont.inUse": {
+      "pro": "Utilisée",
+      "simple": "Utilisée en ce moment"
+    },
+    "scriptfont.builtIn": {
+      "pro": "Intégrée",
+      "simple": "Fournie avec Zamar"
+    },
+    "scriptfont.thisComputer": {
+      "pro": "Installée sur cet ordinateur",
+      "simple": "Sur cet ordinateur seulement"
+    },
+    "scriptfont.lacks": {
+      "pro": "Pas de signes pour cette écriture : la police de remplacement est affichée",
+      "simple": "N'a pas ces lettres : une autre police les fournit"
+    },
+    "scriptfont.reading": {
+      "pro": "Analyse des polices installées…",
+      "simple": "Examen des polices de cet ordinateur…"
+    },
+    "scriptfont.count": {
+      "pro": "{n} polices",
+      "simple": "{n} polices"
+    },
+    "scriptfont.none": {
+      "pro": "Aucune police installée ne couvre cette écriture. Les polices intégrées ci-dessus marchent toujours.",
+      "simple": "Aucune police de cet ordinateur n'a ces lettres. Les polices de Zamar marchent toujours."
+    },
+    "scriptfont.more": {
+      "pro": "Afficher les {n}",
+      "simple": "Afficher les {n}"
+    },
+    "scriptfont.nastaliqNote": {
+      "pro": "Noto Nastaliq Urdu est fournie avec Zamar. Les lignes en ourdou reçoivent automatiquement un interligne plus grand, sur tous les écrans.",
+      "simple": "Noto Nastaliq Urdu est fournie avec Zamar. Elle écrit l'ourdou comme dans les livres en ourdou et donne plus de place à chaque ligne."
+    },
+    "scriptfont.saved": {
+      "pro": "Les diapositives utilisent maintenant {name}.",
+      "simple": "Les diapositives utilisent maintenant {name}."
+    },
+    "help.stagefonts.title": {
+      "pro": "Versions de la Bible sur l'écran de scène, ourdou et autres écritures",
+      "simple": "Bibles sur l'écran des chanteurs, ourdou et autres langues"
+    },
+    "keep.convert.title": {
+      "pro": "Anciens formats vidéo",
+      "simple": "Vieilles vidéos"
+    },
+    "keep.convert.explain": {
+      "pro": "Les vidéos dans d'anciens formats (.wmv, .avi, .mpg et semblables) ne sont pas lues par Zamar. Ajoutez-en une ici et Zamar en fait une copie MP4 lisible partout. Le fichier d'origine n'est pas modifié.",
+      "simple": "Certaines vieilles vidéos ne se lisent pas. Ajoutez-en une ici et Zamar en fait une copie lisible partout. Votre fichier n'est pas modifié."
+    },
+    "keep.convert.add": {
+      "pro": "+ Ajouter une vieille vidéo (WMV, AVI…) en MP4",
+      "simple": "+ Ajouter une vieille vidéo (WMV, AVI…)"
+    },
+    "keep.convert.addTitle": {
+      "pro": "Choisir les vidéos à convertir en MP4",
+      "simple": "Choisir les vieilles vidéos"
+    },
+    "keep.convert.fileKind": {
+      "pro": "Vidéos",
+      "simple": "Vidéos"
+    },
+    "keep.convert.added": {
+      "pro": "Converties et ajoutées : {n}. Elles sont dans Médias.",
+      "simple": "Ajoutées : {n}. Elles sont dans Images."
+    },
+    "keep.convert.addFailed": {
+      "pro": "« {name} » n'a pas pu être convertie. {detail}",
+      "simple": "« {name} » n'a pas pu être ajoutée. {detail}"
+    },
+    "keep.convert.listTitle": {
+      "pro": "Déjà dans Zamar et encore dans un ancien format :",
+      "simple": "Vieilles vidéos déjà dans Zamar :"
+    },
+    "keep.convert.row": {
+      "pro": "{name} · {ext} · {size}",
+      "simple": "{name} · {ext} · {size}"
+    },
+    "keep.convert.button": {
+      "pro": "Convertir en MP4",
+      "simple": "Réparer cette vidéo"
+    },
+    "keep.convert.needTool": {
+      "pro": "La conversion a besoin de l'outil vidéo (ffmpeg) : un téléchargement unique de {size}, le même outil que pour la diffusion. Ensuite, cela marche hors ligne.",
+      "simple": "Zamar a d'abord besoin de son outil vidéo ({size}). Il est téléchargé une seule fois sur Internet. Ensuite, plus besoin d'Internet."
+    },
+    "keep.convert.getTool": {
+      "pro": "Télécharger l'outil vidéo",
+      "simple": "Obtenir l'outil vidéo"
+    },
+    "keep.convert.gettingTool": {
+      "pro": "Téléchargement de l'outil vidéo… {n}%",
+      "simple": "Récupération de l'outil vidéo… {n}%"
+    },
+    "keep.convert.toolFailed": {
+      "pro": "L'outil vidéo n'a pas pu être téléchargé. Vérifiez la connexion Internet et réessayez.",
+      "simple": "L'outil vidéo n'a pas pu être récupéré. Vérifiez Internet et réessayez."
+    },
+    "keep.convert.noBuild": {
+      "pro": "Il n'existe pas d'outil vidéo pour ce type d'ordinateur.",
+      "simple": "Il n'existe pas d'outil vidéo pour ce type d'ordinateur."
+    },
+    "keep.convert.starting": {
+      "pro": "Conversion…",
+      "simple": "En cours…"
+    },
+    "keep.convert.working": {
+      "pro": "Conversion… {n}%",
+      "simple": "En cours… {n}%"
+    },
+    "keep.convert.cancel": {
+      "pro": "Arrêter",
+      "simple": "Arrêter"
+    },
+    "keep.convert.done": {
+      "pro": "C'est maintenant un MP4. L'original est conservé.",
+      "simple": "Terminé. Elle se lit maintenant."
+    },
+    "keep.convert.failed": {
+      "pro": "Cette vidéo n'a pas pu être convertie. {detail}",
+      "simple": "Cette vidéo n'a pas pu être réparée. {detail}"
+    },
+    "keep.convert.space": {
+      "pro": "Pas assez d'espace disque libre pour convertir cette vidéo.",
+      "simple": "Cet ordinateur est trop plein pour réparer cette vidéo."
+    },
+    "keep.convert.busy": {
+      "pro": "Une autre vidéo est en cours de conversion. Attendez qu'elle soit finie.",
+      "simple": "Une autre vidéo est en cours de réparation. Attendez qu'elle soit finie."
+    },
+    "keep.convert.missing": {
+      "pro": "Le fichier vidéo est introuvable.",
+      "simple": "Ce fichier vidéo est perdu."
+    },
+    "keep.convert.stopped": {
+      "pro": "Arrêté. Rien n'a été modifié.",
+      "simple": "Arrêté. Rien n'a été modifié."
+    },
+    "keep.backup.now": {
+      "pro": "Sauvegarder maintenant",
+      "simple": "Faire une copie de sécurité maintenant"
+    },
+    "keep.backup.done": {
+      "pro": "Sauvegarde faite à {time}.",
+      "simple": "Une copie de sécurité a été faite à {time}."
+    },
+    "keep.backup.kindManual": {
+      "pro": "(faite à la main)",
+      "simple": "(faite à la main)"
+    },
+    "keep.backup.kindUsb": {
+      "pro": "(depuis une clé USB)",
+      "simple": "(depuis une clé USB)"
+    },
+    "keep.usb.button": {
+      "pro": "Copier la sauvegarde sur une clé USB…",
+      "simple": "Copier sur une clé USB…"
+    },
+    "keep.usb.explain": {
+      "pro": "Fait une nouvelle sauvegarde dans un dossier daté à l'intérieur de « Zamar backups » sur la clé, puis relit chaque fichier pour être sûr. Rien de ce qui est déjà sur la clé n'est modifié.",
+      "simple": "Met une copie fraîche de vos chants sur la clé et la vérifie. Rien de ce qui est déjà sur la clé n'est modifié."
+    },
+    "keep.usb.noDrives": {
+      "pro": "Aucune clé USB trouvée. Branchez-en une et cherchez à nouveau, ou choisissez un dossier.",
+      "simple": "Aucune clé USB trouvée. Branchez-en une et cherchez à nouveau, ou choisissez un dossier."
+    },
+    "keep.usb.look": {
+      "pro": "Chercher à nouveau",
+      "simple": "Chercher à nouveau"
+    },
+    "keep.usb.choose": {
+      "pro": "Choisir un dossier…",
+      "simple": "Choisir un dossier…"
+    },
+    "keep.usb.drive": {
+      "pro": "{name} · {free} libres",
+      "simple": "{name} · {free} libres"
+    },
+    "keep.usb.copyHere": {
+      "pro": "Copier ici",
+      "simple": "Copier ici"
+    },
+    "keep.usb.dataOnly": {
+      "pro": "Chants, cultes et réglages : {size}",
+      "simple": "Chants, listes et réglages : {size}"
+    },
+    "keep.usb.withMedia": {
+      "pro": "Inclure les images, les vidéos et le son ({size})",
+      "simple": "Copier aussi les images, les vidéos et le son ({size})"
+    },
+    "keep.usb.copying": {
+      "pro": "Copie… {n}%",
+      "simple": "Copie… {n}%"
+    },
+    "keep.usb.checking": {
+      "pro": "Vérification de la copie… {n}%",
+      "simple": "Contrôle de la copie… {n}%"
+    },
+    "keep.usb.done": {
+      "pro": "Copié et vérifié : {files} fichiers, {size}, dans {folder}. Éjectez la clé avant de la retirer.",
+      "simple": "Copié et contrôlé ({size}). C'est dans {folder}. Éjectez la clé avant de la retirer."
+    },
+    "keep.usb.space": {
+      "pro": "Il n'y a pas assez de place sur cette clé.",
+      "simple": "Il n'y a pas assez de place sur cette clé."
+    },
+    "keep.usb.notWritable": {
+      "pro": "Zamar ne peut pas écrire sur cette clé. Elle est peut-être verrouillée ou en lecture seule.",
+      "simple": "Zamar ne peut pas enregistrer sur cette clé. Elle est peut-être verrouillée."
+    },
+    "keep.usb.failed": {
+      "pro": "La copie n'est pas arrivée entière, elle a donc été retirée. Réessayez, ou prenez une autre clé. {detail}",
+      "simple": "La copie n'est pas arrivée entière, elle a donc été retirée. Réessayez, ou prenez une autre clé. {detail}"
+    },
+    "keep.usb.pickTitle": {
+      "pro": "Choisir où copier la sauvegarde",
+      "simple": "Choisir où va la copie de sécurité"
+    },
+    "keep.usb.use": {
+      "pro": "Utiliser une sauvegarde d'une clé USB…",
+      "simple": "Utiliser une copie d'une clé USB…"
+    },
+    "keep.usb.useTitle": {
+      "pro": "Choisissez le fichier zamar.db dans le dossier de sauvegarde",
+      "simple": "Choisissez le fichier zamar.db dans le dossier de sauvegarde"
+    },
+    "keep.usb.fileKind": {
+      "pro": "Sauvegarde Zamar",
+      "simple": "Sauvegarde Zamar"
+    },
+    "keep.usb.used": {
+      "pro": "Ajoutée à la liste ci-dessous. Images et vidéos ajoutées : {n}.",
+      "simple": "Elle est maintenant dans la liste ci-dessous. Images et vidéos ajoutées : {n}."
+    },
+    "keep.usb.broken": {
+      "pro": "Ce fichier n'est pas une sauvegarde Zamar, ou il est abîmé.",
+      "simple": "Ce fichier n'est pas une sauvegarde Zamar, ou il est abîmé."
+    },
+    "keep.usb.newer": {
+      "pro": "Cette sauvegarde a été faite par un Zamar plus récent. Installez d'abord le dernier Zamar.",
+      "simple": "Cette sauvegarde a été faite par un Zamar plus récent. Installez d'abord le dernier Zamar."
+    },
+    "keep.song.button": {
+      "pro": "Restaurer un chant…",
+      "simple": "Récupérer un chant…"
+    },
+    "keep.song.explain": {
+      "pro": "Choisissez une sauvegarde, puis un chant. Seul ce chant est restauré ; tout le reste demeure tel quel, et Zamar ne redémarre pas.",
+      "simple": "Choisissez un jour, puis un chant. Seul ce chant revient. Tout le reste demeure tel quel."
+    },
+    "keep.song.pick": {
+      "pro": "Sauvegarde",
+      "simple": "Copier depuis"
+    },
+    "keep.song.find": {
+      "pro": "Trouver un chant",
+      "simple": "Trouver un chant"
+    },
+    "keep.song.none": {
+      "pro": "Tous les chants de cette sauvegarde sont identiques à ceux d'aujourd'hui. Essayez une sauvegarde plus ancienne.",
+      "simple": "Rien n'est différent dans cette copie. Essayez-en une plus ancienne."
+    },
+    "keep.song.same": {
+      "pro": "{n} autres chants n'ont pas changé depuis cette sauvegarde.",
+      "simple": "{n} autres chants sont les mêmes qu'aujourd'hui."
+    },
+    "keep.song.gone": {
+      "pro": "supprimé depuis",
+      "simple": "supprimé depuis ce jour"
+    },
+    "keep.song.changed": {
+      "pro": "modifié depuis",
+      "simple": "changé depuis ce jour"
+    },
+    "keep.song.use": {
+      "pro": "Restaurer",
+      "simple": "Récupérer"
+    },
+    "keep.song.added": {
+      "pro": "« {title} » est de retour dans vos chants.",
+      "simple": "« {title} » est de retour dans vos chants."
+    },
+    "keep.song.replaced": {
+      "pro": "« {title} » a retrouvé ses paroles d'avant. Les paroles qu'il avait jusqu'ici sont dans l'historique du chant.",
+      "simple": "« {title} » a retrouvé ses paroles d'avant."
+    },
+    "keep.song.failed": {
+      "pro": "Ce chant n'a pas pu être récupéré. Rien n'a été modifié.",
+      "simple": "Ce chant n'a pas pu être récupéré. Rien n'a été modifié."
+    },
+    "keep.auto.title": {
+      "pro": "Vérification automatique avant le culte",
+      "simple": "Vérifier tout seul avant le culte"
+    },
+    "keep.auto.on": {
+      "pro": "Lancer la vérification 30 minutes avant chaque culte",
+      "simple": "Tout vérifier 30 minutes avant chaque culte"
+    },
+    "keep.auto.hint": {
+      "pro": "Ne marche que si Zamar est ouvert et l'ordinateur éveillé. Elle vérifie le culte ouvert à ce moment-là.",
+      "simple": "Cela ne marche que si Zamar est ouvert et l'ordinateur éveillé. Zamar vérifie la liste ouverte à ce moment-là."
+    },
+    "keep.auto.day": {
+      "pro": "Jour",
+      "simple": "Jour"
+    },
+    "keep.auto.time": {
+      "pro": "Commence à",
+      "simple": "Commence à"
+    },
+    "keep.auto.add": {
+      "pro": "Ajouter une heure de culte",
+      "simple": "Ajouter une autre heure"
+    },
+    "keep.auto.remove": {
+      "pro": "Retirer",
+      "simple": "Retirer"
+    },
+    "keep.auto.noTimes": {
+      "pro": "Ajoutez d'abord une heure de culte.",
+      "simple": "Ajoutez d'abord une heure de culte."
+    },
+    "keep.auto.next": {
+      "pro": "Prochaine vérification : {when}",
+      "simple": "Prochaine vérification : {when}"
+    },
+    "keep.auto.ranTitle": {
+      "pro": "Vérification automatique pour le culte de {time}",
+      "simple": "Zamar a vérifié pour le culte de {time}"
+    },
+    "keep.auto.ranOk": {
+      "pro": "Vérifié pour le culte de {time} : prêt.",
+      "simple": "Zamar a vérifié pour le culte de {time}. Tout est prêt."
+    },
+    "keep.auto.noList": {
+      "pro": "Le culte de {time} commence bientôt, mais aucun culte n'est ouvert pour être vérifié.",
+      "simple": "Le culte de {time} commence bientôt, mais aucune liste n'est ouverte pour être vérifiée."
+    },
+    "keep.auto.failed": {
+      "pro": "La vérification automatique pour le culte de {time} n'a pas pu se faire. Ouvrez vous-même la vérification avant le culte.",
+      "simple": "Zamar n'a pas pu vérifier pour le culte de {time}. Appuyez vous-même sur « Vérifier avant le culte »."
+    },
+    "keep.auto.show": {
+      "pro": "Voir les détails",
+      "simple": "Montrez-moi"
+    },
+    "keep.auto.more": {
+      "pro": "Pour les autres corrections, ouvrez la vérification avant le culte.",
+      "simple": "Pour corriger le reste, appuyez sur « Vérifier avant le culte »."
+    },
+    "help.keep.title": {
+      "pro": "Vieilles vidéos, sauvegardes en plus et vérification automatique",
+      "simple": "Vieilles vidéos, copies de sécurité et vérification toute seule"
+    },
+    "guide.section": {
+      "pro": "Aide et premiers pas",
+      "simple": "Aide et premiers pas"
+    },
+    "guide.new.title": {
+      "pro": "Nouveautés de Zamar {version}",
+      "simple": "Nouveautés de Zamar {version}"
+    },
+    "guide.new.intro": {
+      "pro": "Zamar a été mis à jour. Voici ce qui a changé.",
+      "simple": "Zamar a été mis à jour. Voici ce qui est nouveau."
+    },
+    "guide.new.inVersion": {
+      "pro": "Nouveau dans la version {version}",
+      "simple": "Nouveau dans la version {version}"
+    },
+    "guide.new.ok": {
+      "pro": "Compris",
+      "simple": "Compris"
+    },
+    "guide.new.again": {
+      "pro": "À relire quand vous voulez : Aide, puis Nouveautés.",
+      "simple": "Vous pouvez relire ceci. Ouvrez l'Aide et appuyez sur Nouveautés."
+    },
+    "guide.new.open": {
+      "pro": "Nouveautés",
+      "simple": "Nouveautés"
+    },
+    "guide.new.openHint": {
+      "pro": "Ce qui a changé dans cette version de Zamar.",
+      "simple": "Ce qui est nouveau dans ce Zamar."
+    },
+    "guide.new.clicker.title": {
+      "pro": "Essayez votre télécommande avant le culte",
+      "simple": "Essayez votre télécommande avant le culte"
+    },
+    "guide.new.clicker.body": {
+      "pro": "Réglages, Raccourcis clavier propose un test de télécommande. Appuyez sur chaque bouton et Zamar dit ce qu'il fait. Un bouton que Zamar ne connaît pas se règle sur suivant, précédent ou noir en un appui.",
+      "simple": "Dans les Réglages, sous Touches du clavier, vous pouvez essayer votre télécommande. Appuyez sur chaque bouton et Zamar vous dit ce qu'il fait. Si un bouton ne fait rien, un appui le fait marcher."
+    },
+    "guide.new.tours.title": {
+      "pro": "Courtes visites des écrans Pro",
+      "simple": "Courtes visites des écrans en plus"
+    },
+    "guide.new.tours.body": {
+      "pro": "Trois visites d'une minute dans les Réglages présentent la télécommande sur téléphone, l'écran de scène et la sortie pour la diffusion. Elles montrent et expliquent seulement ; rien n'est modifié.",
+      "simple": "En Pro, les Réglages ont trois courtes visites : la télécommande sur téléphone, l'écran des chanteurs et le direct. Elles montrent et expliquent seulement. Rien n'est modifié."
+    },
+    "guide.new.translate.title": {
+      "pro": "Corriger une traduction dans Zamar",
+      "simple": "Corriger une traduction dans Zamar"
+    },
+    "guide.new.translate.body": {
+      "pro": "Les Réglages ont un éditeur de traduction : chaque phrase anglaise à côté de sa traduction. Les corrections sont enregistrées à la frappe, survivent aux mises à jour de la langue et s'exportent dans un petit fichier à renvoyer pour tout le monde.",
+      "simple": "Dans les Réglages, vous pouvez maintenant corriger Zamar dans votre langue. Vous voyez l'anglais et votre langue côte à côte. Vous pouvez enregistrer vos corrections dans un petit fichier et l'envoyer, pour que chaque église les reçoive."
+    },
+    "guide.new.lists.title": {
+      "pro": "Des cultes entiers depuis OpenLP, FreeShow et ProPresenter",
+      "simple": "Reprendre un culte entier d'un autre logiciel"
+    },
+    "guide.new.lists.body": {
+      "pro": "Sous « Ajouter des fichiers », « Autres logiciels de louange » ouvre maintenant un fichier de service OpenLP, un projet FreeShow ou une liste ProPresenter 7 comme un déroulé de culte tout prêt, comme les programmes EasyWorship. Chaque élément est montré avant tout enregistrement.",
+      "simple": "Sous « Ajouter des fichiers », vous pouvez maintenant ouvrir un culte entier enregistré depuis OpenLP, FreeShow ou ProPresenter. Zamar vous montre d'abord chaque partie, puis fait la liste pour vous."
+    },
+    "guide.new.passages.title": {
+      "pro": "Les passages bibliques et les fonds viennent aussi",
+      "simple": "Les versets et les fonds viennent aussi"
+    },
+    "guide.new.passages.body": {
+      "pro": "Les fichiers EasyWorship et ProPresenter apportent maintenant leurs passages bibliques dans le déroulé de culte et leurs images et vidéos de fond dans les Médias, pas seulement les chants.",
+      "simple": "Les fichiers d'EasyWorship et de ProPresenter apportent maintenant leurs versets et leurs images et vidéos de fond, pas seulement les chants."
+    },
+    "guide.new.sword.title": {
+      "pro": "Plus de Bibles SWORD se chargent",
+      "simple": "Plus de Bibles peuvent être ajoutées"
+    },
+    "guide.new.sword.body": {
+      "pro": "Les modules SWORD à numérotation NRSV, catholique, Luther et autres se chargent maintenant avec les bons numéros de versets. Avant, seule la numérotation KJV était lue.",
+      "simple": "Plus de Bibles SWORD peuvent maintenant être ajoutées. Cela comprend des Bibles qui comptent leurs versets autrement, comme la NRSV, les Bibles catholiques et celle de Luther."
+    },
+    "guide.new.undo.title": {
+      "pro": "Annuler et rétablir dans le déroulé de culte",
+      "simple": "Annuler un changement dans la liste du jour"
+    },
+    "guide.new.undo.body": {
+      "pro": "Annuler et Rétablir, au-dessus du déroulé de culte, reviennent sur l'ajout, le retrait ou le déplacement d'un élément. Ctrl+Z marche aussi (Cmd+Z sur Mac). Dans l'éditeur de chants, Rechercher et remplacer change un mot partout dans un chant.",
+      "simple": "Vous avez retiré le mauvais chant ? Appuyez sur Annuler au-dessus de la liste du jour. Et dans un chant, « Trouver et changer des mots » corrige un mot partout dans ce chant d'un seul coup."
+    },
+    "guide.new.ownfx.title": {
+      "pro": "Un effet pour un chant ou une diapositive",
+      "simple": "Un effet sur les paroles pour un seul chant ou une seule diapositive"
+    },
+    "guide.new.ownfx.body": {
+      "pro": "Effet, à côté du titre d'un élément, donne à cet élément ou à certaines diapositives leur propre effet sur les paroles, par exemple Machine à écrire seulement sur les points de la prédication. Tout le reste garde l'effet des Réglages.",
+      "simple": "Appuyez sur « Effet sur les paroles » à côté du nom d'un chant pour choisir comment ses paroles arrivent, pour tout le chant ou pour une diapositive. Tout le reste demeure comme dans les Réglages."
+    },
+    "guide.new.accent.title": {
+      "pro": "Couleur d'accent",
+      "simple": "Une couleur d'accent pour votre église"
+    },
+    "guide.new.accent.body": {
+      "pro": "Chaque thème a maintenant une couleur d'accent. Les effets de couleur l'utilisent à la place du doré de Zamar.",
+      "simple": "Dans les Réglages, vous pouvez choisir une couleur d'accent qui va avec votre apparence. Les effets qui colorent les paroles l'utilisent."
+    },
+    "guide.new.stagebibles.title": {
+      "pro": "Toutes les versions de la Bible sur l'écran de scène",
+      "simple": "Toutes les Bibles sur l'écran des chanteurs"
+    },
+    "guide.new.stagebibles.body": {
+      "pro": "Un passage affiché en deux ou trois versions les montre maintenant toutes sur l'écran de scène, chacune sous son abréviation. Les Réglages peuvent limiter à la première version.",
+      "simple": "Quand un verset est affiché dans deux ou trois Bibles, l'écran des chanteurs les montre maintenant toutes. Dans les Réglages, vous pouvez demander seulement la première."
+    },
+    "guide.new.urdu.title": {
+      "pro": "Ourdou nastaliq, et polices par écriture",
+      "simple": "Une police pour l'ourdou, et des polices pour votre langue"
+    },
+    "guide.new.urdu.body": {
+      "pro": "Zamar fournit Noto Nastaliq Urdu. « Polices par écriture », dans les Réglages, montre chaque police dans l'écriture choisie et signale celles qui ne l'ont pas.",
+      "simple": "Zamar apporte maintenant une police qui écrit l'ourdou comme dans les livres en ourdou. « Polices pour votre langue », dans les Réglages, montre comment chaque police écrit votre langue."
+    },
+    "guide.new.oldvideo.title": {
+      "pro": "Convertir les vieilles vidéos en MP4",
+      "simple": "Les vieilles vidéos qui ne se lisaient pas"
+    },
+    "guide.new.oldvideo.body": {
+      "pro": "« Ajouter une vieille vidéo en MP4 », sous Médias, convertit les fichiers .wmv, .avi et semblables, et la vérification avant le culte propose « Convertir en MP4 » pour une vidéo que cet ordinateur ne peut pas lire. Il faut l'outil vidéo, un téléchargement unique. Le fichier d'origine n'est jamais modifié.",
+      "simple": "Sous Images, « Ajouter une vieille vidéo » fait une copie lisible d'une vieille vidéo. La vérification avant le culte propose « Réparer cette vidéo » pour celle qui ne se lit pas. Votre fichier n'est pas modifié."
+    },
+    "guide.new.backup.title": {
+      "pro": "Sauvegarder maintenant, sur une clé USB, et restaurer un chant",
+      "simple": "Des copies de sécurité quand vous le voulez"
+    },
+    "guide.new.backup.body": {
+      "pro": "Les Réglages ont « Sauvegarder maintenant » et « Copier la sauvegarde sur une clé USB ». « Restaurer un chant » ouvre une sauvegarde et ramène un seul chant sans toucher au reste.",
+      "simple": "Dans les Réglages, « Faire une copie de sécurité maintenant » enregistre vos chants tout de suite. « Copier sur une clé USB » met une copie sur une clé. « Récupérer un chant » ramène seulement ce chant."
+    },
+    "guide.new.autocheck.title": {
+      "pro": "La vérification avant le culte se lance toute seule",
+      "simple": "La vérification avant le culte se fait toute seule"
+    },
+    "guide.new.autocheck.body": {
+      "pro": "Entrez une fois les jours et heures de vos cultes sous « Vérification automatique avant le culte ». Trente minutes avant chacun, Zamar lance la vérification et montre le résultat. Elle ne se lance que si Zamar est ouvert.",
+      "simple": "Dites à Zamar quand vos cultes commencent. Il vérifie alors tout 30 minutes avant. Zamar doit être ouvert pour cela."
+    },
+    "guide.new.whatsnew.title": {
+      "pro": "Cette page",
+      "simple": "Cette page"
+    },
+    "guide.new.whatsnew.body": {
+      "pro": "Après chaque mise à jour, Zamar montre une fois ce qui a changé. Jamais pendant un culte : seulement au démarrage de Zamar.",
+      "simple": "Après chaque mise à jour, Zamar montre cette page une fois. Elle n'apparaît qu'au démarrage de Zamar, jamais au milieu d'un culte."
+    },
+    "guide.click.title": {
+      "pro": "Test de télécommande",
+      "simple": "Essayez votre télécommande"
+    },
+    "guide.click.hint": {
+      "pro": "Vérifiez que les boutons d'une télécommande de présentation font avancer les diapositives, et réglez un bouton que Zamar ne connaît pas encore.",
+      "simple": "Vérifiez que les boutons de votre télécommande font avancer les diapositives. Faites-le avant le début du culte."
+    },
+    "guide.click.start": {
+      "pro": "Tester une télécommande…",
+      "simple": "Essayer ma télécommande…"
+    },
+    "guide.click.press": {
+      "pro": "Appuyez maintenant sur chaque bouton de votre télécommande.",
+      "simple": "Appuyez maintenant sur chaque bouton de votre télécommande."
+    },
+    "guide.click.safe": {
+      "pro": "Le projecteur ne change pas pendant le test.",
+      "simple": "Le grand écran ne change pas pendant votre essai."
+    },
+    "guide.click.job.next": {
+      "pro": "Bouton suivant",
+      "simple": "Bouton suivant"
+    },
+    "guide.click.job.prev": {
+      "pro": "Bouton précédent",
+      "simple": "Bouton précédent"
+    },
+    "guide.click.job.black": {
+      "pro": "Bouton écran noir (toutes les télécommandes n'en ont pas)",
+      "simple": "Bouton écran vide (toutes les télécommandes n'en ont pas)"
+    },
+    "guide.click.works": {
+      "pro": "Fonctionne",
+      "simple": "Fonctionne"
+    },
+    "guide.click.waiting": {
+      "pro": "Pas encore appuyé",
+      "simple": "Pas encore appuyé"
+    },
+    "guide.click.got": {
+      "pro": "Vous avez appuyé sur {key}. Zamar s'en sert pour : {action}.",
+      "simple": "Vous avez appuyé sur {key}. Zamar s'en sert pour : {action}."
+    },
+    "guide.click.gotNone": {
+      "pro": "Vous avez appuyé sur {key}. Zamar ne se sert pas encore de ce bouton.",
+      "simple": "Vous avez appuyé sur {key}. Zamar ne se sert pas encore de ce bouton."
+    },
+    "guide.click.gotNumber": {
+      "pro": "Vous avez appuyé sur {key}. Cela va à la diapositive {key}.",
+      "simple": "Vous avez appuyé sur {key}. Cela va à la diapositive {key}."
+    },
+    "guide.click.gotNever": {
+      "pro": "Vous avez appuyé sur {key}. Zamar ne peut pas se servir de ce bouton.",
+      "simple": "Vous avez appuyé sur {key}. Zamar ne peut pas se servir de ce bouton."
+    },
+    "guide.click.useFor": {
+      "pro": "Utiliser ce bouton pour :",
+      "simple": "Utiliser ce bouton pour :"
+    },
+    "guide.click.changeTo": {
+      "pro": "L'utiliser pour autre chose :",
+      "simple": "L'utiliser pour autre chose :"
+    },
+    "guide.click.set": {
+      "pro": "C'est fait. {key} sert maintenant à : {action}.",
+      "simple": "C'est fait. {key} sert maintenant à : {action}."
+    },
+    "guide.click.allGood": {
+      "pro": "Suivant et précédent marchent tous les deux. Votre télécommande est prête.",
+      "simple": "Suivant et précédent marchent tous les deux. Votre télécommande est prête."
+    },
+    "guide.click.nothing": {
+      "pro": "Rien n'arrive ? Vérifiez que le récepteur USB est branché et que les piles sont neuves. Si la télécommande a un mode souris, désactivez-le.",
+      "simple": "Rien ne se passe ? Vérifiez que la petite prise de la télécommande est dans l'ordinateur. Vérifiez ses piles. Si la télécommande a un bouton souris, éteignez-le."
+    },
+    "guide.click.stop": {
+      "pro": "Terminer le test",
+      "simple": "Terminer"
+    },
+    "guide.tour.title": {
+      "pro": "Visites des écrans Pro",
+      "simple": "Visites des écrans en plus"
+    },
+    "guide.tour.hint": {
+      "pro": "Chaque visite dure environ une minute et ne modifie rien.",
+      "simple": "Chaque visite dure environ une minute. Rien n'est modifié."
+    },
+    "guide.tour.proOnly": {
+      "pro": "Passez en Pro pour les visites de la télécommande sur téléphone, de l'écran de scène et de la sortie pour la diffusion.",
+      "simple": "Passez en Pro pour voir les visites de la télécommande sur téléphone, de l'écran des chanteurs et du direct."
+    },
+    "guide.tour.remote.name": {
+      "pro": "Télécommande sur téléphone",
+      "simple": "Télécommande sur téléphone"
+    },
+    "guide.tour.singers.name": {
+      "pro": "Écran de scène",
+      "simple": "Écran des chanteurs"
+    },
+    "guide.tour.stream.name": {
+      "pro": "Diffusion en direct",
+      "simple": "Diffusion en direct"
+    },
+    "guide.tour.remote.on.title": {
+      "pro": "Activer la télécommande sur téléphone",
+      "simple": "Activer la télécommande sur téléphone"
+    },
+    "guide.tour.remote.on.body": {
+      "pro": "Cochez ceci pour que les téléphones sur le même Wi-Fi commandent les diapositives. Rien ne sort du bâtiment : le téléphone parle directement à cet ordinateur.",
+      "simple": "Cochez cette case pour qu'un téléphone change les diapositives. Le téléphone doit être sur le même Wi-Fi que cet ordinateur."
+    },
+    "guide.tour.remote.code.title": {
+      "pro": "Scannez le carré, tapez le code PIN",
+      "simple": "Scannez le carré, tapez le code PIN"
+    },
+    "guide.tour.remote.code.body": {
+      "pro": "Une fois la télécommande activée, un code QR et un code PIN à six chiffres apparaissent ici. Pointez l'appareil photo du téléphone sur le code, ouvrez le lien et tapez le code PIN. Aucune application n'est nécessaire.",
+      "simple": "Quand elle est activée, un code carré et un code PIN apparaissent ici. Pointez l'appareil photo du téléphone sur le carré et ouvrez le lien. Tapez ensuite le code PIN. Le téléphone n'a besoin d'aucune application."
+    },
+    "guide.tour.remote.safe.title": {
+      "pro": "Qui peut se connecter",
+      "simple": "Qui peut se connecter"
+    },
+    "guide.tour.remote.safe.body": {
+      "pro": "Seuls les téléphones qui ont le code PIN entrent. « Nouveau code » change le code PIN et déconnecte tous les téléphones, pour quand un bénévole quitte l'équipe.",
+      "simple": "Seuls les téléphones qui ont le code PIN entrent. Le bouton de nouveau code crée un autre code PIN. Chaque téléphone doit alors taper le nouveau."
+    },
+    "guide.tour.singers.on.title": {
+      "pro": "Activer l'écran de scène",
+      "simple": "Activer l'écran des chanteurs"
+    },
+    "guide.tour.singers.on.body": {
+      "pro": "L'écran de scène est tourné vers l'estrade. Il montre la diapositive en cours en grand, avec la ligne suivante dessous, pour que le groupe ne se retourne jamais.",
+      "simple": "C'est un écran tourné vers les chanteurs. Il montre les paroles qui sont sur le grand écran, et ce qui vient ensuite."
+    },
+    "guide.tour.singers.screen.title": {
+      "pro": "Choisir son écran",
+      "simple": "Choisir son écran"
+    },
+    "guide.tour.singers.screen.body": {
+      "pro": "Il faut un troisième écran : un pour vous, un pour la salle, un pour l'estrade. Choisissez-le ici une fois activé, et réglez la taille du texte selon la distance.",
+      "simple": "Il faut un troisième écran : le vôtre, le grand écran et un pour les chanteurs. Quand il est activé, choisissez l'écran ici. Vous pouvez aussi agrandir les paroles."
+    },
+    "guide.tour.singers.extras.title": {
+      "pro": "Ligne suivante, horloge et accords",
+      "simple": "Ligne suivante, horloge et accords"
+    },
+    "guide.tour.singers.extras.body": {
+      "pro": "Choisissez ce que l'estrade voit en plus des paroles : la diapositive suivante, une horloge et les accords des chants qui en ont.",
+      "simple": "Choisissez ce que les chanteurs voient en plus : ce qui vient ensuite, une horloge et les accords des chants qui en ont."
+    },
+    "guide.tour.stream.on.title": {
+      "pro": "Des paroles pour le direct",
+      "simple": "Des paroles pour le direct"
+    },
+    "guide.tour.stream.on.body": {
+      "pro": "Ceci fournit la diapositive en cours comme source navigateur : des paroles sur un fond transparent qu'OBS, vMix ou un logiciel semblable pose sur l'image de la caméra.",
+      "simple": "Ceci crée un lien web qui montre les paroles seules. Votre logiciel de diffusion les pose sur l'image de la caméra."
+    },
+    "guide.tour.stream.link.title": {
+      "pro": "Copier le lien",
+      "simple": "Copier le lien"
+    },
+    "guide.tour.stream.link.body": {
+      "pro": "Une fois activé, le lien apparaît ici. Dans OBS, ajoutez une source Navigateur et collez-le. Si l'ordinateur de diffusion est un autre, cochez aussi la case pour les autres ordinateurs.",
+      "simple": "Quand c'est activé, le lien apparaît ici. Copiez-le et collez-le dans votre logiciel de diffusion comme source navigateur."
+    },
+    "guide.tour.stream.look.title": {
+      "pro": "L'aspect des paroles sur le direct",
+      "simple": "L'aspect des paroles sur le direct"
+    },
+    "guide.tour.stream.look.body": {
+      "pro": "Tiers inférieur ou plein écran, et le fond derrière les paroles. Il y a aussi une fenêtre à part avec la même image, pour les mélangeurs matériels qui capturent un écran.",
+      "simple": "Choisissez où se placent les paroles et ce qu'il y a derrière. Il y a aussi une fenêtre à part, pour les mélangeurs qui copient un écran."
+    },
+    "guide.tr.title": {
+      "pro": "Vérifier ou corriger une traduction",
+      "simple": "Vérifier ou corriger une traduction"
+    },
+    "guide.tr.open": {
+      "pro": "Vérifier ou corriger une traduction…",
+      "simple": "Vérifier ou corriger une traduction…"
+    },
+    "guide.tr.hint": {
+      "pro": "Chaque phrase anglaise à côté de sa traduction. Corrigez ce qui sonne faux ; les changements sont enregistrés au fur et à mesure et rien n'a besoin d'être fini.",
+      "simple": "Voyez l'anglais et votre langue côte à côte. Corrigez ce qui sonne faux. Vous n'avez pas à tout finir."
+    },
+    "guide.tr.which": {
+      "pro": "Langue à travailler",
+      "simple": "Langue à travailler"
+    },
+    "guide.tr.choose": {
+      "pro": "Choisir une langue…",
+      "simple": "Choisir une langue…"
+    },
+    "guide.tr.none": {
+      "pro": "Aucune langue ajoutée pour l'instant. Prenez-en une sous Langue, ou commencez-en une nouvelle ici.",
+      "simple": "Aucune langue ajoutée pour l'instant. Prenez-en une sous Langue, ou commencez-en une nouvelle ici."
+    },
+    "guide.tr.new": {
+      "pro": "Commencer une nouvelle langue…",
+      "simple": "Commencer une nouvelle langue…"
+    },
+    "guide.tr.newCode": {
+      "pro": "Code court, par exemple es, fr ou pt-BR",
+      "simple": "Code court, par exemple es, fr ou pt-BR"
+    },
+    "guide.tr.newName": {
+      "pro": "Le nom de la langue dans cette langue, par exemple Español",
+      "simple": "Le nom de la langue dans cette langue, par exemple Español"
+    },
+    "guide.tr.create": {
+      "pro": "Commencer",
+      "simple": "Commencer"
+    },
+    "guide.tr.badCode": {
+      "pro": "Le code fait deux ou trois lettres, par exemple es. Une région peut suivre, comme dans pt-BR.",
+      "simple": "Le code fait deux ou trois lettres, par exemple es. Une région peut suivre, comme dans pt-BR."
+    },
+    "guide.tr.badName": {
+      "pro": "Tapez le nom de la langue.",
+      "simple": "Tapez le nom de la langue."
+    },
+    "guide.tr.exists": {
+      "pro": "Zamar a déjà une langue avec ce code. Choisissez-la dans la liste.",
+      "simple": "Zamar a déjà une langue avec ce code. Choisissez-la dans la liste."
+    },
+    "guide.tr.progress": {
+      "pro": "{done} textes traduits sur {total}",
+      "simple": "{done} textes traduits sur {total}"
+    },
+    "guide.tr.search": {
+      "pro": "Trouver une phrase, en anglais ou dans la traduction",
+      "simple": "Trouver une phrase, en anglais ou dans la traduction"
+    },
+    "guide.tr.all": {
+      "pro": "Tous ({n})",
+      "simple": "Tous ({n})"
+    },
+    "guide.tr.todo": {
+      "pro": "Encore en anglais ({n})",
+      "simple": "Encore en anglais ({n})"
+    },
+    "guide.tr.mine": {
+      "pro": "Changés par moi ({n})",
+      "simple": "Changés par moi ({n})"
+    },
+    "guide.tr.english": {
+      "pro": "Anglais",
+      "simple": "Anglais"
+    },
+    "guide.tr.proText": {
+      "pro": "Mots Pro",
+      "simple": "Mots Pro"
+    },
+    "guide.tr.simpleText": {
+      "pro": "Mots simples",
+      "simple": "Mots simples"
+    },
+    "guide.tr.rules": {
+      "pro": "Gardez tout ce qui est entre {curly brackets} exactement tel quel : Zamar y met un nombre ou un nom. Les mots simples doivent être des mots de tous les jours. Une case vide affiche l'anglais.",
+      "simple": "Gardez tout ce qui est entre {curly brackets} exactement tel quel. Zamar y met un nombre ou un nom. Les mots simples doivent être des mots de tous les jours. Une case vide affiche l'anglais."
+    },
+    "guide.tr.holes": {
+      "pro": "Non enregistré. Ceci doit rester exactement comme en anglais : {names}",
+      "simple": "Non enregistré. Ceci doit rester exactement comme en anglais : {names}"
+    },
+    "guide.tr.long": {
+      "pro": "Non enregistré. C'est beaucoup trop long.",
+      "simple": "Non enregistré. C'est beaucoup trop long."
+    },
+    "guide.tr.failed": {
+      "pro": "Non enregistré. Fermez cette fenêtre et réessayez.",
+      "simple": "Non enregistré. Fermez cette fenêtre et réessayez."
+    },
+    "guide.tr.saved": {
+      "pro": "Enregistré",
+      "simple": "Enregistré"
+    },
+    "guide.tr.changed": {
+      "pro": "Changé par vous",
+      "simple": "Changé par vous"
+    },
+    "guide.tr.putBack": {
+      "pro": "Remettre",
+      "simple": "Remettre"
+    },
+    "guide.tr.more": {
+      "pro": "Afficher {n} de plus",
+      "simple": "Afficher {n} de plus"
+    },
+    "guide.tr.noRows": {
+      "pro": "Rien ne correspond.",
+      "simple": "Rien ne correspond."
+    },
+    "guide.tr.saveFile": {
+      "pro": "Enregistrer mes corrections dans un fichier…",
+      "simple": "Enregistrer mes corrections dans un fichier…"
+    },
+    "guide.tr.saveFileHint": {
+      "pro": "Un petit fichier avec seulement vos changements. Envoyez-le au projet Zamar et il est ajouté pour toutes les églises.",
+      "simple": "Ceci crée un petit fichier avec seulement vos changements. Envoyez-le au projet Zamar, pour que chaque église reçoive vos corrections."
+    },
+    "guide.tr.savedFile": {
+      "pro": "Enregistré. Envoyez maintenant ce fichier au projet Zamar.",
+      "simple": "Enregistré. Envoyez maintenant ce fichier au projet Zamar."
+    },
+    "guide.tr.sendPage": {
+      "pro": "Ouvrir la page pour l'envoyer ↗",
+      "simple": "Ouvrir la page pour l'envoyer ↗"
+    },
+    "guide.tr.inUse": {
+      "pro": "Zamar utilise cette langue. Appuyez sur Terminé pour voir vos changements partout.",
+      "simple": "Zamar utilise cette langue. Appuyez sur Terminé pour voir vos changements partout."
+    },
+    "guide.tr.notInUse": {
+      "pro": "Zamar n'utilise pas cette langue en ce moment. Choisissez-la sous Langue pour voir vos changements.",
+      "simple": "Zamar n'utilise pas cette langue en ce moment. Choisissez-la sous Langue pour voir vos changements."
+    },
+    "guide.tr.kept": {
+      "pro": "Vos corrections sont gardées quand une copie plus récente de cette langue est téléchargée.",
+      "simple": "Vos corrections restent quand vous prenez une copie plus récente de cette langue."
+    },
+    "help.clicker.title": {
+      "pro": "Tester une télécommande",
+      "simple": "Essayez votre télécommande"
+    },
+    "help.protours.title": {
+      "pro": "Visites des écrans Pro",
+      "simple": "Visites des écrans en plus"
+    },
+    "help.translate.title": {
+      "pro": "Corriger une traduction",
+      "simple": "Corriger une traduction"
+    },
+    "help.whatsnew.title": {
+      "pro": "Les nouveautés après une mise à jour",
+      "simple": "Les nouveautés après une mise à jour"
     }
   }
 }

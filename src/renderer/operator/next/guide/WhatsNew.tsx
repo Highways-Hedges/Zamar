@@ -1,5 +1,5 @@
 // "What's new": shown once when Zamar starts after an update, and again from Help.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { WhatsNewNote, WhatsNewState } from '../../../../shared/next/guide-whatsnew'
 import { useUi } from '../../ui'
@@ -41,6 +41,9 @@ export function WhatsNewHost() {
 
 function WhatsNewPage({ notes, version, onClose }: { notes: WhatsNewNote[]; version: string; onClose(): void }) {
   const { t } = useUi()
+  const ok = useRef<HTMLButtonElement>(null)
+  // A long list scrolls: start at the top, with Got it ready for Enter.
+  useEffect(() => ok.current?.focus({ preventScroll: true }), [])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' && e.key !== 'Enter') return
@@ -73,7 +76,7 @@ function WhatsNewPage({ notes, version, onClose }: { notes: WhatsNewNote[]; vers
         ))}
         <div className="foot">
           <span className="hint">{t('guide.new.again')}</span>
-          <button className="btn primary" autoFocus onClick={onClose}>
+          <button className="btn primary" ref={ok} onClick={onClose}>
             {t('guide.new.ok')}
           </button>
         </div>

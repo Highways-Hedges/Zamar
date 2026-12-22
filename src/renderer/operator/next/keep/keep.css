@@ -1,0 +1,27 @@
+/* Piece D: old videos, extra backups, bringing back one song, the check on a timer. */
+.keep-convert { display: inline-flex; flex-direction: column; gap: 6px; align-items: flex-end; max-width: 320px; }
+.keep-convert .line { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.keep-convert .hint { text-align: right; line-height: 1.4; }
+.keep-convert .bad { color: var(--bad); font-size: 12px; text-align: right; }
+.keep-convert .good { color: #7FD49B; font-size: 13px; font-weight: 600; }
+.keep-bar { width: 120px; height: 6px; border-radius: 3px; background: var(--field); overflow: hidden; flex: none; }
+.keep-bar > div { height: 100%; background: var(--live); transition: width .2s; }
+.keep-bar.wait > div { width: 35% !important; animation: keep-slide 1.2s linear infinite; }
+@keyframes keep-slide { from { margin-left: -35%; } to { margin-left: 100%; } }
+.keep-rows { display: flex; flex-direction: column; gap: 4px; max-height: 280px; overflow: auto; }
+.keep-rows .rowline { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 6px; background: var(--raised); font-size: 13px; }
+.keep-rows .rowline > .grow { flex: 1; min-width: 0; }
+.keep-rows .rowline .sub { color: var(--faint); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.keep-tag { font-size: 11px; padding: 2px 7px; border-radius: 10px; border: 1px solid var(--line2); color: var(--muted); white-space: nowrap; }
+.keep-tag.gone { color: var(--bad); border-color: var(--bad); }
+.keep-times { display: flex; flex-direction: column; gap: 6px; }
+.keep-times .rowline { display: flex; gap: 8px; align-items: center; }
+.keep-times input[type='time'] { background: var(--field); color: inherit; border: 1px solid var(--line2); border-radius: 6px; padding: 6px 8px; font: inherit; color-scheme: dark; }
+.keep-toast { position: fixed; right: 18px; bottom: 54px; z-index: 40; max-width: 380px; display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--raised); border: 1px solid #2f6a45; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); font-size: 13px; line-height: 1.4; }
+.keep-toast.warn { border-color: var(--live-line); }
+.keep-toast .mark { flex: none; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; background: #2f6a45; color: #d8f5e2; }
+.keep-toast.warn .mark { background: var(--live); color: var(--live-ink); }
+.keep-add { display: flex; flex-direction: column; gap: 8px; }
+.keep-add .line { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.keep-add .line .keep-bar { flex: 1; width: auto; }
+.keep-add > .btn { align-self: flex-start; }

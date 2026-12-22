@@ -12,6 +12,7 @@ import type { TestPatternId } from './v2/backrow'
 import type { CameraFrame, CameraState } from './v2/ndi'
 import type { SongUseApi } from './song-usage'
 import type { TextItemRef, V1aApi } from './v1a'
+import type { BroughtService } from './next/bring'
 import type { ItemFx, OwnEffect } from './next/edit-fx'
 
 export interface Song {
@@ -446,6 +447,17 @@ export interface StageSettings {
   textSize: number
   /** Show the band's chords above the words, when a song has them. */
   showChords?: boolean
+  /** Bible slides with two or three versions: show all of them (the default) or only the first. */
+  bibleVersions?: 'all' | 'first'
+}
+
+/** The other Bible versions of the slide on the big screen, for the singers' screen. */
+export interface StageVersions {
+  /** The first version's short name ('' when not known). */
+  first: string
+  others: { abbreviation: string; text: string }[]
+  /** Side by side, as on the big screen, instead of under each other. */
+  side: boolean
 }
 
 export const DEFAULT_STAGE: StageSettings = { on: false, displayId: null, showNext: true, showClock: true, textSize: 100, showChords: true }
@@ -516,6 +528,10 @@ export interface StageFrame {
   second?: string
   /** The key the band plays in, e.g. "A" (shown when chords are). */
   key?: string
+  /** A Bible slide's second and third versions, when it has them and the church wants them here. */
+  versions?: StageVersions
+  /** The look uses a Nastaliq font (Urdu): the singers' screen writes Urdu the same way. */
+  nastaliq?: boolean
 }
 
 export interface DisplayInfo {
@@ -618,8 +634,10 @@ export interface ImportPreview {
   songs: ImportPreviewSong[]
   bible?: { name: string; abbreviation: string; language: string; copyright: string; books: number; verses: number; duplicateOf?: string }
   presentation?: ImportPreviewPresentation
-  /** A schedule from another program (EasyWorship .ewsx): the service list that will be made. */
-  service?: { name: string; items: number; skipped: string[] }
+  /** A service list from another program (OpenLP, FreeShow, ProPresenter, EasyWorship): the service list that will be made. */
+  service?: BroughtService
+  /** Background pictures and videos inside the files that will be added to the media collection. */
+  backgrounds?: number
   errors: string[]
 }
 
@@ -633,8 +651,10 @@ export interface ImportBatch {
   /** Presentations: how the pictures were made, and anything the person should know. */
   tool?: PictureTool
   notes?: string[]
-  /** A service list made by this import (from an EasyWorship schedule). */
+  /** A service list made by this import (from another program's service file). */
   serviceId?: number
+  /** Pictures and videos this import added to the media collection. */
+  mediaAdded?: number
 }
 
 /** The later features (src/shared/later and friends): each wraps this in its own typed calls. */

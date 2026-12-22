@@ -11,10 +11,10 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { unzipSync } from 'fflate'
 import { cleanPastedLyrics, parseHeader } from '../../shared/song'
 import { baseName, decodeText, emptySong, tidySpaces, type ParsedSong } from './common'
 import { rtfToText } from './apps'
+import { MediaShelf, looksLikePassage, plainSlide, splitPassageTitle, unzipList, listSongs, type ListEntry, type ListMedia } from './service-list'
 
 export interface EwSchedule {
   /** The schedule's name, from its file name. */
@@ -22,8 +22,12 @@ export interface EwSchedule {
   songs: ParsedSong[]
   /** The schedule in order: an index into songs for each song item (a song may appear twice). */
   order: number[]
-  /** Items that are not songs (Bible passages, videos, pictures) and were left out. */
+  /** Items that could not come along. */
   skipped: string[]
+  /** Everything in the schedule, in order: songs, Bible passages, pictures and videos. */
+  entries: ListEntry[]
+  /** Background pictures and videos inside the file that are not items of their own. */
+  backgrounds: ListMedia[]
 }
 
 type Row = Record<string, unknown>
@@ -89,7 +93,9 @@ function lyricsOf(parts: { label: string; rtf: string }[]): string {
   return cleanPastedLyrics(blocks.join('\n\n')).text
 }
 
-function readSchedule(db: DatabaseSync): { songs: { song: ParsedSong; key: string }[]; skipped: string[] } {
+const IS_PASSAGE = /scripture|bible/i
+
+function readSchedule(db: DatabaseSync, shelf: MediaShelf): { entries: ListEntry[]; skipped: string[] } {
   const tables = (db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map((r) => r.name)
   const lower = new Map(tables.map((t) => [t.toLowerCase(), t]))
   const itemTable = ['presentation', 'presentations', 'schedule_item', 'schedule_items', 'item', 'items', 'song', 'songs'].map((n) => lower.get(n)).find(Boolean)
@@ -142,15 +148,22 @@ function readSchedule(db: DatabaseSync): { songs: { song: ParsedSong; key: strin
     }
   }
 
-  const songs: { song: ParsedSong; key: string }[] = []
+  const entries: ListEntry[] = []
+  const songs = new Map<string, ParsedSong>()
   const skipped: string[] = []
   const items = db.prepare(`SELECT rowid AS zamar_rowid, * FROM ${q(itemTable)} ${orderBy(itemCols)}`).all() as Row[]
   const idCol = pick(itemCols, 'id', `${itemTable.toLowerCase()}_id`)
   for (const it of items) {
     const title = tidySpaces(text(it[titleCol]))
     const type = typeCol ? text(it[typeCol]) : ''
-    if (type && Number.isNaN(Number(type)) && NOT_A_SONG.test(type)) {
-      skipped.push(title || type)
+    const named = !!type && Number.isNaN(Number(type))
+    const passage = named && IS_PASSAGE.test(type)
+    if (named && !passage && NOT_A_SONG.test(type)) {
+      // A picture, video or sound: it comes along when its file is inside the schedule.
+      const fileCol = pick(itemCols, 'file_name', 'filename', 'file', 'path', 'file_path', 'media', 'resource')
+      const media = shelf.take(fileCol ? text(it[fileCol]) : '', title)
+      if (media) entries.push({ kind: 'media', media: title ? { ...media, name: title.replace(/\.[a-z0-9]{2,5}$/i, '') } : media })
+      else skipped.push(title || type)
       continue
     }
     const id = idCol ? it[idCol] : it.zamar_rowid
@@ -170,9 +183,19 @@ function readSchedule(db: DatabaseSync): { songs: { song: ParsedSong; key: strin
         }
       }
     }
+    // A Bible passage: said by its type, or by a title such as "John 3:16-18 (NIV)".
+    const split = passage ? (splitPassageTitle(title) ?? { reference: '', version: '' }) : looksLikePassage(title)
+    if (split) {
+      const slides = parts
+        .map((p) => plainSlide(rtfToText(p.rtf)).split('\n').filter((l) => !looksLikePassage(l)).join('\n').trim())
+        .filter(Boolean)
+      if (split.reference || slides.length) entries.push({ kind: 'bible', title: title || 'Bible passage', reference: split.reference, version: split.version, slides })
+      else skipped.push(title || 'Bible passage')
+      continue
+    }
     const lyrics = lyricsOf(parts)
     if (!lyrics.trim()) {
-      skipped.push(title || `Item ${songs.length + skipped.length + 1}`)
+      skipped.push(title || `Item ${entries.length + skipped.length + 1}`)
       continue
     }
     const song = emptySong()
@@ -185,20 +208,23 @@ function readSchedule(db: DatabaseSync): { songs: { song: ParsedSong; key: strin
     song.author = col('author', 'authors', 'artist')
     song.copyright = col('copyright', 'copyright_info')
     song.ccli = col('reference_number', 'ccli_number', 'ccli', 'song_number')
-    songs.push({ song, key: `${song.title}\n${song.lyrics}` })
+    const key = `${song.title}\n${song.lyrics}`
+    if (!songs.has(key)) songs.set(key, song)
+    entries.push({ kind: 'song', song: songs.get(key)! })
   }
-  return { songs, skipped }
+  return { entries, skipped }
 }
 
-/** Read an EasyWorship schedule (.ewsx): its songs, and the order they are used in. */
+/** Read an EasyWorship schedule (.ewsx): its songs, Bible passages, pictures and videos, in the schedule's order. */
 export function parseEasyWorshipSchedule(data: Uint8Array, fileName: string): EwSchedule {
   let dbs: Uint8Array[] = []
   const isDb = (b: Uint8Array) => b.length > 16 && decodeText(b.subarray(0, 15)) === 'SQLite format 3'
+  let shelf = new MediaShelf({})
   if (isDb(data)) dbs = [data]
   else {
     let files: Record<string, Uint8Array>
     try {
-      files = unzipSync(data)
+      files = unzipList(data)
     } catch {
       throw new Error('This EasyWorship schedule could not be opened. Zamar reads schedules from EasyWorship 6.1 and 7 (.ewsx).')
     }
@@ -206,6 +232,7 @@ export function parseEasyWorshipSchedule(data: Uint8Array, fileName: string): Ew
     // main.db first, then any other database.
     names.sort((a, b) => Number(/main\.db$/i.test(b)) - Number(/main\.db$/i.test(a)))
     dbs = names.map((n) => files[n])
+    shelf = new MediaShelf(files)
   }
   if (!dbs.length) throw new Error('There is no schedule inside this EasyWorship file.')
   let lastError: unknown = null
@@ -214,18 +241,10 @@ export function parseEasyWorshipSchedule(data: Uint8Array, fileName: string): Ew
     fs.writeFileSync(file, bytes)
     const db = new DatabaseSync(file, { readOnly: true })
     try {
-      const { songs, skipped } = readSchedule(db)
-      const unique: ParsedSong[] = []
-      const index = new Map<string, number>()
-      const order: number[] = []
-      for (const s of songs) {
-        if (!index.has(s.key)) {
-          index.set(s.key, unique.length)
-          unique.push(s.song)
-        }
-        order.push(index.get(s.key)!)
-      }
-      return { name: baseName(fileName), songs: unique, order, skipped }
+      const { entries, skipped } = readSchedule(db, shelf)
+      const unique = listSongs({ name: '', entries, skipped, backgrounds: [] })
+      const order = entries.filter((e) => e.kind === 'song').map((e) => unique.indexOf((e as { song: ParsedSong }).song))
+      return { name: baseName(fileName), songs: unique, order, skipped, entries, backgrounds: shelf.rest() }
     } catch (e) {
       lastError = e
     } finally {

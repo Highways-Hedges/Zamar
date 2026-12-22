@@ -3,10 +3,22 @@
 // folder beside it named stage/. Talk to the main process with
 // window.zamar.next.call('stage2:...').
 import type { ReactElement } from 'react'
+import { Need } from '../later/roles'
+import { StageVersionsSection } from './stage/VersionsSection'
+import { ScriptFontPicker } from './stage/ScriptFontPicker'
 
 /** Shown in Settings, after the other sections. */
 export function StageSettings(): ReactElement | null {
-  return null
+  return (
+    <>
+      <Need action="outputs:setStage">
+        <StageVersionsSection />
+      </Need>
+      <Need action="settings:setTheme">
+        <ScriptFontPicker />
+      </Need>
+    </>
+  )
 }
 
 /** Always present in the main window: for dialogs, notes and anything else not tied to one panel. */

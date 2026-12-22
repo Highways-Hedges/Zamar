@@ -3,6 +3,8 @@ import type { ImportBatch, ImportPickKind, ImportPreview, ImportProgress, Pictur
 import type { WordKey } from '../../shared/words'
 import { useUi } from './ui'
 import { PcoImport } from './v2/PcoImport'
+import { ServicePreview } from './next/bring/ServicePreview'
+import './next/bring/bring.css'
 
 interface Props {
   onClose(): void
@@ -156,9 +158,9 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
             <div className="sub">{t('import.pasteHint')}</div>
           </button>
           {pro ? (
-            <button className={`card ${kind === 'apps' ? 'active' : ''}`} disabled={busy} onClick={() => void pick('apps')} title={t('import.appsHelp')}>
+            <button className={`card ${kind === 'apps' ? 'active' : ''}`} disabled={busy} onClick={() => void pick('apps')} title={t('bring.appsHelp')}>
               <div style={{ fontWeight: 600 }}>{t('import.apps')}</div>
-              <div className="sub">{t('import.appsHint')}</div>
+              <div className="sub">{t('bring.appsHint')}</div>
             </button>
           ) : null}
           {pro || pcoReady ? (
@@ -209,11 +211,11 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
               {counts.bad ? <span style={{ color: '#A9B0BD' }}>{t('import.bad', { n: counts.bad })}</span> : null}
             </div>
             {preview.service ? (
-              <div className="hint">
-                {t('import.serviceWill', { name: preview.service.name, n: preview.service.items })}
-                {preview.service.skipped.length ? ' ' + t('import.serviceSkipped', { names: preview.service.skipped.join(', ') }) : ''}
-              </div>
+              <ServicePreview service={preview.service} backgrounds={preview.backgrounds} songs={preview.songs} chosen={chosen} />
+            ) : preview.backgrounds ? (
+              <div className="hint">{t('bring.backgrounds', { n: preview.backgrounds })}</div>
             ) : null}
+            {preview.songs.length ? (
             <div className="tablebox">
               <table className="table">
                 <thead>
@@ -259,6 +261,7 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
                 </tbody>
               </table>
             </div>
+            ) : null}
           </>
         ) : null}
 
@@ -310,14 +313,16 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
               </button>
               <button
                 className="btn primary"
-                disabled={busy || (preview.kind === 'songs' && !chosen.size) || (preview.kind === 'presentation' && !asWords && !asPictures)}
+                disabled={busy || (preview.kind === 'songs' && !chosen.size && !preview.service && !preview.backgrounds) || (preview.kind === 'presentation' && !asWords && !asPictures)}
                 onClick={() => void commit()}
               >
                 {preview.kind === 'bible'
                   ? t('import.commitBible')
                   : preview.kind === 'presentation'
                     ? t('import.commitSlides')
-                    : t(chosen.size === 1 ? 'import.commitSong' : 'import.commitSongs', { n: chosen.size })}
+                    : !chosen.size && preview.service
+                      ? t('bring.commitList')
+                      : t(chosen.size === 1 ? 'import.commitSong' : 'import.commitSongs', { n: chosen.size })}
               </button>
             </div>
           </>
@@ -328,7 +333,8 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
             <div className="big">
               {done.kind === 'songs' ? t(done.count === 1 ? 'import.addedSong' : 'import.addedSongs', { n: done.count }) : t('import.added', { label: done.label })}
             </div>
-            {done.serviceId && serviceName ? <div style={{ color: '#C9D3CC' }}>{t('import.serviceMade', { name: serviceName })}</div> : null}
+            {done.serviceId && serviceName ? <div style={{ color: '#C9D3CC' }}>{t('bring.made', { name: serviceName })}</div> : null}
+            {done.mediaAdded ? <div style={{ color: '#C9D3CC' }}>{t('bring.mediaAdded', { n: done.mediaAdded })}</div> : null}
             <VideoNotes notes={done.notes ?? []} />
             {done.kind === 'presentation' ? (
               <div style={{ color: '#C9D3CC' }}>

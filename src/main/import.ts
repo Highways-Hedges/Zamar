@@ -15,8 +15,16 @@ import { parseAppFiles } from './importers/apps'
 import { readPptx, type Deck } from './importers/pptx'
 import { deckVideos, type SlideVideo } from './importers/pptx-video'
 import { parseEasyWorshipSchedule } from './importers/ewsx'
+import { isOpenLpList, readOpenLpService } from './importers/openlp-service'
+import { readFreeShowProject } from './importers/freeshow-project'
+import { proBundleBackgrounds, readProPlaylist } from './importers/pro-playlist'
+import { listSongs, type BroughtList, type ListMedia } from './importers/service-list'
+import { parseReference } from '../shared/reference'
+import { cleanTextRef } from '../shared/v1a'
+import type { BroughtLine } from '../shared/next/bring'
+import type { ItemRef } from '../shared/types'
 import { isFreeShowBible, isOpenLpBible, isSwordModule } from './importers/bible-more'
-import { addMedia, storeBytes } from './media'
+import { addMedia, removeMedia, storeBytes } from './media'
 import { addServiceItem, createService, deleteService } from './services'
 import { bibleStats, writeBibleFile, type BibleData } from './bible-file'
 import { duplicateKey, existingDuplicateKeys, saveSong } from './songs'
@@ -47,9 +55,32 @@ interface Pending {
   songs: (ParsedSong | null)[]
   bible?: BibleData
   presentation?: PendingPresentation
-  /** EasyWorship schedules: the service list to make, as song keys in order. */
-  service?: { name: string; keys: number[] }
+  /** A service list from another program: what to put in the list, in order. */
+  service?: { name: string; entries: PendingEntry[] }
+  /** Background pictures and videos to add to the media collection. */
+  backgrounds?: ListMedia[]
 }
+
+/** One item of a service list waiting to be saved. Songs point at their row in the preview. */
+type PendingEntry =
+  | { kind: 'song'; key: number }
+  | { kind: 'item'; ref: ItemRef; title: string }
+  | { kind: 'media'; media: ListMedia }
+
+/** Read a service list file from another program, or null when the file is not one. */
+function readListFile(f: { name: string; data: Uint8Array }): BroughtList | null {
+  const name = path.basename(f.name)
+  if (/\.ewsx$/i.test(name)) {
+    const s = parseEasyWorshipSchedule(f.data, name)
+    return { name: s.name, entries: s.entries, skipped: s.skipped, backgrounds: s.backgrounds }
+  }
+  if (isOpenLpList(name, f.data)) return readOpenLpService(f.data, name)
+  if (/\.project$/i.test(name)) return readFreeShowProject(f.data, name)
+  if (/\.proplaylist$/i.test(name)) return readProPlaylist(f.data, name)
+  return null
+}
+
+const LIST_FILE = /\.(ewsx|osz|osj|project|proplaylist)$/i
 
 /** Files that are a Bible, even when they were dropped or chosen as songs. */
 function looksLikeBible(files: { name: string; data: Uint8Array }[]): boolean {
@@ -94,38 +125,113 @@ export class Importer {
     return this.songPreview(files, rows)
   }
 
-  /** Songs from other worship programs (OpenLP, FreeShow, EasyWorship, ProPresenter). */
+  /** Songs and whole service lists from other worship programs (OpenLP, FreeShow, EasyWorship, ProPresenter). */
   previewApps(files: { name: string; data: Uint8Array }[]): ImportPreview {
     if (looksLikeBible(files)) return this.previewBible(files)
     const rows: Row[] = []
-    // EasyWorship schedules also become a service list, in the schedule's order.
-    let service: { name: string; keys: number[]; skipped: string[] } | undefined
-    const schedules = files.filter((f) => /\.ewsx$/i.test(f.name))
-    for (const f of schedules) {
+    // A service file also becomes a service list, in its own order.
+    let service: { list: BroughtList; start: number; songs: ParsedSong[] } | undefined
+    const backgrounds: ListMedia[] = []
+    const lists = files.filter((f) => LIST_FILE.test(f.name))
+    for (const f of lists) {
       const name = path.basename(f.name)
       try {
-        const s = parseEasyWorshipSchedule(f.data, name)
-        if (!s.songs.length) rows.push({ name, error: 'No songs were found in this schedule.' })
-        const start = rows.length
-        for (const song of s.songs) rows.push({ name, song })
-        if (!service && s.order.length) service = { name: s.name, keys: s.order.map((i) => start + i), skipped: s.skipped }
+        const list = readListFile(f)
+        if (!list) throw new Error('Zamar cannot read this kind of file yet.')
+        const songs = listSongs(list)
+        if (!list.entries.length) rows.push({ name, error: 'Nothing in this service could be brought in.' })
+        if (!service && list.entries.length) service = { list, start: rows.length, songs }
+        for (const song of songs) rows.push({ name, song })
+        backgrounds.push(...list.backgrounds)
       } catch (e) {
         rows.push({ name, error: e instanceof Error ? e.message : String(e) })
       }
     }
-    const others = files.filter((f) => !schedules.includes(f))
+    const others = files.filter((f) => !lists.includes(f))
     for (const r of others.length ? parseAppFiles(others) : []) {
       if (r.error) rows.push({ name: r.name, error: r.error })
       else if (!r.songs.length) rows.push({ name: r.name, error: 'No songs were found in this file.' })
       else for (const song of r.songs) rows.push({ name: r.name, song })
     }
+    for (const f of others) if (/\.probundle$/i.test(f.name)) backgrounds.push(...proBundleBackgrounds(f.data))
     const preview = this.songPreview(files, rows)
+    const pending = this.pending.get(preview.id)!
     if (service) {
       // Keys are row numbers, and songPreview keeps one row per song in the same order.
-      preview.service = { name: service.name, items: service.keys.length, skipped: service.skipped }
-      this.pending.get(preview.id)!.service = { name: service.name, keys: service.keys }
+      const { list, start, songs } = service
+      const entries: PendingEntry[] = []
+      const lines: BroughtLine[] = []
+      const skipped = [...list.skipped]
+      for (const e of list.entries) {
+        if (e.kind === 'song') {
+          const key = start + songs.indexOf(e.song)
+          // A song with no words is an error row and cannot be in the list.
+          if (pending.songs[key]) {
+            entries.push({ kind: 'song', key })
+            lines.push({ kind: 'song', title: e.song.title })
+          } else skipped.push(e.song.title)
+        } else if (e.kind === 'media') {
+          entries.push({ kind: 'media', media: e.media })
+          lines.push({ kind: 'media', title: e.media.name, media: e.media.kind })
+        } else if (e.kind === 'text') {
+          const ref = cleanTextRef({ title: e.title, slides: e.slides })
+          entries.push({ kind: 'item', ref, title: ref.title || ref.slides[0].split('\n')[0].slice(0, 60) })
+          lines.push({ kind: 'text', title: ref.title || ref.slides[0].split('\n')[0].slice(0, 60) })
+        } else {
+          const p = this.passage(e)
+          if (!p) skipped.push(e.title)
+          else {
+            entries.push({ kind: 'item', ref: p.ref, title: p.title })
+            lines.push(p.line)
+          }
+        }
+      }
+      if (entries.length) {
+        preview.service = { name: list.name, items: entries.length, skipped, lines }
+        pending.service = { name: list.name, entries }
+      }
     }
+    // The same background used by several songs is one picture.
+    const seen = new Set<Uint8Array>()
+    const unique = backgrounds.filter((m) => !seen.has(m.data) && !!seen.add(m.data))
+    if (unique.length) {
+      preview.backgrounds = unique.length
+      pending.backgrounds = unique
+    }
+    this.forgetOldMedia(preview.id)
     return preview
+  }
+
+  /**
+   * How a Bible passage from another program comes in: from the same Bible in
+   * Zamar when there is one; else as typed slides with the other program's own
+   * words; else, when the file has no words, from another Bible in Zamar.
+   */
+  private passage(e: { title: string; reference: string; version: string; slides: string[] }): { ref: ItemRef; title: string; line: BroughtLine } | null {
+    const all = this.bibles.list()
+    const want = e.version.trim().toLowerCase()
+    const ref = e.reference ? parseReference(e.reference) : null
+    const has = (b: (typeof all)[number]) => !!ref && this.bibles.verses(b.id, ref).length > 0
+    const same = want ? all.find((b) => [b.abbreviation, b.name, b.id.replace(/^my-/, '')].some((x) => x.trim().toLowerCase() === want)) : undefined
+    const item = (b: (typeof all)[number], how: 'same' | 'other') => {
+      const title = `${this.bibles.label(b.id, ref!)} (${b.abbreviation})`
+      return { ref: { kind: 'bible', bibleId: b.id, ref: ref! } as ItemRef, title, line: { kind: 'bible', title, passage: how, bible: b.abbreviation } as BroughtLine }
+    }
+    if (same && has(same)) return item(same, 'same')
+    if (e.slides.length) {
+      const text = cleanTextRef({ title: e.title, slides: e.slides })
+      return { ref: text, title: text.title, line: { kind: 'bible', title: text.title, passage: 'typed' } }
+    }
+    const other = all.find(has)
+    return other ? item(other, 'other') : null
+  }
+
+  /** Pictures and videos wait in memory until their import is saved: keep only the newest preview's. */
+  private forgetOldMedia(keep: string): void {
+    for (const [id, p] of this.pending) {
+      if (id === keep) continue
+      if (p.backgrounds?.length || p.service?.entries.some((e) => e.kind === 'media')) this.pending.delete(id)
+    }
   }
 
   private songPreview(files: { name: string }[], parsed: Row[]): ImportPreview {
@@ -348,42 +454,62 @@ export class Importer {
         )
         savedIds.set(k, saved.id)
       })
-      const serviceId = p.service ? this.makeService(p, savedIds, batchId) : undefined
+      const added: number[] = []
+      for (const m of p.backgrounds ?? []) this.keepMedia(m, added)
+      const serviceId = p.service ? this.makeService(p, savedIds, batchId, added) : undefined
+      if (added.length) this.remember('import.batchMedia', batchId, added)
       this.db.exec('COMMIT')
-      return { ...this.batch(batchId), serviceId }
+      return { ...this.batch(batchId), serviceId, mediaAdded: added.length || undefined }
     } catch (e) {
       this.db.exec('ROLLBACK')
       throw e
     }
   }
 
+  /** Put a picture, video or sound from another program's file into the media collection. Returns its id. */
+  private keepMedia(m: ListMedia, added: number[]): number {
+    const file = storeBytes(this.mediaDir, m.data, m.ext)
+    const before = this.db.prepare('SELECT id FROM media WHERE file = ?').get(file) as { id: number } | undefined
+    if (before) return before.id
+    const info = addMedia(this.db, { file, kind: m.kind, name: m.name })
+    added.push(info.id)
+    return info.id
+  }
+
+  /** Note something made by a batch, so that undoing the batch can take it away again. */
+  private remember(key: string, batchId: number, value: unknown): void {
+    const all = this.setting<Record<string, unknown>>(key, {})
+    all[String(batchId)] = value
+    this.db.prepare('INSERT INTO settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(key, JSON.stringify(all))
+  }
+
   /**
-   * The service list of an EasyWorship schedule: each song in the schedule's
-   * order, using the song just brought in, or the copy already in the library
-   * when it was left unticked as a duplicate.
+   * The service list of another program's service file: every item in its
+   * order. A song is the one just brought in, or the copy already in the
+   * library when it was left unticked as a duplicate.
    */
-  private makeService(p: Pending, savedIds: Map<number, number>, batchId: number): number | undefined {
+  private makeService(p: Pending, savedIds: Map<number, number>, batchId: number, added: number[]): number | undefined {
     if (!p.service) return undefined
     const existing = new Map<string, number>()
     for (const r of this.db.prepare('SELECT id, title, lyrics FROM songs WHERE import_batch_id IS NOT ? ORDER BY id').all(batchId) as { id: number; title: string; lyrics: string }[]) {
       const k = duplicateKey(r.title, r.lyrics)
       if (!existing.has(k)) existing.set(k, r.id)
     }
-    const items: { id: number; title: string }[] = []
-    for (const key of p.service.keys) {
-      const song = p.songs[key]
-      if (!song) continue
-      const id = savedIds.get(key) ?? existing.get(duplicateKey(song.title, song.lyrics))
-      if (id) items.push({ id, title: song.title })
+    const items: { ref: ItemRef; title: string }[] = []
+    for (const e of p.service.entries) {
+      if (e.kind === 'song') {
+        const song = p.songs[e.key]
+        if (!song) continue
+        const id = savedIds.get(e.key) ?? existing.get(duplicateKey(song.title, song.lyrics))
+        if (id) items.push({ ref: { kind: 'song', songId: id }, title: song.title })
+      } else if (e.kind === 'media') {
+        items.push({ ref: { kind: 'media', mediaId: this.keepMedia(e.media, added) }, title: e.media.name })
+      } else if (e.ref.kind !== 'bible' || this.bibles.get(e.ref.bibleId)) items.push({ ref: e.ref, title: e.title })
     }
     if (!items.length) return undefined
     const service = createService(this.db, p.service.name)
-    for (const it of items) addServiceItem(this.db, service.id, { kind: 'song', songId: it.id }, it.title)
-    const all = this.setting<Record<string, number>>('import.batchServices', {})
-    all[String(batchId)] = service.id
-    this.db
-      .prepare('INSERT INTO settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
-      .run('import.batchServices', JSON.stringify(all))
+    for (const it of items) addServiceItem(this.db, service.id, it.ref, it.title)
+    this.remember('import.batchServices', batchId, service.id)
     return service.id
   }
 
@@ -494,6 +620,19 @@ export class Importer {
     return ids.map((r) => this.batch(r.id))
   }
 
+  /** Is this picture or video in any service list? */
+  private mediaInUse(id: number): boolean {
+    const rows = this.db.prepare("SELECT ref_json FROM service_items WHERE ref_json LIKE '%\"media\"%'").all() as { ref_json: string }[]
+    return rows.some((r) => {
+      try {
+        const ref = JSON.parse(r.ref_json) as ItemRef
+        return ref.kind === 'media' && ref.mediaId === id
+      } catch {
+        return false
+      }
+    })
+  }
+
   undo(batchId: number): void {
     const r = this.db.prepare('SELECT * FROM import_batches WHERE id = ?').get(batchId) as
       | { kind: ImportKind; bible_id: string | null; undone: number }
@@ -504,6 +643,9 @@ export class Importer {
       // A service list made from a schedule goes too.
       const services = this.setting<Record<string, number>>('import.batchServices', {})
       if (services[String(batchId)]) deleteService(this.db, services[String(batchId)])
+      // So do the pictures and videos it added, unless something else uses them now.
+      const media = this.setting<Record<string, number[]>>('import.batchMedia', {})[String(batchId)] ?? []
+      for (const id of media) if (!this.mediaInUse(id)) removeMedia(this.db, id)
       this.db.prepare('DELETE FROM songs WHERE import_batch_id = ?').run(batchId)
       this.db.prepare('DELETE FROM presentations WHERE import_batch_id = ?').run(batchId)
     }

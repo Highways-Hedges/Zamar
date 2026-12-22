@@ -10,7 +10,7 @@ import { unzlibSync } from 'fflate'
 import { BOOKS, BOOK_BY_CODE, lookupBookCode, osisToCode } from '../../shared/books'
 import type { BibleBookData, BibleData, BibleMeta } from '../bible-file'
 import { decodeEntities, decodeText } from './common'
-import { KJV_VERSES } from './kjv-verses'
+import { SWORD_CANONS } from './sword-canons'
 
 type NamedFile = { name: string; data: Uint8Array }
 
@@ -94,21 +94,37 @@ export function parseSwordConf(text: string): SwordConf {
   return { id, values }
 }
 
-/** Where each verse sits in SWORD's index files: [book, chapter, verse] per index, for one testament. */
-function kjvIndex(testament: 'ot' | 'nt'): Map<number, [string, number, number]> {
+/** The numbering table for a module's Versification line (any letter case), or null when Zamar has none. */
+export function swordCanon(versification: string): readonly [string, string] | null {
+  const want = versification.trim().toLowerCase()
+  const key = Object.keys(SWORD_CANONS).find((k) => k.toLowerCase() === want)
+  return key ? SWORD_CANONS[key] : null
+}
+
+/** The verse numberings Zamar can read from SWORD modules. */
+export const SWORD_NUMBERINGS = Object.keys(SWORD_CANONS)
+
+/**
+ * Where each verse sits in SWORD's index files: [book, chapter, verse] per
+ * index, for one testament of one numbering. Books Zamar does not show (the
+ * deuterocanonical books of Catholic, Luther and similar Bibles) are counted,
+ * so the books after them land in the right place, but are left out.
+ */
+export function swordIndexMap(canon: readonly [string, string], testament: 'ot' | 'nt'): Map<number, [string, number, number]> {
   const map = new Map<number, [string, number, number]>()
-  let chapterCursor = 0
-  // Chapters before the New Testament.
-  const otBooks = BOOKS.slice(0, 39)
-  const ntBooks = BOOKS.slice(39)
-  if (testament === 'nt') chapterCursor = otBooks.reduce((n, b) => n + b.chapters, 0)
+  const seen = new Set<string>()
   let offset = 1 // 0 is the module heading, 1 the testament heading
-  for (const b of testament === 'ot' ? otBooks : ntBooks) {
+  for (const book of canon[testament === 'ot' ? 0 : 1].split(';')) {
+    if (!book) continue
+    const [osis, ...counts] = book.split(' ')
+    const found = osisToCode(osis)
+    const code = found && !seen.has(found) ? found : undefined
+    if (code) seen.add(code)
     offset++ // book heading
-    for (let c = 1; c <= b.chapters; c++) {
+    for (let c = 1; c <= counts.length; c++) {
       offset++ // chapter heading
-      const verses = KJV_VERSES[chapterCursor++]
-      for (let v = 1; v <= verses; v++) map.set(offset + v, [b.code, c, v])
+      const verses = Number(counts[c - 1])
+      if (code) for (let v = 1; v <= verses; v++) map.set(offset + v, [code, c, v])
       offset += verses
     }
   }
@@ -183,7 +199,8 @@ export function parseSword(files: NamedFile[]): BibleData {
     throw new Error('This Bible module is locked (it needs an unlock key from its publisher). Choose an unlocked one.')
   }
   const versification = (v.versification ?? 'KJV').trim()
-  if (!/^kjva?$/i.test(versification)) {
+  const canon = swordCanon(versification)
+  if (!canon) {
     throw new Error(`This Bible module uses ${versification} verse numbering, which Zamar cannot read yet. Try the same Bible as an OSIS or Zefania file.`)
   }
   const driver = v.moddrv.toLowerCase()
@@ -218,7 +235,7 @@ export function parseSword(files: NamedFile[]): BibleData {
     }
     if (!entries) continue
     found = true
-    const index = kjvIndex(t)
+    const index = swordIndexMap(canon, t)
     for (const [i, bytes] of entries) {
       const at = index.get(i)
       if (!at) continue

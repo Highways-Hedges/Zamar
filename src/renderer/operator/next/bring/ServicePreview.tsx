@@ -54,7 +54,8 @@ export function ServicePreview({ service, backgrounds, songs, chosen }: Props): 
       ) : null}
       {service.skipped.length ? (
         <div className="hint">
-          {t('bring.skipped', { names: service.skipped.join(', ') })} {t('bring.skippedWhy')}
+          <div style={{ color: '#E8B95A' }}>{t('bring.skipped', { names: service.skipped.join(', ') })}</div>
+          <div>{t('bring.skippedWhy')}</div>
         </div>
       ) : null}
       {backgrounds ? <div className="hint">{t('bring.backgrounds', { n: backgrounds })}</div> : null}

@@ -1,6 +1,6 @@
 /* Piece A, "Bringing things in": the service list shown in the import window. */
 .bring-list { display: flex; flex-direction: column; gap: 10px; }
-.bring-lines { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow: auto; counter-reset: bring; border: 1px solid var(--line); border-radius: 10px; }
+.bring-lines { list-style: none; margin: 0; padding: 0; max-height: 190px; overflow: auto; counter-reset: bring; border: 1px solid var(--line); border-radius: 10px; }
 .bring-lines li { display: grid; grid-template-columns: 28px 26px minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; padding: 7px 12px; counter-increment: bring; border-bottom: 1px solid var(--line); }
 .bring-lines li:last-child { border-bottom: 0; }
 .bring-lines li::before { content: counter(bring); color: var(--faint); font-size: 12px; text-align: right; }
@@ -11,3 +11,5 @@
 .bring-note { grid-column: 3 / -1; font-size: 12px; color: var(--faint); }
 .bring-note.warn { color: #E8B95A; }
 :root[data-look='contrast'] .bring-note.warn { color: #FFD21F; }
+.bring-list { flex-shrink: 0; }
+.bring-list + .tablebox { min-height: 104px; flex-shrink: 0; }

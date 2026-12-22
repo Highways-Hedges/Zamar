@@ -175,6 +175,15 @@ export const ROLE_TABLE: Record<string, Need> = {
   'language:download': 'admin',
   'language:saveBlank': 'admin',
   'language:remove': 'admin',
+  // ---- help and getting started (src/main/next/guide.ts): reading What's new is for everyone,
+  // changing a translation is the same kind of thing as adding a language.
+  'guide2:whatsNew:get': 'open',
+  'guide2:whatsNew:seen': 'open',
+  'guide2:lang:get': 'open',
+  'guide2:lang:saveText': 'admin',
+  'guide2:lang:create': 'admin',
+  'guide2:lang:saveChangesFile': 'admin',
+  'guide2:lang:openSendPage': 'operator',
   // ---- Sunday safety
   'safety:lock:get': 'open',
   'safety:lock:lock': 'operator',
@@ -212,6 +221,12 @@ export const ROLE_TABLE: Record<string, Need> = {
   'services:addText': 'planner',
   'services:editText': 'planner',
   'services:useLook': 'planner',
+  // ---- undo and redo for the service list, and an item's own word effect (src/main/next/edit.ts)
+  'edit2:list:steps': 'open',
+  'edit2:list:step': 'planner',
+  'edit2:fx:get': 'open',
+  'edit2:fx:putLibrary': 'planner',
+  'edit2:fx:putList': 'planner',
   // ---- version 2 songs (src/main/song-usage.ts): the band's key changes during the service
   'songs:moveKey': 'operator',
   'songUse:report': 'open',

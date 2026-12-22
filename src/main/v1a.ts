@@ -141,7 +141,7 @@ export function setupV1a(p: V1aParts): V1a {
     if (!row) return []
     const old = JSON.parse(row.ref_json) as ItemRef
     if (old.kind !== 'text') return serviceItems(lib.db, row.service_id)
-    const ref: ItemRef = { ...cleanTextRef(raw), ...(old.look ? { look: old.look } : {}) }
+    const ref: ItemRef = { ...cleanTextRef(raw), ...(old.look ? { look: old.look } : {}), ...(old.fx ? { fx: old.fx } : {}) }
     lib.db.prepare('UPDATE service_items SET ref_json = ?, title = ? WHERE id = ?').run(JSON.stringify(ref), titleOf(ref as TextItemRef), Number(itemId))
     changedOnScreen(Number(itemId), ref)
     return serviceItems(lib.db, row.service_id)

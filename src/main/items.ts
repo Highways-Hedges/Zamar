@@ -33,15 +33,18 @@ export const itemHooks: {
   blankName: string
   textName: string
   slideLabel(n: number): string
-} = { fixes: () => [], look: () => null, blankName: 'Blank', textName: 'Words', slideLabel: (n) => String(n) }
+  /** An item's own word effects (src/main/next/edit-fx.ts). */
+  fx(db: DatabaseSync, ref: ItemRef): ItemFx | null
+} = { fixes: () => [], look: () => null, blankName: 'Blank', textName: 'Words', slideLabel: (n) => String(n), fx: () => null }
 import { mediaKindOf } from '../shared/media'
+import { attachFx, type ItemFx } from '../shared/next/edit-fx'
 
 export function buildItem(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, theme: Theme): PresentItem | null {
   // A saved look for this one item replaces the usual look, also for how verses are split.
   const own = ref.look ? itemHooks.look(ref.look) : null
   const item = buildPlain(db, bibles, ref, own ?? theme)
   if (item && own) item.theme = own
-  return item
+  return item ? attachFx(item, itemHooks.fx(db, ref)) : item
 }
 
 function buildPlain(db: DatabaseSync, bibles: BibleStore, ref: ItemRef, theme: Theme): PresentItem | null {

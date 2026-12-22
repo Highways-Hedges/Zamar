@@ -2,6 +2,12 @@
 // Operator-screen side. Only this piece edits this file; bigger parts go in a
 // folder beside it named edit/. Talk to the main process with
 // window.zamar.next.call('edit2:...').
+//
+// Where each part shows:
+// - edit/ListUndo.tsx: Undo and Redo above the service list (ServicePanel.tsx)
+// - edit/Find.tsx: find and replace in the song editor (SongEditor.tsx)
+// - edit/ItemEffect.tsx: "Effect" beside an item's title (v1a/ItemExtras.tsx)
+// - edit/AccentSection.tsx: the accent colour, in Settings with the look (v1a/LooksSection.tsx)
 import type { ReactElement } from 'react'
 
 /** Shown in Settings, after the other sections. */

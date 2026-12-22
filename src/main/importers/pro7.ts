@@ -69,7 +69,7 @@ export function pbFields(buf: Uint8Array): PbField[] {
   return out
 }
 
-function tryFields(buf: Uint8Array | undefined): PbField[] | null {
+export function tryFields(buf: Uint8Array | undefined): PbField[] | null {
   if (!buf || !buf.length) return null
   try {
     return pbFields(buf)
@@ -80,20 +80,20 @@ function tryFields(buf: Uint8Array | undefined): PbField[] | null {
 
 const utf8 = new TextDecoder('utf-8')
 
-function str(f: PbField | undefined): string {
+export function str(f: PbField | undefined): string {
   return f?.bytes ? utf8.decode(f.bytes) : ''
 }
 
-function first(fields: PbField[] | null, n: number): PbField | undefined {
+export function first(fields: PbField[] | null, n: number): PbField | undefined {
   return fields?.find((f) => f.field === n && f.wire === 2)
 }
 
-function all(fields: PbField[] | null, n: number): PbField[] {
+export function all(fields: PbField[] | null, n: number): PbField[] {
   return fields ? fields.filter((f) => f.field === n && f.wire === 2) : []
 }
 
 /** A UUID message ({1: "XXXXXXXX-..."}) or a bare string. */
-function uuidOf(f: PbField | undefined): string {
+export function uuidOf(f: PbField | undefined): string {
   if (!f?.bytes) return ''
   const inner = tryFields(f.bytes)
   const s = inner && inner.length === 1 ? str(first(inner, 1)) : ''
@@ -121,7 +121,7 @@ export function findRtf(buf: Uint8Array, depth = 0, out: string[] = []): string[
 
 // ---------------------------------------------------------------- ProPresenter 7
 
-function textLines(rtf: string): string[] {
+export function textLines(rtf: string): string[] {
   return rtfToText(rtf)
     .split(/\r?\n|\u2028|\u2029/)
     .map((l) => l.replace(/\s+/g, ' ').trim())
@@ -225,4 +225,74 @@ export function parseProBundle(data: Uint8Array): ParsedSong[] {
   const pros = Object.keys(files).filter((n) => /\.pro$/i.test(n) && !n.startsWith('__MACOSX'))
   if (!pros.length) throw new Error('There is no song inside this ProPresenter bundle.')
   return pros.map((n) => parsePro7(files[n], n))
+}
+
+/** The words of each slide of a ProPresenter 7 file, in file order (empty slides left out). */
+export function pro7SlideTexts(data: Uint8Array): string[] {
+  const root = tryFields(data)
+  if (!root) return []
+  return all(root, 13)
+    .map((c) => findRtf(c.bytes!).flatMap(textLines).join('\n'))
+    .filter(Boolean)
+}
+
+export interface Pro7Passage {
+  /** e.g. "John 3:16-18". */
+  reference: string
+  /** e.g. "KJV". */
+  version: string
+}
+
+/**
+ * The Bible passage a ProPresenter 7 file was made from, when it came from
+ * ProPresenter's Bible panel. Presentation field 15 is the reference:
+ * 2 book name, 3 chapters {1 first, 2 last}, 4 verses {1 first, 2 last},
+ * 5 translation name, 6 and 7 its short names.
+ */
+export function pro7Passage(data: Uint8Array): Pro7Passage | null {
+  const root = tryFields(data)
+  const ref = tryFields(root ? first(root, 15)?.bytes : undefined)
+  if (!ref) return null
+  const book = str(first(ref, 2)).trim()
+  const range = (n: number): [number, number] => {
+    const f = tryFields(first(ref, n)?.bytes) ?? []
+    const num = (k: number) => f.find((x) => x.field === k && x.wire === 0)?.num ?? 0
+    return [num(1), num(2)]
+  }
+  const [c1, c2] = range(3)
+  const [v1, v2] = range(4)
+  if (!book || !c1) return null
+  let reference = `${book} ${c1}`
+  if (v1) {
+    reference += `:${v1}`
+    if (c2 > c1 && v2) reference += `-${c2}:${v2}`
+    else if (v2 > v1) reference += `-${v2}`
+  } else if (c2 > c1) reference += `-${c2}`
+  const version = [6, 7, 5].map((n) => str(first(ref, n)).trim()).find(Boolean) ?? ''
+  return { reference, version }
+}
+
+/** Every piece of text inside a message that passes the test, in file order. */
+export function findStrings(buf: Uint8Array, test: (s: string) => boolean, depth = 0, out: string[] = []): string[] {
+  if (depth > 40) return out
+  const fields = tryFields(buf)
+  if (!fields) return out
+  for (const f of fields) {
+    if (!f.bytes || !f.bytes.length) continue
+    if (f.bytes.length < 2000) {
+      let s = ''
+      try {
+        s = new TextDecoder('utf-8', { fatal: true }).decode(f.bytes)
+      } catch {
+        s = ''
+      }
+      // Plain text (no control characters) that passes: a string, not a message.
+      if (s && !/[\u0000-\u001f]/.test(s) && test(s)) {
+        out.push(s)
+        continue
+      }
+    }
+    findStrings(f.bytes, test, depth + 1, out)
+  }
+  return out
 }

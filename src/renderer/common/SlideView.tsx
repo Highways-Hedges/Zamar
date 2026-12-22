@@ -3,6 +3,7 @@ import type { LogoFrame, SlideContent, Theme } from '../../shared/types'
 import { logoBox, logoShows, type LogoBox } from '../../shared/logo'
 import { superscript, type VerseChunk } from '../../shared/bible'
 import { blockDir, lineDir, withScriptFonts } from '../../shared/scripts'
+import { NASTALIQ_CLASS, usesNastaliq } from '../../shared/next/stage-scripts'
 import { mediaUrl } from '../../shared/media'
 import { NO_TRANSITIONS, type TransitionSettings, type WordEffectSpec } from '../../shared/transitions'
 import { TransitionLayer } from './TransitionLayer'
@@ -288,7 +289,7 @@ function FixedSlide({
     <div style={outer} aria-hidden={displayWidth ? true : undefined}>
       {/* Sound keeps playing under a blank or logo screen; it stops when something else is shown. */}
       {slide?.kind === 'audio' && media === 'play' ? <MediaPlayer kind="audio" src={mediaUrl(slide.file)} loop={false} muted={false} mode="play" paused={paused} restart={restart} /> : null}
-      <div style={inner}>
+      <div style={inner} className={usesNastaliq(theme.fontFamily) ? NASTALIQ_CLASS : undefined}>
         <TransitionLayer k={backKey} spec={tr.background} animate={animate} stage={stage} onStutter={onStutter}>
           {back}
         </TransitionLayer>

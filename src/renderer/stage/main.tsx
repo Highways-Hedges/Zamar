@@ -8,6 +8,8 @@ import { word } from '../../shared/words'
 import { clockText, type OverlayState } from '../../shared/safety'
 import { parseChordLine } from '../../shared/chords'
 import { withScriptFonts } from '../../shared/scripts'
+import { NASTALIQ_CLASS, NASTALIQ_FAMILY } from '../../shared/next/stage-scripts'
+import { versionShares } from '../../shared/next/stage-versions'
 import '@fontsource-variable/inter'
 import '../common/scriptFonts.css'
 
@@ -57,13 +59,20 @@ function Fit({ text, max, color, children }: { text: string; max: number; color:
     const b = box.current
     const t = inner.current
     if (!b || !t) return
+    // A right-to-left line (Urdu, Arabic, Hebrew) that is too long runs off the left edge, which the
+    // box itself does not count as overflow; each line knows its own width whichever way it reads.
+    const widest = () => {
+      let w = t.scrollWidth
+      for (const line of Array.from(t.children)) w = Math.max(w, line.scrollWidth)
+      return w
+    }
     const fit = () => {
       let lo = 12
       let hi = max
       for (let i = 0; i < 12; i++) {
         const mid = (lo + hi) / 2
         t.style.fontSize = `${mid}px`
-        if (t.scrollHeight <= b.clientHeight && t.scrollWidth <= b.clientWidth) lo = mid
+        if (t.scrollHeight <= b.clientHeight && widest() <= b.clientWidth) lo = mid
         else hi = mid
       }
       return lo
@@ -80,7 +89,7 @@ function Fit({ text, max, color, children }: { text: string; max: number; color:
   }, [text, max, tick])
   return (
     <div ref={box} style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', overflow: 'hidden' }}>
-      <div ref={inner} style={{ fontSize: size, lineHeight: 1.25, fontWeight: 600, color, width: '100%', overflowWrap: 'break-word' }}>
+      <div ref={inner} data-fit="" style={{ fontSize: size, lineHeight: 1.25, fontWeight: 600, color, width: '100%', overflowWrap: 'break-word' }}>
         {/* Each line finds its own direction, so Arabic and Hebrew lines read right to left. */}
         {children ?? text.split('\n').map((line, i) => (
           <div key={i} dir="auto">
@@ -123,6 +132,33 @@ function Notices({ overlay, u }: { overlay: OverlayState | undefined; u: number 
   )
 }
 
+/** A Bible slide with two or three versions: each under its short name, as the room sees them. */
+function Versions({ first, versions, u, scale }: { first: string; versions: NonNullable<StageFrame['versions']>; u: number; scale: number }) {
+  const all = [{ abbreviation: versions.first, text: first }, ...versions.others]
+  const shares = versionShares(all.length, versions.side)
+  return (
+    <div data-versions={all.length} style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: versions.side ? 'row' : 'column', gap: (versions.side ? 36 : 10) * u }}>
+      {all.map((v, i) => (
+        <div
+          // A new layout or count starts each box afresh, so the words are measured again.
+          key={`${versions.side ? 's' : 'u'}${all.length}-${i}`}
+          style={{
+            flex: shares[i],
+            minWidth: 0,
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            ...(i ? (versions.side ? { borderInlineStart: `${2 * u}px solid #333A48`, paddingInlineStart: 36 * u } : { borderTop: `${2 * u}px solid #333A48`, paddingTop: 8 * u }) : {})
+          }}
+        >
+          {v.abbreviation ? <div style={{ fontSize: 24 * u, fontWeight: 800, color: AMBER, letterSpacing: 1 }}>{v.abbreviation}</div> : null}
+          <Fit text={v.text} max={(i ? 72 : 96) * u * scale} color={i ? '#DDE1E8' : '#fff'} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function Stage() {
   const [f, setFrame] = useState<StageFrame | null>(null)
   const [h, setH] = useState(window.innerHeight)
@@ -144,7 +180,10 @@ function Stage() {
   const hidden = f.hidden === 'black' ? t('stage.hiddenBlack') : f.hidden === 'logo' ? t('stage.hiddenLogo') : f.hidden === 'clear' ? t('stage.hiddenClear') : ''
   const current = f.current || (f.media ? `▶ ${f.media}` : '')
   return (
-    <div style={{ height: '100%', boxSizing: 'border-box', padding: `${28 * u}px ${48 * u}px`, display: 'flex', flexDirection: 'column', gap: 16 * u, background: '#000', color: '#fff', fontFamily: withScriptFonts('"Inter Variable", Inter, "Segoe UI", sans-serif') }}>
+    <div
+      className={f.nastaliq ? NASTALIQ_CLASS : undefined}
+      style={{ height: '100%', boxSizing: 'border-box', padding: `${28 * u}px ${48 * u}px`, display: 'flex', flexDirection: 'column', gap: 16 * u, background: '#000', color: '#fff', fontFamily: withScriptFonts(`${f.nastaliq ? `"${NASTALIQ_FAMILY}", ` : ''}"Inter Variable", Inter, "Segoe UI", sans-serif`) }}
+    >
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 24 * u, fontSize: 34 * u, color: '#A9B0BD' }}>
         <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {f.title}
@@ -165,7 +204,9 @@ function Stage() {
       <Notices overlay={f.overlay} u={u} />
       {hidden ? <div style={{ fontSize: 30 * u, fontWeight: 700, color: '#101217', background: AMBER, padding: `${8 * u}px ${18 * u}px`, borderRadius: 8 * u, alignSelf: 'flex-start' }}>{hidden}</div> : null}
       <div style={{ flex: 3, minHeight: 0, display: 'flex', opacity: hidden ? 0.55 : 1 }}>
-        {current ? (
+        {current && f.versions ? (
+          <Versions first={current} versions={f.versions} u={u} scale={scale} />
+        ) : current ? (
           <Fit text={f.chords ?? current} max={(f.chords ? 84 : 96) * u * scale} color="#fff">
             {f.chords ? <ChordLines chords={f.chords} /> : undefined}
           </Fit>

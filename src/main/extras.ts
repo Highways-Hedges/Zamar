@@ -2,6 +2,8 @@
 // src/main/index.ts only needs a few hooks: how slides change (transitions and
 // word effects), the singers' screen, the livestream caption and the contrast guard.
 
+import { stageVersions } from '../shared/next/stage-versions'
+import { usesNastaliq } from '../shared/next/stage-scripts'
 import { clipboard, ipcMain, nativeImage, screen, type BrowserWindow } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -230,6 +232,9 @@ export class Extras {
     if (chords && n?.kind === 'song' && n.chords) out.nextChords = n.chords
     if (chords && key && (out.chords || out.nextChords)) out.key = key
     if (c?.kind === 'song' && c.second) out.second = c.second
+    const versions = stageVersions(cur, this.stage().bibleVersions)
+    if (versions) out.versions = versions
+    if (usesNastaliq(this.d.baseFrame().theme.fontFamily)) out.nastaliq = true
     return out
   }
 

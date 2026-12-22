@@ -1,0 +1,23 @@
+/* Noto Nastaliq Urdu: the sloping style Urdu is usually written in (SIL Open Font License).
+ * Only its Arabic-script letters are included; a church chooses it as the slide font
+ * (Settings, "Fonts for your language") and Latin letters still come from Inter. */
+@font-face {
+  font-family: 'Noto Nastaliq Urdu Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("@fontsource-variable/noto-nastaliq-urdu/files/noto-nastaliq-urdu-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
+}
+
+/* Nastaliq words slope down to the left and stack their dots high and low, so
+ * right-to-left lines need about twice the usual room or they run into each other.
+ * Lines in other alphabets on the same slide keep their usual spacing. */
+.zamar-nastaliq :dir(rtl) {
+  line-height: 2.1 !important;
+}
+
+/* The singers' screen fits words tightly into their box; Nastaliq's tall strokes need a little air above and below. */
+.zamar-nastaliq [data-fit] {
+  padding-block: 0.3em;
+}

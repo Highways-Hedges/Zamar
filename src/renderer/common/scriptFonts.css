@@ -1,3 +1,6 @@
+/* The Urdu Nastaliq font has a file of its own; it comes in with this one, so every window gets it. */
+@import './nastaliq.css';
+
 /* Built-in Noto Sans fonts for scripts a computer may not have (SIL Open Font License).
  * Only the letters of each script are included, and a font file is only read when a
  * slide uses one of its letters (unicode-range). Generated from @fontsource-variable. */

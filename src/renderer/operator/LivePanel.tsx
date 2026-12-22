@@ -8,6 +8,7 @@ import { useOverlay } from './safety/store'
 import { useContrast, useSlow, useTransitions } from './useExtras'
 import { buildSteps } from '../../shared/transitions/units'
 import { fallbackTransitions } from '../../shared/transitions'
+import { transitionsFor } from '../../shared/next/edit-fx'
 import type { SpanStatus } from '../../shared/later/span-tiles'
 import { CameraButton } from './v2/CameraButton'
 import { roomOverlay } from '../../shared/safety'
@@ -38,7 +39,9 @@ export function LivePanel({ live, theme: usual, stage: slideStage, span }: Props
   const [chosen] = useTransitions()
   const slow = useSlow()
   const contrast = useContrast()
-  const transitions = slow && chosen.fallback ? fallbackTransitions(chosen) : chosen
+  // A slide with its own word effect plays that one.
+  const mine = transitionsFor(chosen, slide?.content)
+  const transitions = slow && mine.fallback ? fallbackTransitions(mine) : mine
   const lines = buildSteps(slide?.content, transitions.effect)
   const waiting = !!lines && live.build !== undefined && live.build < lines
   const playing = slide && (slide.content.kind === 'video' || slide.content.kind === 'audio') ? slide.content : null

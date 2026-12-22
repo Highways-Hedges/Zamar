@@ -192,6 +192,12 @@ export const ROLE_TABLE: Record<string, Need> = {
   'services:addText': 'planner',
   'services:editText': 'planner',
   'services:useLook': 'planner',
+  // ---- undo and redo for the service list, and an item's own word effect (src/main/next/edit.ts)
+  'edit2:list:steps': 'open',
+  'edit2:list:step': 'planner',
+  'edit2:fx:get': 'open',
+  'edit2:fx:putLibrary': 'planner',
+  'edit2:fx:putList': 'planner',
   // ---- version 2 songs (src/main/song-usage.ts): the band's key changes during the service
   'songs:moveKey': 'operator',
   'songUse:report': 'open',

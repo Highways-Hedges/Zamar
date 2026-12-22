@@ -1,6 +1,7 @@
 import type { ItemRef } from '../../../shared/types'
 import { useUi } from '../ui'
 import { useLooks } from './LooksSection'
+import { ItemEffect } from '../next/edit/ItemEffect'
 
 interface Props {
   ref_: ItemRef
@@ -21,6 +22,7 @@ export function ItemExtras({ ref_, serviceItemId, onEditText, onUseLook }: Props
           {t('text.edit')}
         </button>
       ) : null}
+      <ItemEffect ref_={ref_} serviceItemId={serviceItemId} />
       {serviceItemId !== null && (looks.length || ref_.look) ? (
         <label className="field" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, fontSize: 13 }} title={t('looks.forItemHint')}>
           {t('looks.forItem')}

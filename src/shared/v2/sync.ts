@@ -13,6 +13,7 @@
 // wins, and a song's losing words are kept in its history.
 
 import type { ParsedRef } from '../reference'
+import type { ItemFx } from '../next/edit-fx'
 
 export const SHARE_FORMAT = 1
 export const SHARE_DIR = 'Zamar Shared'
@@ -54,15 +55,17 @@ export interface SharedSong extends RecordBase {
   songKey?: string
   /** Semitones to move the chords. */
   transpose?: number
+  /** The song's own word effects (null: none). Left out by a Zamar from before these travelled; then each computer keeps its own. */
+  fx?: ItemFx | null
 }
 
 export type SharedItemRef =
   | { kind: 'song'; song: string }
-  | { kind: 'bible'; bibleId: string; ref: ParsedRef; parallelBibleId?: string }
+  | { kind: 'bible'; bibleId: string; ref: ParsedRef; parallelBibleId?: string; fx?: ItemFx }
   | { kind: 'media'; media: string }
   | { kind: 'presentation'; presentation: string }
   /** A typed slide or announcement: self-contained, so it travels whole. */
-  | { kind: 'text'; title: string; slides: string[] }
+  | { kind: 'text'; title: string; slides: string[]; fx?: ItemFx }
 
 export interface SharedService extends RecordBase {
   kind: 'service'
@@ -97,6 +100,8 @@ export interface SharedPresentation extends RecordBase {
   notes: string[]
   /** Sizes of the slide picture files, by file name. */
   sizes: Record<string, number>
+  /** The slide show's own word effects (null: none), as for a song. */
+  fx?: ItemFx | null
 }
 
 export type SharedRecord = SharedSong | SharedService | SharedMedia | SharedPresentation
@@ -199,6 +204,8 @@ export function validFileName(name: unknown): name is string {
 
 const isStr = (v: unknown, max = 200_000): v is string => typeof v === 'string' && v.length <= max
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+/** Own effects are tidied (cleanItemFx) when they are brought in; here only their shape and size are checked. */
+const fxOk = (v: unknown): boolean => v === undefined || v === null || (typeof v === 'object' && !Array.isArray(v) && JSON.stringify(v).length <= 40_000)
 
 function validRef(r: unknown): r is SharedItemRef {
   if (!r || typeof r !== 'object') return false
@@ -211,10 +218,10 @@ function validRef(r: unknown): r is SharedItemRef {
     case 'presentation':
       return isStr(x.presentation) && UUID.test(x.presentation)
     case 'text':
-      return isStr(x.title, 200) && Array.isArray(x.slides) && x.slides.length > 0 && x.slides.length <= 50 && x.slides.every((t) => isStr(t, 2000))
+      return isStr(x.title, 200) && Array.isArray(x.slides) && x.slides.length > 0 && x.slides.length <= 50 && x.slides.every((t) => isStr(t, 2000)) && fxOk(x.fx)
     case 'bible': {
       const ref = x.ref as Record<string, unknown> | undefined
-      return isStr(x.bibleId, 200) && !!ref && isStr(ref.book, 10) && isNum(ref.chapter)
+      return isStr(x.bibleId, 200) && !!ref && isStr(ref.book, 10) && isNum(ref.chapter) && fxOk(x.fx)
     }
     default:
       return false
@@ -233,6 +240,7 @@ export function validateRecord(kind: ShareKind, uuid: string, v: unknown): Share
     case 'song':
       if (![r.title, r.author, r.copyright, r.ccli, r.tags, r.arrangement].every((x) => isStr(x, 2000)) || !isStr(r.lyrics, 500_000) || !isNum(r.linesPerSlide)) return null
       if ((r.lyrics2 !== undefined && !isStr(r.lyrics2, 500_000)) || (r.songKey !== undefined && !isStr(r.songKey, 10)) || (r.transpose !== undefined && !isNum(r.transpose))) return null
+      if (!fxOk(r.fx)) return null
       return r as unknown as SharedSong
     case 'service':
       if (!isStr(r.name, 500) || !isStr(r.date, 40) || !Array.isArray(r.items) || r.items.length > 2000) return null
@@ -249,7 +257,7 @@ export function validateRecord(kind: ShareKind, uuid: string, v: unknown): Share
       const slidesOk = r.slides.every(
         (s) => s && typeof s === 'object' && isStr((s as { label?: unknown }).label, 500) && ((s as { file?: unknown }).file === undefined || validFileName((s as { file?: unknown }).file))
       )
-      if (!slidesOk || !r.sizes || typeof r.sizes !== 'object') return null
+      if (!slidesOk || !r.sizes || typeof r.sizes !== 'object' || !fxOk(r.fx)) return null
       return r as unknown as SharedPresentation
     }
   }

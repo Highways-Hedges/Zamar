@@ -18,11 +18,34 @@ export function libraryFx(db: DatabaseSync, kind: LibraryKind, id: number): Item
   }
 }
 
-export function setLibraryFx(db: DatabaseSync, kind: LibraryKind, id: number, raw: unknown): ItemFx | null {
+/**
+ * Keep the choices without marking the song or slide show as changed here:
+ * for choices that arrive from another computer or inside a service file.
+ */
+export function storeLibraryFx(db: DatabaseSync, kind: LibraryKind, id: number, raw: unknown): ItemFx | null {
   const fx = cleanItemFx(raw)
   if (fx) db.prepare('INSERT OR REPLACE INTO own_effects(kind, ref_id, fx_json) VALUES (?, ?, ?)').run(kind, id, JSON.stringify(fx))
   else db.prepare('DELETE FROM own_effects WHERE kind = ? AND ref_id = ?').run(kind, id)
   return fx
+}
+
+/** A choice made on this computer. The song or slide show counts as changed, so the shared folder carries the choice to the other computers. */
+export function setLibraryFx(db: DatabaseSync, kind: LibraryKind, id: number, raw: unknown): ItemFx | null {
+  const before = JSON.stringify(libraryFxOrNull(db, kind, id))
+  const fx = storeLibraryFx(db, kind, id, raw)
+  if (JSON.stringify(fx) !== before) {
+    const table = kind === 'song' ? 'songs' : 'presentations'
+    db.prepare(`UPDATE ${table} SET updated_at = strftime('%Y-%m-%d %H:%M:%f', 'now') WHERE id = ?`).run(id)
+  }
+  return fx
+}
+
+function libraryFxOrNull(db: DatabaseSync, kind: LibraryKind, id: number): ItemFx | null {
+  try {
+    return libraryFx(db, kind, id)
+  } catch {
+    return null
+  }
 }
 
 /** The own effects of whatever is being built into slides. Used by buildItem (src/main/items.ts). */

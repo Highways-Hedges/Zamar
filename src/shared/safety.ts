@@ -3,6 +3,7 @@
 // Types and the logic that needs no computer access, so it can be tested.
 
 import type { ItemRef, Theme, LogoSettings, SongInput, MediaInfo, PresentationMode, PresentationSlide } from './types'
+import type { ItemFx } from './next/edit-fx'
 import type { SafetyWordKey } from './words06'
 import { keepChords, stripChords } from './chords'
 import type { V1bSafetyWordKey } from './words-v1b-safety'
@@ -287,11 +288,11 @@ export const SERVICE_FILE_VERSION = 1
 /** An item inside a service file: it points at a song or picture stored in the same file. */
 export type PackedRef =
   | { kind: 'song'; song: number }
-  | { kind: 'bible'; bibleId: string; abbreviation: string; name: string; ref: Extract<ItemRef, { kind: 'bible' }>['ref']; parallel?: { bibleId: string; abbreviation: string; name: string }; third?: { bibleId: string; abbreviation: string; name: string }; versionsLayout?: 'under' | 'side' }
+  | { kind: 'bible'; bibleId: string; abbreviation: string; name: string; ref: Extract<ItemRef, { kind: 'bible' }>['ref']; parallel?: { bibleId: string; abbreviation: string; name: string }; third?: { bibleId: string; abbreviation: string; name: string }; versionsLayout?: 'under' | 'side'; fx?: ItemFx }
   | { kind: 'media'; media: number }
   | { kind: 'presentation'; presentation: number }
   /** Words typed into the list, or a blank slide: they travel inside the file as they are. */
-  | { kind: 'text'; title: string; slides: string[] }
+  | { kind: 'text'; title: string; slides: string[]; fx?: ItemFx }
 
 /** A slide show inside a service file. Its slide pictures are inside the file too. */
 export interface PackedPresentation {
@@ -326,6 +327,10 @@ export interface ServiceManifest {
   bibles?: PackedBible[]
   /** Font files the look uses, where their licence allows it. Stored under fonts/ in the file. */
   fonts?: PackedFont[]
+  /** The songs' own word effects, in the order of `songs` (null: none). Files from before these travelled have no such list. */
+  songFx?: (ItemFx | null)[]
+  /** The slide shows' own word effects, in the order of `presentations`. */
+  presentationFx?: (ItemFx | null)[]
 }
 
 export interface PackedBible {

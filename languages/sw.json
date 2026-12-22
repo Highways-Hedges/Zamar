@@ -4834,7 +4834,7 @@
       "simple": "Nyimbo na orodha nzima za ibada kutoka OpenLP, FreeShow, EasyWorship na ProPresenter"
     },
     "bring.appsHelp": {
-      "pro": "Ratiba za ibada: faili ya huduma ya OpenLP (.osz), mradi wa FreeShow (.project), orodha ya ProPresenter (.proPlaylist), ratiba ya EasyWorship (.ewsx). Nyimbo tu: songs.sqlite ya OpenLP, Songs.db pamoja na SongWords.db ya EasyWorship, .pro, .pro6 au .proBundle ya ProPresenter, .show ya FreeShow.",
+      "pro": "Ratiba za ibada: faili ya huduma ya OpenLP (.osz), mradi wa FreeShow (.project), orodha ya ProPresenter 7 (.proPlaylist), orodha ya ProPresenter 6 (.pro6plx), ratiba ya EasyWorship (.ewsx). Unaweza kuchagua kadhaa kwa pamoja. Nyimbo tu: songs.sqlite ya OpenLP, Songs.db pamoja na SongWords.db ya EasyWorship, .pro, .pro6 au .proBundle ya ProPresenter, .show ya FreeShow.",
       "simple": "Chagua faili ya ibada uliyohifadhi kutoka programu nyingine. Nyimbo, mistari na picha zake zinakuja pamoja."
     },
     "bring.listTitle": {
@@ -4886,8 +4886,8 @@
       "simple": "Sehemu hizi haziwezi kuja: {names}"
     },
     "bring.skippedWhy": {
-      "pro": "Faili za PowerPoint, kurasa za wavuti, na picha au video ambazo hazikuhifadhiwa ndani ya faili. Ziongeze ndani ya Zamar baadaye.",
-      "simple": "Ni maonyesho ya slaidi, kurasa za wavuti, au picha ambazo hazimo ndani ya faili. Ziongeze mwenyewe baadaye."
+      "pro": "Kurasa za wavuti, na faili za PowerPoint, picha au video ambazo hazikuhifadhiwa ndani ya faili. Ziongeze ndani ya Zamar baadaye.",
+      "simple": "Ni kurasa za wavuti, au maonyesho ya slaidi na picha ambazo hazimo ndani ya faili. Ziongeze mwenyewe baadaye."
     },
     "bring.backgrounds": {
       "pro": "Picha na video {n} za mandharinyuma kutoka kwenye faili zinaongezwa kwenye Midia.",

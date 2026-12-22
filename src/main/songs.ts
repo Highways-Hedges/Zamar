@@ -48,7 +48,7 @@ export function fold(s: string): string {
 }
 
 /** Arabic, Urdu, Persian or Hebrew letters: scripts written with optional vowel marks. */
-const MARKED_SCRIPT = /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F]/
+export const MARKED_SCRIPT = /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F]/
 const VOWEL_MARKS = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]/g
 
 /**

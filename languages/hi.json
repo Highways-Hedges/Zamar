@@ -4834,7 +4834,7 @@
       "simple": "OpenLP, FreeShow, EasyWorship और ProPresenter से गीत और पूरी आराधना सूचियाँ"
     },
     "bring.appsHelp": {
-      "pro": "आराधना सूचियाँ: OpenLP सर्विस फ़ाइल (.osz), FreeShow प्रोजेक्ट (.project), ProPresenter प्लेलिस्ट (.proPlaylist), EasyWorship शेड्यूल (.ewsx)। केवल गीत: OpenLP की songs.sqlite, EasyWorship की Songs.db और SongWords.db, ProPresenter की .pro, .pro6 या .proBundle, FreeShow की .show।",
+      "pro": "आराधना सूचियाँ: OpenLP सर्विस फ़ाइल (.osz), FreeShow प्रोजेक्ट (.project), ProPresenter 7 प्लेलिस्ट (.proPlaylist), ProPresenter 6 प्लेलिस्ट (.pro6plx), EasyWorship शेड्यूल (.ewsx)। एक साथ कई फ़ाइलें चुन सकते हैं। केवल गीत: OpenLP की songs.sqlite, EasyWorship की Songs.db और SongWords.db, ProPresenter की .pro, .pro6 या .proBundle, FreeShow की .show।",
       "simple": "वह सभा की फ़ाइल चुनें जो आपने दूसरे प्रोग्राम से सेव की थी। उसके गीत, पद और चित्र साथ आते हैं।"
     },
     "bring.listTitle": {
@@ -4886,8 +4886,8 @@
       "simple": "ये भाग साथ नहीं आ सकते: {names}"
     },
     "bring.skippedWhy": {
-      "pro": "PowerPoint फ़ाइलें, वेब पेज, और वे चित्र या वीडियो जो फ़ाइल के अंदर सेव नहीं थे। इन्हें बाद में Zamar में जोड़ें।",
-      "simple": "ये स्लाइड शो, वेब पेज या ऐसे चित्र हैं जो फ़ाइल के अंदर नहीं हैं। इन्हें बाद में खुद जोड़ें।"
+      "pro": "वेब पेज, और वे PowerPoint फ़ाइलें, चित्र या वीडियो जो फ़ाइल के अंदर सेव नहीं थे। इन्हें बाद में Zamar में जोड़ें।",
+      "simple": "ये वेब पेज हैं, या ऐसे स्लाइड शो और चित्र जो फ़ाइल के अंदर नहीं हैं। इन्हें बाद में खुद जोड़ें।"
     },
     "bring.backgrounds": {
       "pro": "फ़ाइल के {n} पृष्ठभूमि चित्र और वीडियो मीडिया में जोड़े जाते हैं।",

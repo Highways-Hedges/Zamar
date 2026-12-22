@@ -216,25 +216,72 @@ export function chordsAboveToInline(text: string, isHeader: (line: string) => bo
 }
 
 /**
+ * Move the chords of a line onto its changed words. Chords before and after the
+ * changed part stay on their letters; a chord inside the changed part goes to where
+ * the change starts, so the band still sees it near its place.
+ */
+function carryChords(oldLine: string, newWords: string): string {
+  const chords: { at: number; name: string }[] = []
+  let plain = ''
+  let last = 0
+  const line = oldLine.trim()
+  for (const m of line.matchAll(INLINE)) {
+    if (!isChord(m[1])) continue
+    plain += line.slice(last, m.index)
+    chords.push({ at: plain.length, name: m[1] })
+    last = (m.index ?? 0) + m[0].length
+  }
+  plain += line.slice(last)
+  const indent = newWords.match(/^\s*/)?.[0] ?? ''
+  const fresh = newWords.trim()
+  if (!chords.length || !fresh) return newWords
+  let head = 0
+  while (head < plain.length && head < fresh.length && plain[head] === fresh[head]) head++
+  let tail = 0
+  while (tail < plain.length - head && tail < fresh.length - head && plain[plain.length - 1 - tail] === fresh[fresh.length - 1 - tail]) tail++
+  let out = fresh
+  // From the right, so earlier places stay correct.
+  for (let i = chords.length - 1; i >= 0; i--) {
+    const { at, name } = chords[i]
+    const to = at <= head ? at : at >= plain.length - tail ? fresh.length - (plain.length - at) : head
+    out = out.slice(0, to) + `[${name}]` + out.slice(to)
+  }
+  return indent + out
+}
+
+/**
  * After someone changed the words of a song without seeing its chords, put the chords
- * back on every line whose words did not change. Changed lines come back without chords.
+ * back. Lines whose words did not change get their chords exactly as they were. A line
+ * that was changed where it stood (a typo fixed, a word swapped) keeps its chords on the
+ * words that stayed. Lines that were added, or cannot be told apart, come back without chords.
  */
 export function keepChords(oldWithChords: string, newPlain: string): string {
   if (!hasChords(oldWithChords)) return newPlain
   const byWords = new Map<string, string[]>()
+  // The old lines that have words (lines of chords alone are not shown while chords are hidden).
+  const old: { plain: string; line: string }[] = []
   for (const line of oldWithChords.split('\n')) {
     const plain = stripChords(line).trim()
+    if (!plain && line.trim()) continue
+    old.push({ plain, line })
     if (!plain || plain === line.trim()) continue
     const list = byWords.get(plain) ?? []
     list.push(line.trim())
     byWords.set(plain, list)
   }
-  return newPlain
-    .split('\n')
-    .map((line) => {
+  const fresh = newPlain.split('\n')
+  // Lines changed where they stand: the same number of lines between the unchanged top and bottom.
+  let top = 0
+  while (top < old.length && top < fresh.length && old[top].plain === fresh[top].trim()) top++
+  let bottom = 0
+  while (bottom < old.length - top && bottom < fresh.length - top && old[old.length - 1 - bottom].plain === fresh[fresh.length - 1 - bottom].trim()) bottom++
+  const inPlace = old.length === fresh.length
+  return fresh
+    .map((line, i) => {
       const list = byWords.get(line.trim())
-      if (!list?.length) return line
-      return list.length > 1 ? list.shift()! : list[0]
+      if (list?.length) return list.length > 1 ? list.shift()! : list[0]
+      if (inPlace && i >= top && i < fresh.length - bottom && line.trim() && old[i].plain) return carryChords(old[i].line, line)
+      return line
     })
     .join('\n')
 }

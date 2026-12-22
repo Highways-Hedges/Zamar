@@ -15,6 +15,7 @@ import { readOpenLpService } from '../src/main/importers/openlp-service'
 import { parseHeader } from '../src/shared/song'
 import { parsePlainText } from '../src/main/importers/songs'
 import { saveSong, searchSongs } from '../src/main/songs'
+import { writeBibleFile } from '../src/main/bible-file'
 
 describe('verse references with a comma', () => {
   it('reads "3,16" as chapter and verse, as before', () => {
@@ -188,5 +189,33 @@ describe('finding Urdu, Arabic and Hebrew songs', () => {
     expect(searchSongs(d, 'خُداوند').map((s) => s.title)).toEqual(['Urdu'])
     expect(searchSongs(d, 'کتاب')).toEqual([])
     expect(searchSongs(d, 'shepherd').map((s) => s.title)).toEqual(['English'])
+  })
+})
+
+describe('finding Urdu and Hebrew verses by their words', () => {
+  it('finds a verse written with vowel marks when the words are typed without, and the other way round', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zamar-hunt-'))
+    writeBibleFile(path.join(dir, 'urdu.zbible'), {
+      meta: { name: 'Urdu', abbreviation: 'URD', language: 'ur' },
+      books: [
+        {
+          code: 'PSA',
+          name: '',
+          verses: [
+            { chapter: 23, verse: 1, text: 'خُداوند میرا چوپان ہے۔ مُجھے کمی نہ ہو گی۔' },
+            { chapter: 23, verse: 2, text: 'وہ مجھے ہری ہری چراگاہوں میں بٹھاتا ہے' }
+          ]
+        }
+      ]
+    } as never)
+    const store = new BibleStore(null, dir)
+    const id = store.list()[0].id
+    const found = (q: string) => {
+      const r = store.query(id, q)
+      return r.kind === 'search' ? r.hits.map((h) => h.ref.verseStart) : []
+    }
+    expect(found('خداوند میرا')).toEqual([1])
+    expect(found('مُجھے')).toEqual([1, 2])
+    expect(found('کتاب')).toEqual([])
   })
 })

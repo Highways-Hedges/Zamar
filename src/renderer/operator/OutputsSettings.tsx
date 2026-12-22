@@ -83,14 +83,14 @@ export function OutputsSettingsSection({ display }: { display: DisplayStatus | n
 
   return (
     <>
-      <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('stageout.title')}</h2>
+      <h2 style={{ margin: '12px 0 0', fontSize: 15 }} data-tour="stage">{t('stageout.title')}</h2>
       <div className="hint">{t('stageout.hint')}</div>
-      <label style={check}>
+      <label style={check} data-tour="stage-on">
         <input type="checkbox" checked={stage.on} onChange={(e) => void saveStage({ on: e.target.checked })} /> {t('stageout.on')}
       </label>
       {stage.on ? (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, alignItems: 'end' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, alignItems: 'end' }} data-tour="stage-screen">
             <label className="field">
               {t('stageout.which')}
               <select className="select" value={stage.displayId ?? ''} onChange={(e) => void saveStage({ displayId: e.target.value ? Number(e.target.value) : null })}>
@@ -114,7 +114,7 @@ export function OutputsSettingsSection({ display }: { display: DisplayStatus | n
               {t('stageout.needThird')}
             </div>
           ) : null}
-          <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }} data-tour="stage-extras">
             <label style={check}>
               <input type="checkbox" checked={stage.showNext} onChange={(e) => void saveStage({ showNext: e.target.checked })} /> {t('stageout.next')}
             </label>
@@ -128,17 +128,17 @@ export function OutputsSettingsSection({ display }: { display: DisplayStatus | n
         </>
       ) : null}
 
-      <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('stream.title')}</h2>
+      <h2 style={{ margin: '12px 0 0', fontSize: 15 }} data-tour="stream">{t('stream.title')}</h2>
       <div className="hint">{t('stream.hint')}</div>
       {st && status ? (
         <>
-          <label style={check}>
+          <label style={check} data-tour="stream-on">
             <input type="checkbox" checked={st.on} onChange={(e) => void saveStream({ on: e.target.checked })} /> {t('stream.on')}
           </label>
           {st.on ? (
             <>
               {status.running ? (
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }} data-tour="stream-link">
                   <span className="saved">● {t('stream.running')}</span>
                   <input className="input" readOnly value={status.url} aria-label={t('stream.linkHint')} style={{ flex: '1 1 240px' }} onFocus={(e) => e.target.select()} />
                   <button className="btn" onClick={() => void copy(false)}>
@@ -182,7 +182,7 @@ export function OutputsSettingsSection({ display }: { display: DisplayStatus | n
               ) : null}
             </>
           ) : null}
-          <label style={check}>
+          <label style={check} data-tour="stream-window">
             <input type="checkbox" checked={st.window} onChange={(e) => void saveStream({ window: e.target.checked })} /> {t('stream.window')}
           </label>
           {st.window ? (
@@ -205,7 +205,7 @@ export function OutputsSettingsSection({ display }: { display: DisplayStatus | n
           ) : null}
           {st.on || st.window ? (
             <>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }} data-tour="stream-look">
                 <label className="field">
                   {t('stream.layout')}
                   <select className="select" value={st.layout} onChange={(e) => void saveStream({ layout: e.target.value as StreamSettings['layout'] })}>

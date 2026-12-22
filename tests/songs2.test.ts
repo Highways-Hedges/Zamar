@@ -90,9 +90,15 @@ describe('chords in the words', () => {
     expect(cleanPastedLyrics('Verse 1\nG          C\nAmazing grace\n').text).toBe('[Verse 1]\nAmazing grace')
   })
 
-  it('keeps chords on lines whose words did not change', () => {
+  it('keeps chords on lines whose words did not change, and on the words that stayed in a changed line', () => {
     const old = '[G]Amazing grace\nHow [C]sweet the sound'
-    expect(keepChords(old, 'Amazing grace\nHow sweet that sound')).toBe('[G]Amazing grace\nHow sweet that sound')
+    expect(keepChords(old, 'Amazing grace\nHow sweet that sound')).toBe('[G]Amazing grace\nHow [C]sweet that sound')
+    // An added line has no chords, and the lines around it keep theirs.
+    expect(keepChords(old, 'Amazing grace\nA new line\nHow sweet the sound')).toBe('[G]Amazing grace\nA new line\nHow [C]sweet the sound')
+    // Typing one letter at a time (as the editor does) never loses a chord.
+    let text = '[G]Amazing [D]grace how [C]sweet'
+    for (const typed of ['Amazing grac how sweet', 'Amazing gra how sweet', 'Amazing gra  how sweet', 'Amazing gra l how sweet', 'Amazing gra lo how sweet', 'Amazing love how sweet']) text = keepChords(text, typed)
+    expect(text).toBe('[G]Amazing [D]love how [C]sweet')
   })
 
   it('never puts chords on the big screen, and gives them to the band per slide', () => {
@@ -104,7 +110,7 @@ describe('chords in the words', () => {
 
   it('fixing a typo on screen keeps the chords on the other lines', () => {
     const fixed = replaceSlideText(CHORDED, 'Amazing grace, how sweet the sound\nThat saved a wretch like me', 'Amazing grace, how sweet the sound\nThat saved a soul like me')
-    expect(fixed).toContain('[G]Amazing [G7]grace, how [C]sweet the [G]sound\nThat saved a soul like me')
+    expect(fixed).toContain('[G]Amazing [G7]grace, how [C]sweet the [G]sound\nThat saved a [Em]soul like [D]me')
   })
 
   it('ChordPro files keep their chords and key', () => {

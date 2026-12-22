@@ -4834,7 +4834,7 @@
       "simple": "Cantos y listas de culto completas de OpenLP, FreeShow, EasyWorship y ProPresenter"
     },
     "bring.appsHelp": {
-      "pro": "Órdenes de culto: archivo de servicio de OpenLP (.osz), proyecto de FreeShow (.project), lista de ProPresenter (.proPlaylist), programa de EasyWorship (.ewsx). Solo cantos: songs.sqlite de OpenLP, Songs.db con SongWords.db de EasyWorship, .pro, .pro6 o .proBundle de ProPresenter, .show de FreeShow.",
+      "pro": "Órdenes de culto: archivo de servicio de OpenLP (.osz), proyecto de FreeShow (.project), lista de ProPresenter 7 (.proPlaylist), lista de ProPresenter 6 (.pro6plx), programa de EasyWorship (.ewsx). Puede elegir varios a la vez. Solo cantos: songs.sqlite de OpenLP, Songs.db con SongWords.db de EasyWorship, .pro, .pro6 o .proBundle de ProPresenter, .show de FreeShow.",
       "simple": "Elija el archivo del culto que guardó desde el otro programa. Sus cantos, versículos e imágenes vienen con él."
     },
     "bring.listTitle": {
@@ -4886,8 +4886,8 @@
       "simple": "Estas partes no pueden venir: {names}"
     },
     "bring.skippedWhy": {
-      "pro": "Archivos de PowerPoint, páginas web e imágenes o videos que no se guardaron dentro del archivo. Agréguelos después en Zamar.",
-      "simple": "Son presentaciones, páginas web o imágenes que no están dentro del archivo. Agréguelas usted después."
+      "pro": "Páginas web, y archivos de PowerPoint, imágenes o videos que no se guardaron dentro del archivo. Agréguelos después en Zamar.",
+      "simple": "Son páginas web, o presentaciones e imágenes que no están dentro del archivo. Agréguelas usted después."
     },
     "bring.backgrounds": {
       "pro": "{n} imágenes y videos de fondo del archivo se agregan a Multimedia.",

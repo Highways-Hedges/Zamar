@@ -4834,7 +4834,7 @@
       "simple": "Chants et listes de culte entières venant d'OpenLP, FreeShow, EasyWorship et ProPresenter"
     },
     "bring.appsHelp": {
-      "pro": "Déroulés de culte : fichier de service OpenLP (.osz), projet FreeShow (.project), liste ProPresenter (.proPlaylist), programme EasyWorship (.ewsx). Chants seulement : songs.sqlite d'OpenLP, Songs.db avec SongWords.db d'EasyWorship, .pro, .pro6 ou .proBundle de ProPresenter, .show de FreeShow.",
+      "pro": "Déroulés de culte : fichier de service OpenLP (.osz), projet FreeShow (.project), liste ProPresenter 7 (.proPlaylist), liste ProPresenter 6 (.pro6plx), programme EasyWorship (.ewsx). Vous pouvez en choisir plusieurs à la fois. Chants seulement : songs.sqlite d'OpenLP, Songs.db avec SongWords.db d'EasyWorship, .pro, .pro6 ou .proBundle de ProPresenter, .show de FreeShow.",
       "simple": "Choisissez le fichier du culte enregistré depuis l'autre logiciel. Ses chants, ses versets et ses images viennent avec."
     },
     "bring.listTitle": {
@@ -4886,8 +4886,8 @@
       "simple": "Ces parties ne peuvent pas venir : {names}"
     },
     "bring.skippedWhy": {
-      "pro": "Fichiers PowerPoint, pages web, et images ou vidéos qui n'étaient pas enregistrées dans le fichier. Ajoutez-les ensuite dans Zamar.",
-      "simple": "Ce sont des diaporamas, des pages web ou des images qui ne sont pas dans le fichier. Ajoutez-les vous-même ensuite."
+      "pro": "Pages web, et fichiers PowerPoint, images ou vidéos qui n'étaient pas enregistrés dans le fichier. Ajoutez-les ensuite dans Zamar.",
+      "simple": "Ce sont des pages web, ou des diaporamas et des images qui ne sont pas dans le fichier. Ajoutez-les vous-même ensuite."
     },
     "bring.backgrounds": {
       "pro": "{n} images et vidéos de fond du fichier sont ajoutées aux Médias.",

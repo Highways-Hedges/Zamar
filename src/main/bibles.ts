@@ -5,7 +5,7 @@ import type { BibleInfo, BibleQueryResult } from '../shared/types'
 import type { Verse } from '../shared/bible'
 import { parseReference, formatReference, type ParsedRef, type ParseOptions } from '../shared/reference'
 import { BIBLE_EXT } from './bible-file'
-import { fold } from './songs'
+import { fold, foldMarks, MARKED_SCRIPT } from './songs'
 
 interface OpenBible {
   info: BibleInfo
@@ -135,6 +135,23 @@ export class BibleStore {
          WHERE verses_fts MATCH ? ORDER BY rank LIMIT 60`
       )
       .all(match) as unknown as Verse[]
+    // The search index splits Arabic, Urdu and Hebrew words at their vowel marks, so words typed
+    // without the marks miss verses written with them (and the other way round). For those
+    // scripts, also read through the verses, comparing without the marks.
+    if (MARKED_SCRIPT.test(text) && rows.length < 60) {
+      const want = foldMarks(text)
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter((t) => t.length > 1 && !/^\d+$/.test(t))
+      const seen = new Set(rows.map((r) => `${r.book} ${r.chapter} ${r.verse}`))
+      if (want.length) {
+        for (const r of b.db.prepare('SELECT book, chapter, verse, text FROM verses').iterate() as unknown as Iterable<Verse>) {
+          if (seen.has(`${r.book} ${r.chapter} ${r.verse}`)) continue
+          const hay = foldMarks(r.text)
+          if (want.every((t) => hay.includes(t))) rows.push(r)
+          if (rows.length >= 60) break
+        }
+      }
+    }
     if (!rows.length) return { kind: 'none', message: 'No verse found with those words.' }
     // Keep Bible order so results read naturally.
     const order = new Map(b.info.books.map((x, i) => [x.code, i]))

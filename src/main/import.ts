@@ -96,9 +96,17 @@ function looksLikeBible(files: { name: string; data: Uint8Array }[]): boolean {
   if (!files.length) return false
   if (files.every((f) => /\.fsb$/i.test(f.name) || (/\.json$/i.test(f.name) && isFreeShowBible(f)))) return true
   if (files.length === 1 && /\.(sqlite|db)$/i.test(files[0].name) && isOpenLpBible(files[0].data)) return true
+  // USFM, OSIS and Zefania Bibles dropped on the window (they would otherwise be read as song files and refused).
+  const usfm = (name: string) => /\.(usfm|sfm)$/i.test(name)
+  const xmlBible = (f: { name: string; data: Uint8Array }) =>
+    /\.osis$/i.test(f.name) || (/\.xml$/i.test(f.name) && /<(XMLBIBLE|osis|bible)[\s>]/i.test(decodeText(f.data.subarray(0, 4000))))
+  if (files.every((f) => usfm(f.name)) || (files.length === 1 && xmlBible(files[0]))) return true
   if (files.length === 1 && /\.zip$/i.test(files[0].name)) {
     try {
-      return isSwordModule(unzipFiles(files[0].data))
+      const inside = unzipFiles(files[0].data)
+      // A zip of USFM books (as ebible.org gives them), or of one Bible in XML.
+      const books = inside.filter((f) => usfm(f.name)).length
+      return isSwordModule(inside) || books > 0 || (inside.length <= 3 && inside.some(xmlBible))
     } catch {
       return false
     }

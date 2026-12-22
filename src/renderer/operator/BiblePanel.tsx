@@ -138,7 +138,15 @@ export function BiblePanel({ inputRef, version, onPick, onListChanged }: Props) 
           placeholder={t('bible.searchExample')}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && result?.kind === 'passage') pick(result.ref, result.label)
+            if (e.key !== 'Enter') return
+            // Ask again with what is typed now: the answer on screen may still be for the reference before
+            // (it waits a moment after each key), and a fast typist would get the wrong passage or none.
+            const typed = e.currentTarget.value
+            if (!bibleId || !typed.trim()) return
+            void window.zamar.bibles.query(bibleId, typed).then((r) => {
+              setResult(r)
+              if (r.kind === 'passage') pick(r.ref, r.label)
+            })
           }}
         />
       </label>

@@ -1,7 +1,7 @@
-// Song importers: OpenLyrics XML, ChordPro, CCLI SongSelect (.txt and .usr), plain text.
+// Song importers: OpenLyrics XML, OpenSong, ChordPro, CCLI SongSelect (.txt and .usr), plain text.
 
 import { cleanPastedLyrics, parseHeader, parseSections, sectionsToText, type Section } from '../../shared/song'
-import { hasChords, stripChords } from '../../shared/chords'
+import { hasChords, isChord, mergeChordsAbove, stripChords } from '../../shared/chords'
 import { baseName, decodeEntities, emptySong, tidySpaces, type ParsedSong } from './common'
 
 // ---------------------------------------------------------------- OpenLyrics
@@ -52,7 +52,13 @@ export function parseOpenLyrics(xml: string): ParsedSong {
     const label = openLyricsLabel(name)
     const lines: string[] = []
     for (const block of inner(m[2], 'lines')) {
-      const text = stripTags(block.replace(/<br\s*\/?>/gi, '\n'))
+      // Chords for the band (<chord name="G"/>, or root="G" in newer files) stay in the words as [G].
+      const chorded = block.replace(/<chord\b([^>]*?)\/?>(?:\s*<\/chord>)?/gi, (_m, attrs: string) => {
+        const a = (n: string) => attrs.match(new RegExp(`\\b${n}\\s*=\\s*["']([^"']*)["']`, 'i'))?.[1] ?? ''
+        const name = a('name') || (a('root') ? a('root') + (a('bass') ? '/' + a('bass') : '') : '')
+        return isChord(name) ? `[${name}]` : ''
+      })
+      const text = stripTags(chorded.replace(/<br\s*\/?>/gi, '\n'))
       for (const l of text.split('\n')) if (l.trim()) lines.push(l.replace(/\s+/g, ' ').trim())
     }
     const existing = sections.find((s) => s.label === label)
@@ -77,6 +83,95 @@ export function parseOpenLyrics(xml: string): ParsedSong {
     song.arrangement = arr.join(' ')
   }
   if (!song.title) song.title = parseSections(song.lyrics)[0]?.lines[0] ?? 'Untitled song'
+  return song
+}
+
+// ---------------------------------------------------------------- OpenSong
+
+const OS_KIND: Record<string, string> = { v: 'Verse', c: 'Chorus', b: 'Bridge', p: 'Pre-Chorus', t: 'Tag', e: 'Ending', i: 'Intro' }
+
+/** "V1" -> Verse 1, "C" -> Chorus, "C2" -> Chorus 2, "B" -> Bridge. Anything else keeps its own name. */
+function openSongLabel(tag: string): string {
+  const m = tag.trim().match(/^([a-z])(\d*)$/i)
+  const kind = m ? OS_KIND[m[1].toLowerCase()] : undefined
+  if (!m || !kind) return tag.trim()
+  const n = m[2] ? parseInt(m[2], 10) : 1
+  return kind === 'Verse' || n > 1 ? `${kind} ${n}` : kind
+}
+
+/** An OpenSong song: a <song> whose <lyrics> is plain text with [V1] headings, not OpenLyrics <verse> parts. */
+export function isOpenSong(xml: string): boolean {
+  return /<song[\s>]/i.test(xml) && /<lyrics[\s>]/i.test(xml) && !/<verse[\s>]/i.test(xml) && !/openlyrics\.info/i.test(xml)
+}
+
+/**
+ * OpenSong song files (they have no file extension). The first character of each
+ * lyrics line says what it is: "." chords, " " words, ";" a comment, "1"-"9" the
+ * words of that verse under a shared [V] heading. Inside the words "_" only lines
+ * the chords up, "|" starts a new line and "||" a new slide.
+ */
+export function parseOpenSong(xml: string, fileName = ''): ParsedSong {
+  const song = emptySong()
+  const field = (tag: string) => tidySpaces(stripTags(inner(xml, tag)[0] ?? ''))
+  song.title = field('title')
+  song.author = field('author')
+  song.copyright = field('copyright')
+  song.ccli = field('ccli')
+  const key = field('key')
+  if (key) song.key = key.slice(0, 8)
+  const raw = decodeEntities((inner(xml, 'lyrics')[0] ?? '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1'))
+
+  const sections: Section[] = []
+  const get = (label: string): Section => {
+    let s = sections.find((x) => x.label === label)
+    if (!s) sections.push((s = { code: '', label, lines: [] }))
+    return s
+  }
+  // Words with their chords put inside them, and OpenSong's own marks taken out.
+  const words = (text: string, chords: string | null): string[] =>
+    (chords ? mergeChordsAbove(chords, text) : text)
+      .replace(/_/g, '')
+      .split(/\|+/)
+      .map((l) => l.replace(/\s+/g, ' ').trim())
+      .filter(Boolean)
+  let tag = 'V1'
+  let chords: string | null = null
+  for (const line of raw.replace(/\r\n?/g, '\n').split('\n')) {
+    if (!line.trim()) continue
+    const head = line.trim().match(/^\[([^\]]+)\]$/)
+    if (head) {
+      tag = head[1].trim()
+      chords = null
+      continue
+    }
+    const first = line[0]
+    const rest = line.slice(1)
+    if (first === ';' || line.startsWith('---') || line.startsWith('-!!')) continue
+    if (first === '.') {
+      chords = rest
+      continue
+    }
+    if (/[1-9]/.test(first) && /^[a-z]$/i.test(tag)) {
+      // "[V]" then "1Amazing grace" and "2'Twas grace": the same chords belong to each numbered verse.
+      get(openSongLabel(tag + first)).lines.push(...words(rest, chords))
+      continue
+    }
+    get(openSongLabel(tag)).lines.push(...words(first === ' ' ? rest : line, chords))
+    chords = null
+  }
+  song.lyrics = sectionsToText(sections.filter((s) => s.lines.length))
+  if (!song.lyrics.trim()) throw new Error('No lyrics found.')
+  // The <presentation> order ("V1 C V2 C"), through the same labels, to Zamar's own part codes.
+  const order = field('presentation')
+  if (order) {
+    const byLabel = new Map(parseSections(song.lyrics).map((s) => [s.label, s.code]))
+    song.arrangement = order
+      .split(/\s+/)
+      .map((t) => byLabel.get(openSongLabel(t)))
+      .filter(Boolean)
+      .join(' ')
+  }
+  if (!song.title) song.title = baseName(fileName) || parseSections(song.lyrics)[0]?.lines[0] || 'Untitled song'
   return song
 }
 
@@ -249,13 +344,18 @@ export function parsePlainText(text: string, fileName = ''): ParsedSong {
 
 /** Pick the importer from the file name and content. */
 export function parseSongFile(fileName: string, text: string): ParsedSong {
-  const ext = fileName.toLowerCase().split('.').pop() ?? ''
+  // OpenSong files have no extension at all, so a name without a dot has none (not the whole name).
+  const ext = fileName.toLowerCase().match(/\.([^./\\]+)$/)?.[1] ?? ''
   if (ext === 'usr') return parseSongSelectUsr(text)
+  if (isOpenSong(text)) return parseOpenSong(text, fileName)
   if (ext === 'xml' || /^\s*(<\?xml[^>]*>\s*)?<song[\s>]/i.test(text)) return parseOpenLyrics(text)
   if (['cho', 'chordpro', 'crd', 'pro', 'chopro'].includes(ext) || /^\s*\{\s*(title|t)\s*:/im.test(text)) {
     return parseChordPro(text, fileName)
   }
-  if (ext === 'txt' || ext === '' || ext === 'text') return parsePlainText(text, fileName)
+  if (ext === 'txt' || ext === 'text') return parsePlainText(text, fileName)
+  // A file with no extension is read as plain words, unless it is clearly not text at all.
+  // eslint-disable-next-line no-control-regex
+  if (ext === '' && !/[\u0000-\u0008]/.test(text.slice(0, 4000))) return parsePlainText(text, fileName)
   throw new Error('Zamar cannot read this kind of file yet.')
 }
 

@@ -63,8 +63,10 @@ a { color: var(--link); }
 .right { width: 340px; flex: none; display: flex; flex-direction: column; gap: 16px; padding: 16px; background: var(--panel); border-left: 1px solid var(--line); overflow: auto; scrollbar-gutter: stable; }
 /* The gutter is kept so the column never flickers between "needs a scrollbar" and "does not" (the live copy's height follows its width). */
 
-.tabs { display: flex; padding: 10px 10px 0; gap: 4px; }
-.tab { flex: 1; padding: 9px 0; border: none; border-radius: 6px 6px 0 0; background: transparent; color: var(--muted); font-weight: 600; }
+/* Each tab is as wide as its word, and they go onto a second row when they do not fit
+   (five tabs with a long word, or a longer language), instead of running into each other. */
+.tabs { display: flex; flex-wrap: wrap; padding: 10px 10px 0; gap: 2px 4px; }
+.tab { flex: 1 1 auto; padding: 9px 7px; border: none; border-radius: 6px 6px 0 0; background: transparent; color: var(--muted); font-weight: 600; white-space: nowrap; }
 .tab.active { background: var(--field); color: #fff; }
 .panel { padding: 12px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); min-height: 0; flex: 1; overflow: auto; }
 .list { display: flex; flex-direction: column; gap: 2px; }

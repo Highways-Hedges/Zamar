@@ -100,6 +100,9 @@ export function parseReference(input: string, opts: ParseOptions = {}): ParsedRe
   const book = resolveBook(bookPart, opts)
   if (!book) return null
   if (!rest) return { book, chapter: 1 }
+  // "3:16-18,20" is a list of verses, which one passage cannot hold. Reading its comma as
+  // "chapter 18, verse 20" (the way "3,16" is read) would put hundreds of verses on screen.
+  if (rest.includes(',') && /[:.v]/i.test(rest)) return null
 
   rest = rest
     .toLowerCase()

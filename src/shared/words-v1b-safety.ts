@@ -5,7 +5,7 @@ const same = (text: string) => ({ pro: text, simple: text })
 
 export const V1B_SAFETY_WORDS = {
   // ---- check before the service: videos and fonts
-  'check.mediaOk': { pro: 'All {n} videos and sound files play.', simple: 'The videos and sounds all work ({n}).' },
+  'check.mediaOk': { pro: 'Videos and sound files all play ({n}).', simple: 'The videos and sounds all work ({n}).' },
   'check.videoCodec': {
     pro: '“{title}” will not play: this computer cannot decode {ext} files. A video can be converted to MP4 right here.',
     simple: '“{title}” will not play on this computer. If it is a video, press “Fix this video”.'

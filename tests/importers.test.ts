@@ -15,7 +15,7 @@ describe('song importers', () => {
     const s = parseOpenLyrics(fx('amazing.xml'))
     expect(s.title).toBe('Amazing Grace')
     expect(s.author).toBe('John Newton')
-    expect(s.lyrics).toContain('[Verse 1]\nAmazing grace! How sweet the sound\nThat saved a wretch like me!')
+    expect(s.lyrics).toContain('[Verse 1]\nAmazing grace! How [G]sweet the sound\nThat saved a wretch like me!')
     expect(s.lyrics).toContain('[Chorus]\nPraise & glory')
     expect(s.lyrics).toContain("[Verse 2]\n’Twas grace that taught\nmy heart to fear,\nAnd grace my fears relieved;")
     expect(s.arrangement).toBe('V1 C V2 C')

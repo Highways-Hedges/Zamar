@@ -61,7 +61,7 @@ export const SAFETY_WORDS = {
   'check.fileGone': { pro: '“{title}”: the media file is missing.', simple: '“{title}”: its file is lost.' },
   'check.noSlides': { pro: '“{title}” has no slides.', simple: '“{title}” has no words to show.' },
   'check.smallWords': { pro: '“{title}” has long slides, so the text will shrink.', simple: '“{title}” has a lot of words on one slide, so they will look small.' },
-  'check.itemsOk': { pro: 'All {n} items in the service are ready.', simple: 'Everything on the list is ready ({n}).' },
+  'check.itemsOk': { pro: 'Everything in the service is ready ({n}).', simple: 'Everything on the list is ready ({n}).' },
   'check.backgroundGone': { pro: 'The theme background file is missing.', simple: 'The background picture is lost.' },
   'check.logoGone': { pro: 'The logo file is missing.', simple: 'The church logo file is lost.' },
   'check.lostMedia': { pro: 'Other media files missing: {n}', simple: 'Other lost pictures or videos: {n}' },

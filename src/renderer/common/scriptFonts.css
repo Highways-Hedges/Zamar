@@ -137,5 +137,5 @@
   font-display: swap;
   font-weight: 100 900;
   src: url("@fontsource-variable/noto-sans-hebrew/files/noto-sans-hebrew-hebrew-wght-normal.woff2") format("woff2-variations");
-  unicode-range: U+1F00-1FFF;
+  unicode-range: U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;
 }

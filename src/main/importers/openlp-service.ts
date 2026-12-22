@@ -124,6 +124,9 @@ export function readOpenLpService(data: Uint8Array, fileName: string): BroughtLi
       for (const d of rows.length ? rows : [null]) {
         const media = shelf.take(...fileNames(h, d), plugin === 'media' ? title : undefined)
         if (media) {
+          // OpenLP 3 keeps each file under its checksum; the item still knows the file's real name.
+          const real = d && typeof d === 'object' ? (d as Record<string, unknown>).title : plugin === 'media' ? title : undefined
+          if (/^[0-9a-f]{32,}$/i.test(media.name) && typeof real === 'string' && real.trim()) media.name = fileBase(real).replace(/\.[^.]+$/, '').replace(/_+/g, ' ').trim() || media.name
           entries.push({ kind: 'media', media })
           found++
         }

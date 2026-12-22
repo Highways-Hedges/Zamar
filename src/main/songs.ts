@@ -47,6 +47,22 @@ export function fold(s: string): string {
     .toLowerCase()
 }
 
+/** Arabic, Urdu, Persian or Hebrew letters: scripts written with optional vowel marks. */
+const MARKED_SCRIPT = /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F]/
+const VOWEL_MARKS = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]/g
+
+/**
+ * fold(), and also without the vowel marks of Arabic, Urdu and Hebrew, so words typed
+ * without them find words written with them (and the other way round). The Arabic and
+ * Urdu forms of yeh and kaf count as the same letter.
+ */
+export function foldMarks(s: string): string {
+  return fold(s)
+    .replace(VOWEL_MARKS, '')
+    .replace(/[\u064A\u0649]/g, '\u06CC')
+    .replace(/\u0643/g, '\u06A9')
+}
+
 function ftsQuery(q: string): string | null {
   const tokens = fold(q)
     .replace(/["'’]/g, ' ')
@@ -87,17 +103,30 @@ export function searchSongs(db: DatabaseSync, q: string, limit = 300): SongSumma
       rows = [...rows, ...tagged].slice(0, limit)
     }
   }
+  // The search index splits Arabic, Urdu and Hebrew words at their vowel marks, so words typed
+  // without the marks miss songs written with them. For those scripts, also read through the songs.
+  if (query && MARKED_SCRIPT.test(words) && rows.length < limit) {
+    const want = foldMarks(words).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+    const seen = new Set(rows.map((r) => r.id))
+    const all = db.prepare(`SELECT s.* FROM songs s ${tagSql ? 'WHERE ' + tagSql : ''} ORDER BY s.title COLLATE NOCASE`).all(...tagArgs) as unknown as SongRow[]
+    for (const r of all) {
+      if (seen.has(r.id)) continue
+      const hay = foldMarks(`${r.title}\n${r.author}\n${plainLyrics(r.lyrics)}\n${r.lyrics2 ? plainLyrics(r.lyrics2) : ''}`)
+      if (want.length && want.every((t) => hay.includes(t))) rows.push(r)
+    }
+  }
   if (tags.length) rows = rows.filter((r) => hasTags(r.tags, tags)).slice(0, limit)
+  else rows = rows.slice(0, limit)
   if (hiddenSongs.size) rows = rows.filter((r) => !hiddenSongs.has(r.id))
-  const tokens = query ? fold(words).split(/[^\p{L}\p{N}]+/u).filter(Boolean) : []
+  const tokens = query ? foldMarks(words).split(/[^\p{L}\p{N}]+/u).filter(Boolean) : []
   const last = lastUsedFor(db, rows.map((r) => r.id))
   return rows.map((r) => {
     const summary: SongSummary = { id: r.id, title: r.title, author: r.author, firstLine: firstLine(r.lyrics) }
     const used = last.get(r.id)
     if (used) summary.lastUsed = used
-    if (tokens.length && !tokens.every((t) => fold(r.title).includes(t))) {
+    if (tokens.length && !tokens.every((t) => foldMarks(r.title).includes(t))) {
       const all = plainLyrics(r.lyrics2 ? `${r.lyrics}\n${r.lyrics2}` : r.lyrics)
-      const line = all.split('\n').find((l) => !l.startsWith('[') && tokens.some((t) => fold(l).includes(t)))
+      const line = all.split('\n').find((l) => !l.startsWith('[') && tokens.some((t) => foldMarks(l).includes(t)))
       if (line) summary.match = line.trim()
     }
     if (r.tags) summary.tags = splitTags(r.tags)

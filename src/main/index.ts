@@ -554,7 +554,8 @@ function registerIpc(): void {
   h('import:pick', async (_e, kind: ImportPickKind) => {
     const filters: Record<ImportPickKind, Electron.FileFilter[]> = {
       bible: [{ name: 'Bible files', extensions: ['xml', 'osis', 'usfm', 'sfm', 'zip', 'txt', 'sqlite', 'fsb'] }],
-      songs: [{ name: t('import.songFiles'), extensions: [...SONG_EXTENSIONS, 'docx'] }],
+      // OpenSong song files have no extension, so they only show under "all files".
+      songs: [{ name: t('import.songFiles'), extensions: [...SONG_EXTENSIONS, 'docx'] }, { name: '*.*', extensions: ['*'] }],
       apps: [{ name: t('import.apps'), extensions: APP_EXTENSIONS }],
       presentation: [{ name: t('import.slidesFile'), extensions: PRESENTATION_EXTENSIONS }]
     }

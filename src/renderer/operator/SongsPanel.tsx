@@ -45,7 +45,14 @@ export function SongsPanel({ inputRef, version, selectedSongId, onPick, onNew, o
           placeholder={t('songs.searchExample')}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && results[0]) onPick(results[0].id)
+            if (e.key !== 'Enter') return
+            // Ask again with what is typed now: the list on screen may still be for the words before
+            // (it waits a moment after each key), and a fast typist would get the wrong song.
+            const typed = e.currentTarget.value
+            void window.zamar.songs.search(typed).then((r) => {
+              setResults(r)
+              if (r[0]) onPick(r[0].id)
+            })
           }}
         />
       </label>

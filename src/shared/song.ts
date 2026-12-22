@@ -37,10 +37,11 @@ export interface SongSlide {
 }
 
 const SECTION_WORDS: [RegExp, string, string][] = [
-  [/^(verse|vers|v|strophe|couplet|estrofa|stanza)$/i, 'V', 'Verse'],
-  [/^(chorus|refrain|ch|c|coro|refrão|ref)$/i, 'C', 'Chorus'],
-  [/^(pre-?chorus|prechorus|pre|p|lift|channel)$/i, 'P', 'Pre-Chorus'],
-  [/^(bridge|b|br|puente)$/i, 'B', 'Bridge'],
+  // English first, then the words Spanish, Portuguese, French, Italian and German song sheets use.
+  [/^(verse|vers|v|strophe|couplet|estrofa|stanza|verso|estrofe|strofa)$/i, 'V', 'Verse'],
+  [/^(chorus|refrain|ch|c|coro|refrão|refrao|ref|estribillo|ritornello|kehrvers)$/i, 'C', 'Chorus'],
+  [/^(pre-?chorus|prechorus|pre|p|lift|channel|pre-?coro|pr[eé]-?refr[aã]o|pre-?estribillo|pr[eé]-?refrain)$/i, 'P', 'Pre-Chorus'],
+  [/^(bridge|b|br|puente|ponte|pont|brücke)$/i, 'B', 'Bridge'],
   [/^(tag|t|vamp)$/i, 'T', 'Tag'],
   [/^(ending|end|outro|coda|e)$/i, 'E', 'Ending'],
   [/^(intro|i)$/i, 'I', 'Intro'],

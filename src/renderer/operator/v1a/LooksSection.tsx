@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Theme } from '../../../shared/types'
 import { MAX_LOOKS, type SavedLook } from '../../../shared/v1a'
 import { useUi } from '../ui'
+import { AccentSection } from '../next/edit/AccentSection'
 
 /** The saved looks, kept fresh wherever they are shown. */
 export function useLooks(): SavedLook[] {
@@ -15,7 +16,7 @@ export function useLooks(): SavedLook[] {
 
 /** Is the current look the same as this saved one? Compared on what shows. */
 export function sameLook(a: Theme, b: Theme): boolean {
-  const keys: (keyof Theme)[] = ['fontFamily', 'maxFontSize', 'color', 'shadow', 'background', 'backgroundImage', 'backgroundVideo', 'backgroundDim', 'align', 'outline', 'outlineColor', 'logoWhite']
+  const keys: (keyof Theme)[] = ['fontFamily', 'maxFontSize', 'color', 'shadow', 'background', 'backgroundImage', 'backgroundVideo', 'backgroundDim', 'align', 'outline', 'outlineColor', 'logoWhite', 'accent']
   return keys.every((k) => (a[k] ?? null) === (b[k] ?? null))
 }
 
@@ -65,6 +66,8 @@ export function LooksSection({ theme, onSet, onTheme }: Props) {
       <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <input type="checkbox" checked={!!theme.logoWhite} onChange={(e) => onSet({ logoWhite: e.target.checked })} /> {t('look.logoWhite')}
       </label>
+
+      <AccentSection theme={theme} onSet={onSet} />
 
       <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('looks.title')}</h2>
       <div className="hint">{t('looks.intro')}</div>

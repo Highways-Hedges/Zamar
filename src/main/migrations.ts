@@ -289,6 +289,22 @@ export const MIGRATIONS: string[] = [
     person TEXT NOT NULL DEFAULT '',
     action TEXT NOT NULL
   );
+  `,
+  // an effect for one song or one slide (src/main/next/edit-fx.ts): the choices of a song or a
+  // slide show are kept with it, so they apply wherever it is shown
+  `
+  CREATE TABLE IF NOT EXISTS own_effects (
+    kind TEXT NOT NULL,
+    ref_id INTEGER NOT NULL,
+    fx_json TEXT NOT NULL,
+    PRIMARY KEY (kind, ref_id)
+  );
+  CREATE TRIGGER IF NOT EXISTS own_effects_song_ad AFTER DELETE ON songs BEGIN
+    DELETE FROM own_effects WHERE kind = 'song' AND ref_id = old.id;
+  END;
+  CREATE TRIGGER IF NOT EXISTS own_effects_presentation_ad AFTER DELETE ON presentations BEGIN
+    DELETE FROM own_effects WHERE kind = 'presentation' AND ref_id = old.id;
+  END;
   `
 ]
 

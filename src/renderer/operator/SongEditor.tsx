@@ -7,6 +7,7 @@ import { SongUsage } from './SongsV2'
 import { SlideView } from '../common/SlideView'
 import { canRedo, canUndo, changedRange, createHistory, record, redo, resetHistory, undo, undoKey } from '../../shared/undo'
 import { useUi } from './ui'
+import { FindBar, Marked, type FindMarks } from './next/edit/Find'
 
 export interface EditorTarget {
   songId: number | null
@@ -38,6 +39,9 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
   const [extras, setExtras] = useState<SongExtraSettings | null>(null)
   const [showUses, setShowUses] = useState(false)
   const [keepChordsOnClean, setKeepChordsOnClean] = useState(true)
+  // Find and replace (src/renderer/operator/next/edit/Find.tsx).
+  const [finding, setFinding] = useState(false)
+  const [marks, setMarks] = useState<FindMarks | null>(null)
   const titleRef = useRef<HTMLInputElement>(null)
   const lyricsRef = useRef<HTMLTextAreaElement>(null)
   const saving = useRef<Promise<Song | null> | null>(null)
@@ -146,6 +150,10 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') void close()
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key.toLowerCase() === 'f' || e.key.toLowerCase() === 'h')) {
+        e.preventDefault()
+        setFinding(true)
+      }
       const which = undoKey(e)
       if (which) {
         e.preventDefault()
@@ -375,6 +383,9 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
                   {song.lyrics2?.trim() ? ' ✓' : ''}
                 </button>
               </div>
+              <button className="btn" data-edit="find-open" aria-pressed={finding} title={t('edit.find.openHint', { key: mod })} onClick={() => setFinding((v) => !v)}>
+                {t('edit.find.open')}
+              </button>
               <button className="btn blue" onClick={cleanUp}>
                 {t('editor.clean')}
               </button>
@@ -405,7 +416,18 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
               </>
             )}
             {cleanNote ? <div className="saved">{cleanNote}</div> : null}
+            {finding ? (
+              <FindBar
+                key={lang}
+                text={lang === 'first' ? shownLyrics : (song.lyrics2 ?? '')}
+                // Not typing: each replace is its own undo step.
+                onText={(text) => update(lang === 'first' ? { lyrics: hideChords ? keepChords(song.lyrics, text) : text } : { lyrics2: text })}
+                onMarks={setMarks}
+                onClose={() => setFinding(false)}
+              />
+            ) : null}
             {lang === 'first' ? (
+<Marked text={shownLyrics} marks={finding ? marks : null}>
               <textarea
                 ref={lyricsRef}
                 className="textarea"
@@ -415,6 +437,7 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
                 placeholder={'[Verse 1]\nAmazing grace! How sweet the sound\nThat saved a wretch like me!\n\n[Chorus]\n...'}
                 onChange={(e) => setLyrics(e.target.value)}
               />
+              </Marked>
             ) : (
               <>
                 {!song.lyrics2?.trim() && sections.length ? (
@@ -426,6 +449,7 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
                     {t('editor2.copyParts')}
                   </button>
                 ) : null}
+<Marked text={song.lyrics2 ?? ''} marks={finding ? marks : null}>
                 <textarea
                   className="textarea"
                   aria-label={t('editor2.second')}
@@ -434,6 +458,7 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
                   placeholder={'[Verse 1]\n...'}
                   onChange={(e) => update({ lyrics2: e.target.value }, 'lyrics2')}
                 />
+                </Marked>
               </>
             )}
           </section>

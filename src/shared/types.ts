@@ -646,6 +646,8 @@ export interface ImportPreview {
   presentation?: ImportPreviewPresentation
   /** A service list from another program (OpenLP, FreeShow, ProPresenter, EasyWorship): the service list that will be made. */
   service?: BroughtService
+  /** Every service list that will be made, one per service file chosen (the first is `service`). */
+  services?: BroughtService[]
   /** Background pictures and videos inside the files that will be added to the media collection. */
   backgrounds?: number
   errors: string[]
@@ -663,6 +665,8 @@ export interface ImportBatch {
   notes?: string[]
   /** A service list made by this import (from another program's service file). */
   serviceId?: number
+  /** Every service list made, when several service files were brought in at once. */
+  serviceIds?: number[]
   /** Pictures and videos this import added to the media collection. */
   mediaAdded?: number
 }

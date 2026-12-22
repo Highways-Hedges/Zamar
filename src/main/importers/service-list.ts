@@ -34,6 +34,19 @@ export type ListEntry =
     }
   | { kind: 'media'; media: ListMedia }
   | { kind: 'text'; title: string; slides: string[] }
+  /** A PowerPoint (or Keynote, OpenDocument, PDF) file that was saved inside the service file. */
+  | { kind: 'slides'; title: string; file: ListFile }
+
+/** A slide show file that came inside the other program's file. */
+export interface ListFile {
+  /** Its file name, e.g. "Sermon.pptx". */
+  name: string
+  ext: string
+  data: Uint8Array
+}
+
+/** Slide show files Zamar can bring in (the same kinds as "PowerPoint, Keynote or PDF"). */
+export const SLIDE_FILE = /\.(pptx|ppsx|ppt|pps|odp|key|pdf)$/i
 
 export interface BroughtList {
   name: string

@@ -46,6 +46,8 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
   const [tool, setTool] = useState<PictureTool | null>(null)
   const [progress, setProgress] = useState<ImportProgress | null>(null)
   const [serviceName, setServiceName] = useState('')
+  /** The names of the lists made, when several service files were brought in at once. */
+  const [serviceNames, setServiceNames] = useState<string[]>([])
 
   function setPreview(p: ImportPreview | null) {
     setPreviewState(p)
@@ -105,6 +107,7 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
         preview.kind === 'presentation' ? { words: asWords, pictures: asPictures, tool: tool ?? undefined } : undefined
       )
       setServiceName(b.serviceId && preview.service ? preview.service.name : '')
+      setServiceNames((b.serviceIds?.length ?? 0) > 1 ? (preview.services ?? []).map((s) => s.name) : [])
       setDone(b)
       setPreview(null)
       onChanged(b.serviceId)
@@ -210,8 +213,13 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
               {counts.dup ? <span className="st-duplicate">{t('import.dups', { n: counts.dup })}</span> : null}
               {counts.bad ? <span style={{ color: '#A9B0BD' }}>{t('import.bad', { n: counts.bad })}</span> : null}
             </div>
+            {(preview.services?.length ?? 0) > 1 ? <div className="hint" data-testid="bring-several">{t('more.lists.several', { n: preview.services!.length })}</div> : null}
             {preview.service ? (
-              <ServicePreview service={preview.service} backgrounds={preview.backgrounds} songs={preview.songs} chosen={chosen} />
+              <div className={(preview.services?.length ?? 0) > 1 ? 'bring-lists' : undefined} style={{ display: 'contents' }}>
+                {(preview.services ?? [preview.service]).map((s, i) => (
+                  <ServicePreview key={i} service={s} backgrounds={i === 0 ? preview.backgrounds : undefined} songs={preview.songs} chosen={chosen} compact={(preview.services?.length ?? 0) > 1} />
+                ))}
+              </div>
             ) : preview.backgrounds ? (
               <div className="hint">{t('bring.backgrounds', { n: preview.backgrounds })}</div>
             ) : null}
@@ -333,7 +341,14 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
             <div className="big">
               {done.kind === 'songs' ? t(done.count === 1 ? 'import.addedSong' : 'import.addedSongs', { n: done.count }) : t('import.added', { label: done.label })}
             </div>
-            {done.serviceId && serviceName ? <div style={{ color: '#C9D3CC' }}>{t('bring.made', { name: serviceName })}</div> : null}
+            {serviceNames.length > 1 ? (
+              <div style={{ color: '#C9D3CC' }} data-testid="bring-made-several">{t('more.lists.made', { n: serviceNames.length, names: serviceNames.map((n) => `“${n}”`).join(', ') })}</div>
+            ) : done.serviceId && serviceName ? (
+              <div style={{ color: '#C9D3CC' }}>{t('bring.made', { name: serviceName })}</div>
+            ) : null}
+            {done.notes?.some((n) => n.startsWith('slidesFailed:')) ? (
+              <div style={{ color: '#F7C77A' }}>{t('more.slides.failed', { names: done.notes.filter((n) => n.startsWith('slidesFailed:')).map((n) => n.slice(13)).join(', ') })}</div>
+            ) : null}
             {done.mediaAdded ? <div style={{ color: '#C9D3CC' }}>{t('bring.mediaAdded', { n: done.mediaAdded })}</div> : null}
             <VideoNotes notes={done.notes ?? []} />
             {done.kind === 'presentation' ? (

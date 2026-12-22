@@ -2,11 +2,11 @@
 // is a zip with the list itself (service_data.osj, JSON) and, when OpenLP was
 // told to include them, the pictures and videos. Each item says which part of
 // OpenLP made it: songs, bibles, custom (typed slides), images, media or
-// presentations.
+// presentations (a PowerPoint, Impress or PDF file).
 
 import { baseName, decodeText } from './common'
 import { openLpServiceItems, openLpServiceSong, type OpenLpServiceItem } from './apps'
-import { MediaShelf, fileBase, plainSlide, splitPassageTitle, unzipList, type BroughtList, type ListEntry } from './service-list'
+import { MediaShelf, SLIDE_FILE, fileBase, plainSlide, splitPassageTitle, unzipList, type BroughtList, type ListEntry, type ListFile } from './service-list'
 import type { ParsedSong } from './common'
 
 interface TextSlide {
@@ -19,6 +19,8 @@ function slidesOf(it: OpenLpServiceItem): string[] {
     .map((d) => plainSlide(typeof d === 'string' ? d : String(d?.raw_slide ?? '')))
     .filter(Boolean)
 }
+
+const baseTitle = (name: string) => (SLIDE_FILE.test(name) ? name.replace(/\.[^.]+$/, '') : name)
 
 /** Names a picture or video of an item may have inside the zip. */
 function fileNames(header: Record<string, unknown>, d: unknown): string[] {
@@ -39,6 +41,36 @@ function fileNames(header: Record<string, unknown>, d: unknown): string[] {
   add(header.stored_filename)
   if (typeof header.sha256_file_hash === 'string' && header.sha256_file_hash) add(header.sha256_file_hash)
   return out
+}
+
+/**
+ * The PowerPoint (or Impress, PDF) file of a "presentations" item, when OpenLP
+ * saved it inside the service file. OpenLP 2 keeps it under its own name,
+ * OpenLP 3 under its checksum; every slide of the item names the same file.
+ */
+function slideFile(files: Record<string, Uint8Array>, header: Record<string, unknown>, rows: unknown[]): ListFile | null {
+  const inZip = new Map<string, string>()
+  for (const n of Object.keys(files)) {
+    if (!SLIDE_FILE.test(n) || !files[n].length) continue
+    const base = fileBase(n).toLowerCase()
+    if (!inZip.has(base)) inZip.set(base, n)
+    const bare = base.replace(/\.[^.]+$/, '')
+    if (!inZip.has(bare)) inZip.set(bare, n)
+  }
+  if (!inZip.size) return null
+  const wanted = [...rows.slice(0, 3).flatMap((d) => fileNames(header, d)), ...fileNames(header, null), typeof header.title === 'string' ? header.title : '']
+  // The name to show: the first one that looks like a slide show file.
+  const shown = wanted.map((w) => fileBase(w)).find((w) => SLIDE_FILE.test(w) && !/^[0-9a-f]{32,}\./i.test(w))
+  for (const w of wanted) {
+    if (!w) continue
+    const base = fileBase(w).toLowerCase()
+    const found = inZip.get(base) ?? inZip.get(base.replace(/\.[^.]+$/, ''))
+    if (!found) continue
+    const ext = (fileBase(found).split('.').pop() ?? '').toLowerCase()
+    const name = shown ?? fileBase(found)
+    return { name: SLIDE_FILE.test(name) ? name : `${name}.${ext}`, ext, data: files[found] }
+  }
+  return null
 }
 
 /** An OpenLP service file (.osz) as a service list. */
@@ -98,8 +130,13 @@ export function readOpenLpService(data: Uint8Array, fileName: string): BroughtLi
       }
       // OpenLP only puts the files inside when "include media" was on while saving.
       if (!found) skipped.push(title || (plugin === 'images' ? 'Pictures' : 'Video'))
+    } else if (plugin === 'presentations') {
+      // A PowerPoint file comes along when OpenLP saved it inside the service file.
+      const file = slideFile(files, h, (it.serviceitem?.data ?? []) as unknown[])
+      if (file) entries.push({ kind: 'slides', title: baseTitle(title || file.name), file })
+      else skipped.push(title || 'Presentation')
     } else {
-      // PowerPoint files and anything newer than this reader.
+      // Web pages and anything newer than this reader.
       skipped.push(title || plugin || 'Item')
     }
   }

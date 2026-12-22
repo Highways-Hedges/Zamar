@@ -20,6 +20,7 @@ import type { WordKey } from '../../../shared/words'
 import { useUi } from '../ui'
 import { refuseIfLocked, useLock } from '../safety/store'
 import { isMac, useShortcuts } from './hooks'
+import { ClickerTest } from '../next/guide/ClickerTest'
 import './system.css'
 
 const h2 = { margin: '12px 0 0', fontSize: 15 } as const
@@ -91,6 +92,8 @@ export function ShortcutsSection() {
     <>
       <h2 style={h2}>{t('sys.keys.title')}</h2>
       <div className="hint">{pro ? t('sys.keys.hint') : t('sys.keys.proOnly')}</div>
+      {/* "Press your clicker": works in Simple too, a clicker is the one thing a volunteer must be able to set. */}
+      {recording ? null : <ClickerTest map={map} onSave={save} />}
       <div className="sys-keys" role="table" aria-label={t('sys.keys.title')}>
         <span className="hint" role="columnheader">
           {t('sys.keys.action')}

@@ -1,0 +1,40 @@
+/* Piece E, "Help and getting started": What's new, the clicker test, the translation editor. */
+.guide-over { z-index: 20; }
+.guide-new { max-width: 560px; width: 100%; max-height: 100%; overflow: auto; background: var(--raised); border: 1px solid var(--line2); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.guide-new h1 { margin: 0; font-size: 22px; }
+.guide-new h2 { margin: 6px 0 0; font-size: 12px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .04em; }
+.guide-new ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.guide-new li { border-inline-start: 3px solid var(--live); padding-inline-start: 12px; }
+.guide-new li strong { display: block; font-size: 15px; margin-bottom: 3px; }
+.guide-new li span { color: var(--muted); line-height: 1.5; font-size: 14px; }
+.guide-new .foot { display: flex; gap: 12px; align-items: center; }
+.guide-new .foot .hint { flex: 1; }
+
+.guide-click { border: 1px solid var(--live-line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--raised); }
+.guide-click .jobs { display: flex; flex-direction: column; gap: 6px; }
+.guide-click .job { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.guide-click .job .mark { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line2); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex: none; }
+.guide-click .job.ok .mark { border-color: var(--ok); background: var(--ok); color: #06110a; font-weight: 700; }
+.guide-click .job .state { color: var(--faint); font-size: 12px; }
+.guide-click .job.ok .state { color: var(--ok); }
+.guide-click .last { font-size: 15px; font-weight: 600; }
+.guide-click .setrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+.guide-tr { width: min(1100px, 100%); height: 100%; }
+.guide-tr .bar { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+.guide-tr .bar .field { flex: 1 1 220px; }
+.guide-tr .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.guide-tr .rows { display: flex; flex-direction: column; gap: 10px; }
+.guide-tr .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 16px; padding: 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--raised); }
+.guide-tr .row .key { grid-column: 1 / -1; font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--faint); }
+.guide-tr .row .en { white-space: pre-wrap; line-height: 1.45; font-size: 14px; align-self: start; padding-top: 9px; }
+.guide-tr .row .which { grid-column: 1 / -1; font-size: 11px; color: var(--faint); margin-top: 4px; }
+.guide-tr .row .box { display: flex; flex-direction: column; gap: 4px; }
+.guide-tr .row .box .textarea, .guide-tr .row .box .input { width: 100%; font-family: inherit; line-height: 1.45; resize: vertical; }
+.guide-tr .row .box .todo { border-style: dashed; }
+.guide-tr .row .under { display: flex; gap: 8px; align-items: center; font-size: 12px; }
+.guide-tr .row .under[hidden] { display: none; }
+.guide-tr .row .under .mine { color: var(--live); }
+.guide-tr .row .under .bad { color: var(--bad); }
+.guide-tr .newlang { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+@media (max-width: 760px) { .guide-tr .row { grid-template-columns: minmax(0, 1fr); } }

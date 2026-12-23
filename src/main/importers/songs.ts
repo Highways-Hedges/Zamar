@@ -3,6 +3,7 @@
 import { cleanPastedLyrics, parseHeader, parseSections, sectionsToText, type Section } from '../../shared/song'
 import { hasChords, isChord, mergeChordsAbove, stripChords } from '../../shared/chords'
 import { baseName, decodeEntities, emptySong, tidySpaces, type ParsedSong } from './common'
+import { isKinnorSong, parseKinnorSong } from './kinnor'
 
 // ---------------------------------------------------------------- OpenLyrics
 
@@ -178,6 +179,8 @@ export function parseOpenSong(xml: string, fileName = ''): ParsedSong {
 // ---------------------------------------------------------------- ChordPro
 
 export function parseChordPro(text: string, fileName = ''): ParsedSong {
+  // A song shared from Kinnor marks its parts in its own way ({verse}, and {chorus} starts the chorus).
+  if (isKinnorSong(text)) return parseKinnorSong(text, '', fileName)
   const song = emptySong()
   const out: string[] = []
   let inChorus = false

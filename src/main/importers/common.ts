@@ -12,6 +12,10 @@ export interface ParsedSong {
   linesPerSlide?: number
   /** The key the chords are written in, when the file says. */
   key?: string
+  /** Tags to save with the song: the songbook it came from and its number there. */
+  tags?: string
+  /** Its number in the songbook it came from. */
+  number?: string
 }
 
 export function emptySong(): ParsedSong {

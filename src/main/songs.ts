@@ -3,6 +3,7 @@ import type { Song, SongInput, SongSummary, SongVersion } from '../shared/types'
 import { firstLine } from '../shared/song'
 import { cleanCapo, cleanSteps, plainLyrics } from '../shared/chords'
 import { countTags, hasTags, parseSongQuery, splitTags } from '../shared/v1a'
+import { hasNumber, parseNumberQuery } from '../shared/songbook'
 
 interface SongRow {
   id: number
@@ -102,6 +103,15 @@ export function searchSongs(db: DatabaseSync, q: string, limit = 300): SongSumma
       )
       rows = [...rows, ...tagged].slice(0, limit)
     }
+  }
+  // A number, with or without its book ("108", "sda 108"): the songs with that number in a songbook come first.
+  const byNumber = tags.length ? null : parseNumberQuery(words)
+  if (byNumber) {
+    const numbered = (db.prepare(`SELECT * FROM songs WHERE lower(tags) LIKE ? ORDER BY title COLLATE NOCASE`).all(`% ${byNumber.number}%`) as unknown as SongRow[]).filter((r) =>
+      hasNumber(r.tags, byNumber)
+    )
+    const first = new Set(numbered.map((r) => r.id))
+    rows = [...numbered, ...rows.filter((r) => !first.has(r.id))]
   }
   // The search index splits Arabic, Urdu and Hebrew words at their vowel marks, so words typed
   // without the marks miss songs written with them. For those scripts, also read through the songs.

@@ -86,10 +86,13 @@ export function hasTags(songTags: string, wanted: string[]): boolean {
   return wanted.every((w) => mine.some((t) => t === w || t.startsWith(w)))
 }
 
+const SONG_NUMBER_TAG = /^\p{L}[\p{L}\p{N}-]{0,7} \d{1,4}[a-z]?$/u
+
 /** Every tag used in the library with how many songs carry it, most used first. */
 export function countTags(all: string[]): { tag: string; count: number }[] {
   const counts = new Map<string, number>()
-  for (const tags of all) for (const t of splitTags(tags)) counts.set(t, (counts.get(t) ?? 0) + 1)
+  // A song's number in its songbook ("sda 108") is a tag too, but one per song: not a tag to pick from.
+  for (const tags of all) for (const t of splitTags(tags)) if (!SONG_NUMBER_TAG.test(t)) counts.set(t, (counts.get(t) ?? 0) + 1)
   return [...counts.entries()].map(([tag, count]) => ({ tag, count })).sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
 }
 

@@ -212,8 +212,8 @@ export const WORDS = {
   'import.title': { pro: 'Import songs, Bibles and presentations', simple: 'Bring in songs, Bibles and slides' },
   'import.songFiles': same('Song files'),
   'import.songFilesHint': {
-    pro: 'OpenLyrics, OpenSong, ChordPro, SongSelect text, Word (.docx), plain text, or a zip of them',
-    simple: 'Songs saved from another program, Word files, or plain text files'
+    pro: 'OpenLyrics, OpenSong, ChordPro, a Kinnor songbook (.cho), SongSelect text, Word (.docx), plain text, or a zip of them',
+    simple: 'Songs saved from another program, a songbook from the Kinnor app, Word files, or plain text files'
   },
   'import.bibleFile': same('Bible file'),
   'import.bibleFileHint': {

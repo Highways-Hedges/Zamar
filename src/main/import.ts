@@ -31,6 +31,7 @@ import { addMedia, removeMedia, storeBytes } from './media'
 import { addServiceItem, createService, deleteService } from './services'
 import { bibleStats, writeBibleFile, type BibleData } from './bible-file'
 import { duplicateKey, existingDuplicateKeys, saveSong } from './songs'
+import { isKinnorBook, parseKinnorBook } from './importers/kinnor'
 import { savePresentation } from './presentations'
 import type { BibleStore } from './bibles'
 
@@ -130,13 +131,20 @@ export class Importer {
   previewSongs(files: { name: string; data: Uint8Array }[]): ImportPreview {
     if (looksLikeBible(files)) return this.previewBible(files)
     const expanded = files.flatMap((f) => (/\.zip$/i.test(f.name) ? unzipFiles(f.data) : [f]))
-    const rows: Row[] = expanded.map((f) => {
+    const rows: Row[] = expanded.flatMap((f): Row[] => {
       const name = path.basename(f.name)
       try {
-        if (/\.docx$/i.test(name)) return { name, song: parseDocxSong(f.data, name) }
-        return { name, song: parseSongFile(name, decodeText(f.data)) }
+        if (/\.docx$/i.test(name)) return [{ name, song: parseDocxSong(f.data, name) }]
+        const text = decodeText(f.data)
+        // A whole songbook from Kinnor in one file: every song in it is a row.
+        if (isKinnorBook(text)) {
+          const songs = parseKinnorBook(text, name)
+          if (!songs.length) throw new Error('No songs were found in this file.')
+          return songs.map((song) => ({ name, song }))
+        }
+        return [{ name, song: parseSongFile(name, text) }]
       } catch (e) {
-        return { name, error: e instanceof Error ? e.message : String(e) }
+        return [{ name, error: e instanceof Error ? e.message : String(e) }]
       }
     })
     return this.songPreview(files, rows)
@@ -281,7 +289,7 @@ export class Importer {
         seen.add(key)
         rows.push({
           key: songs.length,
-          title: s.title,
+          title: s.number ? `${s.number}  ${s.title}` : s.title,
           sections: (s.arrangement || sections.map((x) => x.code).join(' ')).slice(0, 60),
           copyright: s.copyright,
           status: dup ? 'duplicate' : 'new',
@@ -505,7 +513,7 @@ export class Importer {
         const s = chosen[i]
         const saved = saveSong(
           this.db,
-          { title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: '', lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide ?? 2, key: s.key },
+          { title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: s.tags ?? '', lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide ?? 2, key: s.key },
           batchId
         )
         savedIds.set(k, saved.id)
@@ -724,7 +732,7 @@ export class Importer {
       if (wantWords && words) {
         if (words.kind === 'song') {
           const s = words.song
-          const song = saveSong(this.db, { title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: '', lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide ?? 2, key: s.key }, batchId)
+          const song = saveSong(this.db, { title: s.title, author: s.author, copyright: s.copyright, ccli: s.ccli, tags: s.tags ?? '', lyrics: s.lyrics, arrangement: s.arrangement, linesPerSlide: s.linesPerSlide ?? 2, key: s.key }, batchId)
           if (!notes.includes('song')) notes.push('song')
           made.push({ ref: { kind: 'song', songId: song.id }, title: s.title })
         } else {

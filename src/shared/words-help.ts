@@ -57,8 +57,8 @@ export const HELP_WORDS = {
   },
   'help.bringin.title': { pro: 'Import songs and Bibles', simple: 'Bring in songs and Bibles' },
   'help.bringin.body': {
-    pro: 'Import reads song files from other programs (OpenLyrics, OpenSong, ChordPro, SongSelect text, plain text and more) and Bible files in OSIS, Zefania or USFM.\nYou see a preview first, with duplicates marked. Every import can be undone from the same screen.\nYour church is responsible for holding the licences for the songs and translations it imports.',
-    simple: 'Press “Bring in” on the left. Choose song files or a Bible file from your computer.\nZamar shows what it found before it adds anything. Songs you already have are marked.\nIf it goes wrong, press Undo on the same screen.\nYour church must have permission to use the songs and Bibles it adds.'
+    pro: 'Import reads song files from other programs (OpenLyrics, OpenSong, ChordPro, SongSelect text, plain text and more) and Bible files in OSIS, Zefania or USFM.\nA songbook saved from the Kinnor phone app (one .cho file) comes in whole: every song keeps its number, so typing “108” or “SDA 108” in the song search finds it, and the name of the book becomes a tag.\nYou see a preview first, with duplicates marked. Every import can be undone from the same screen.\nYour church is responsible for holding the licences for the songs and translations it imports.',
+    simple: 'Press “Bring in” on the left. Choose song files or a Bible file from your computer.\nZamar shows what it found before it adds anything. Songs you already have are marked.\nA songbook from the Kinnor phone app comes in whole. Type the number of a song, like “108”, to find it.\nIf it goes wrong, press Undo on the same screen.\nYour church must have permission to use the songs and Bibles it adds.'
   },
   'help.pptx.title': { pro: 'PowerPoint, Keynote and PDF files', simple: 'Use a PowerPoint file' },
   'help.pptx.body': {

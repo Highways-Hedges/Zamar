@@ -6,7 +6,7 @@ import type { NdiSourceId, NdiSourceStatus, NdiStatus } from '../../../shared/v2
 import { useUi } from '../ui'
 import { useNdiStatus } from './ndiStore'
 
-const accent = { accentColor: '#F2A33A' }
+const accent = { accentColor: 'var(--live)' }
 const check = { display: 'flex', alignItems: 'center', gap: 10 } as const
 
 interface Cam {
@@ -100,7 +100,7 @@ function CameraPart({ status, set }: { status: NdiStatus; set(s: NdiStatus): voi
         </label>
       </div>
       {cams && !cams.length ? (
-        <div className="hint" style={{ color: '#F7C77A' }}>
+        <div className="hint" style={{ color: 'var(--chorus)' }}>
           {t('ndi.camNoneFound')}
         </div>
       ) : null}
@@ -113,7 +113,7 @@ function CameraPart({ status, set }: { status: NdiStatus; set(s: NdiStatus): voi
         </button>
       </div>
       {cam.on && status.cameraState === 'failed' ? (
-        <div className="hint" role="status" style={{ color: '#F7C77A' }}>
+        <div className="hint" role="status" style={{ color: 'var(--chorus)' }}>
           {t('ndi.camFailed')}
         </div>
       ) : null}
@@ -137,7 +137,7 @@ function NdiPart({ status, set }: { status: NdiStatus; set(s: NdiStatus): void }
           <input type="checkbox" checked={s.on} disabled={!found && !s.on} onChange={async (e) => set(await api.setOut({ [id]: e.target.checked }))} /> {label}
         </label>
         {note ? (
-          <div className="hint" role="status" style={{ marginLeft: 26, color: s.receivers > 0 ? '#7FD49B' : undefined }}>
+          <div className="hint" role="status" style={{ marginLeft: 26, color: s.receivers > 0 ? 'var(--ok)' : undefined }}>
             {note}
           </div>
         ) : null}
@@ -148,7 +148,7 @@ function NdiPart({ status, set }: { status: NdiStatus; set(s: NdiStatus): void }
     <>
       <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('ndi.title')}</h2>
       <div className="hint">{t('ndi.hint')}</div>
-      <div className="hint" role="status" style={{ color: found ? '#7FD49B' : '#F7C77A' }}>
+      <div className="hint" role="status" style={{ color: found ? 'var(--ok)' : 'var(--chorus)' }}>
         {found ? (status.version ? t('ndi.found', { version: status.version }) : t('ndi.foundPlain')) : status.runtime === 'failed' ? t('ndi.failed', { error: status.error }) : t('ndi.missing')}
       </div>
       {!found ? (

@@ -427,7 +427,7 @@ export function App() {
               height="18"
               viewBox="0 0 24 24"
               fill="none"
-              stroke={display?.projectorOn ? '#7FD49B' : '#F7C77A'}
+              stroke={display?.projectorOn ? 'var(--ok)' : 'var(--chorus)'}
               strokeWidth="2"
               aria-hidden="true"
             >
@@ -463,7 +463,7 @@ export function App() {
         </header>
 
         {live.rehearse ? (
-          <div className="banner" role="status" style={{ background: '#3B2A07', borderColor: '#F2A33A', fontWeight: 600 }}>
+          <div className="banner" role="status" style={{ background: 'var(--chorus-bg)', borderColor: 'var(--live)', fontWeight: 600 }}>
             <span style={{ flex: 1 }}>{t('rehearse.banner', { shown: rehearseShown })}</span>
             <button className="btn primary" onClick={() => void api.v1a.setRehearse(false)}>
               {t('rehearse.stop')}

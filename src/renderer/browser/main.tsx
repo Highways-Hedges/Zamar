@@ -4,9 +4,11 @@ import type { BrowserState } from '../../shared/types'
 import { setTranslation, word, type UiMode, type Word, type WordKey } from '../../shared/words'
 import '@fontsource-variable/inter'
 import '../operator/styles.css'
+import '../operator/look.css'
 
 // Words of the chosen language (English when none), handed over by the preload.
 setTranslation((window as unknown as { zamarBrowserWords?: Record<string, Partial<Word>> | null }).zamarBrowserWords ?? null)
+document.documentElement.dataset.look = (window as unknown as { zamarBrowserLook?: string }).zamarBrowserLook || 'dark'
 const mode: UiMode = new URLSearchParams(location.search).get('mode') === 'pro' ? 'pro' : 'simple'
 const t = (key: WordKey, vars?: Record<string, string | number>) => word(mode, key, vars)
 const api = window.zamarBrowser
@@ -61,7 +63,7 @@ function Toolbar() {
         <span style={{ flex: 1 }}>{t('web.how')}</span>
         {state.message ? <span className={state.messageKind === 'ok' ? 'okmsg' : state.messageKind === 'error' ? 'error' : ''}>{state.message}</span> : null}
       </div>
-      <div className="webrow hint" style={{ color: '#f7ddb0' }}>
+      <div className="webrow hint" style={{ color: 'var(--notice-ink)' }}>
         {t('web.owned')}
       </div>
     </div>

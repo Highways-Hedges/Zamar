@@ -125,10 +125,10 @@ export const HELP_WORDS = {
     pro: 'The switch in the header changes between Simple and Pro at any time. Nothing is lost: Simple only hides advanced controls and uses plainer words.\nUse Simple for new volunteers and Pro when preparing.',
     simple: 'The switch at the top changes how much Zamar shows.\nSimple shows the everyday buttons in plain words.\nPro shows everything. You can switch any time, and nothing is lost.'
   },
-  'help.access.title': { pro: 'High-contrast look and languages', simple: 'Easier to see, and other languages' },
+  'help.access.title': { pro: 'Light, dark and high-contrast looks, and languages', simple: 'Easier to see, and other languages' },
   'help.access.body': {
-    pro: 'Settings has a High contrast look for the Zamar window: pure black and white with strong outlines, for bright rooms or low vision. It does not change the slides.\nView, Zoom In makes everything in the window larger.\nZamar can be translated: in Settings, save the blank language file, translate the words in it, and add it back. Words not yet translated stay in English.',
-    simple: 'In Settings you can choose “Strong colours”. The Zamar window then uses black, white and bold lines.\nIt changes only this window, not the big screen.\nTo make everything larger, open the View menu and choose Zoom In.\nZamar can also use other languages, if someone has added a language file.'
+    pro: 'In Settings, under Operator window, choose Light, Dark or “Same as this computer”, which follows the light or dark setting of Windows or macOS.\nSettings also has a High contrast look for the Zamar window: pure black and white with strong outlines, for bright rooms or low vision. It does not change the slides.\nView, Zoom In makes everything in the window larger.\nZamar can be translated: in Settings, save the blank language file, translate the words in it, and add it back. Words not yet translated stay in English.',
+    simple: 'In Settings, under “This window”, you can choose Light, Dark or “Same as this computer”.\nYou can also choose “Strong colours”. The Zamar window then uses black, white and bold lines.\nIt changes only this window, not the big screen.\nTo make everything larger, open the View menu and choose Zoom In.\nZamar can also use other languages, if someone has added a language file.'
   },
   'help.trouble.title': { pro: 'Troubleshooting', simple: 'If something goes wrong' },
   'help.trouble.body': {

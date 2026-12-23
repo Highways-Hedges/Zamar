@@ -80,13 +80,14 @@ export function ScriptFontPicker() {
             <div
               key={f.css}
               data-font={f.name}
-              style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: '10px 12px', borderRadius: 8, border: `1px solid ${inUse ? '#F2A33A' : '#2B3342'}`, background: '#0B1A2E' }}
+              className="darkwell"
+              style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: '10px 12px', borderRadius: 8, border: `1px solid ${inUse ? 'var(--live)' : '#2B3342'}`, background: '#0B1A2E' }}
             >
               <div style={{ minWidth: 0 }}>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap', fontSize: 12 }}>
                   <span style={{ fontWeight: 700, fontSize: 13 }}>{f.name}</span>
-                  <span style={{ color: '#A9B0BD' }}>{t(f.builtIn ? 'scriptfont.builtIn' : 'scriptfont.thisComputer')}</span>
-                  {!has ? <span style={{ color: '#F7C77A' }}>{t('scriptfont.lacks')}</span> : null}
+                  <span style={{ color: 'var(--muted)' }}>{t(f.builtIn ? 'scriptfont.builtIn' : 'scriptfont.thisComputer')}</span>
+                  {!has ? <span style={{ color: 'var(--chorus)' }}>{t('scriptfont.lacks')}</span> : null}
                 </div>
                 {/* Drawn exactly as a slide would draw it: the font, then Zamar's built-in fonts for what it lacks. */}
                 <div className={nastaliq ? NASTALIQ_CLASS : undefined} style={{ fontFamily: withScriptFonts(f.css), fontSize: 26, fontWeight: 600, color: '#fff', marginTop: nastaliq ? 18 : 4, overflowWrap: 'break-word' }}>
@@ -96,7 +97,7 @@ export function ScriptFontPicker() {
                 </div>
               </div>
               {inUse ? (
-                <span style={{ color: '#F2A33A', fontWeight: 700, fontSize: 13 }}>{t('scriptfont.inUse')}</span>
+                <span style={{ color: 'var(--live-text)', fontWeight: 700, fontSize: 13 }}>{t('scriptfont.inUse')}</span>
               ) : (
                 <button className="btn" onClick={() => void use(f)}>
                   {t('scriptfont.use')}
@@ -114,7 +115,7 @@ export function ScriptFontPicker() {
         </button>
       ) : null}
       {saved ? (
-        <div className="hint" role="status" style={{ color: '#8BD5A0' }}>
+        <div className="hint" role="status" style={{ color: 'var(--ok)' }}>
           {t('scriptfont.saved', { name: saved })}
         </div>
       ) : null}

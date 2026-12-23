@@ -9,7 +9,7 @@
 .bring-title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bring-kind { font-size: 12px; color: var(--faint); }
 .bring-note { grid-column: 3 / -1; font-size: 12px; color: var(--faint); }
-.bring-note.warn { color: #E8B95A; }
+.bring-note.warn { color: var(--chorus); }
 :root[data-look='contrast'] .bring-note.warn { color: #FFD21F; }
 .bring-list { flex-shrink: 0; }
 .bring-list + .tablebox { min-height: 104px; flex-shrink: 0; }

@@ -1,0 +1,62 @@
+/*
+ * The light look of the Zamar window. Only this window: slides keep their own look.
+ *
+ * The page carries the look that is drawn as data-look: dark (nothing to add), light (here) or
+ * contrast (v1.css). "Same as this computer" is worked out by Zamar itself, which then sends
+ * light or dark, and sends again when the computer changes.
+ */
+:root[data-look='light'] {
+  --bg: #eef0f4;
+  --panel: #f7f8fa;
+  --bar: #ffffff;
+  --raised: #ffffff;
+  --field: #ffffff;
+  --line: #dde1e8;
+  --line2: #bcc3cf;
+  --text: #1a1d24;
+  --muted: #4a5261;
+  --faint: #5f6775;
+  --live: #f2a33a;
+  --live-ink: #1a1206;
+  --live-bg: #fff4e0;
+  --live-line: #e0a653;
+  --chorus: #8a5a00;
+  --chorus-bg: #fde9c4;
+  --sel-bg: #dce9fc;
+  --sel-line: #4a7fd0;
+  --link: #1558c0;
+  --ok: #1a7a3e;
+  --bad: #b3261e;
+  --live-text: #9a5a00;
+  --strong: #0b0d12;
+  --hover: #e4e8ef;
+  --line3: #8891a1;
+  --notice-ink: #5c3a00;
+  --scrim: rgba(24, 28, 38, .5);
+  --scrim-deep: rgba(24, 28, 38, .82);
+  --shadow: rgba(20, 24, 32, .22);
+  --ok-bg: #e6f6ec;
+  --ok-line: #237a45;
+  --ok-strong: #14602f;
+  --ok-ink: #ffffff;
+  --sel-well: #f0f5fe;
+  --warn-bg: #fdeccc;
+  --on-ok: #ffffff;
+  --on-bad: #ffffff;
+  color-scheme: light;
+}
+/* The row of tabs sits on the pale side panel, so the chosen tab needs an edge to stand out. */
+:root[data-look='light'] .tab.active { box-shadow: inset 0 0 0 1px var(--line2); }
+:root[data-look='light'] .modal { box-shadow: 0 18px 60px var(--shadow); }
+
+/* A patch that stays dark in every look because it shows how words will sit on a slide. */
+.darkwell {
+  --text: #e7e9ee;
+  --muted: #a9b0bd;
+  --faint: #9098a6;
+  --chorus: #f7c77a;
+  --live-text: #f2a33a;
+  --ok: #7fd49b;
+  --bad: #ff9c8f;
+  color: var(--text);
+}

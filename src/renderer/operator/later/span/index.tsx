@@ -11,7 +11,7 @@ import { useUi } from '../../ui'
 import { spanApi } from './client'
 import { SpanDiagram } from './Diagram'
 
-const accent = { accentColor: '#F2A33A' }
+const accent = { accentColor: 'var(--live)' }
 const check = { display: 'flex', alignItems: 'center', gap: 10 } as const
 const GRID_SLOTS: WordKey[] = ['span.pro.slotTl', 'span.pro.slotTr', 'span.pro.slotBl', 'span.pro.slotBr']
 const WORDS: { id: SpanWords; label: WordKey; hint: WordKey }[] = [
@@ -170,16 +170,16 @@ export function SpanSettings() {
           ) : null}
 
           {!enough ? (
-            <div className="hint" style={{ color: '#F7C77A' }}>
+            <div className="hint" style={{ color: 'var(--chorus)' }}>
               {t(s.layout === 'grid' ? 'span.pro.needFour' : 'span.pro.needMore')}
             </div>
           ) : (
-            <div className="hint" role="status" style={{ color: info.missing.length ? '#F7C77A' : '#7FD49B' }}>
+            <div className="hint" role="status" style={{ color: info.missing.length ? 'var(--chorus)' : 'var(--ok)' }}>
               {info.missing.length ? t('span.pro.missing', { n: info.missing.length }) : t('span.pro.joined')}
             </div>
           )}
           {differ ? (
-            <div className="hint" style={{ color: '#F7C77A' }}>
+            <div className="hint" style={{ color: 'var(--chorus)' }}>
               {t('span.pro.sizesDiffer')}
             </div>
           ) : null}
@@ -264,7 +264,7 @@ export function SpanSettings() {
         </>
       ) : null}
       {error ? (
-        <div className="hint" role="alert" style={{ color: '#FF9C8F' }}>
+        <div className="hint" role="alert" style={{ color: 'var(--bad)' }}>
           {error}
         </div>
       ) : null}
@@ -303,7 +303,7 @@ export function SpanToolbar() {
   if (!on) return null
   return (
     <div className="topbtn">
-      <button className="btn" style={{ borderColor: '#F7C77A', color: '#F7C77A' }} title={t('span.lineupOnHint')} onClick={() => void spanApi.hideLineup().then(() => setOn(false))}>
+      <button className="btn" style={{ borderColor: 'var(--chorus)', color: 'var(--chorus)' }} title={t('span.lineupOnHint')} onClick={() => void spanApi.hideLineup().then(() => setOn(false))}>
         {t('span.lineupOn')}
       </button>
     </div>
@@ -316,6 +316,6 @@ export function SpanScreenNote({ status }: { status: DisplayStatus }) {
   const span = status.span
   if (!span) return null
   if (!status.projectorOn) return <>{t('screen.off')}</>
-  if (span.missing > 0) return <span style={{ color: '#F7C77A' }}>{t('span.missing', { n: span.missing })}</span>
+  if (span.missing > 0) return <span style={{ color: 'var(--chorus)' }}>{t('span.missing', { n: span.missing })}</span>
   return <>{t('span.note', { n: span.screens })}</>
 }

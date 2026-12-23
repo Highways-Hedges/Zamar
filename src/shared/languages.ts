@@ -159,10 +159,5 @@ export interface LanguageApi {
   remove(code: string): Promise<void>
 }
 
-/** How the Zamar window itself is coloured. */
-export type Look = 'dark' | 'contrast'
-
-export interface LookApi {
-  get(): Promise<Look>
-  set(look: Look): Promise<Look>
-}
+// How the Zamar window itself is coloured: see look.ts.
+export type { Look, LookApi } from './look'

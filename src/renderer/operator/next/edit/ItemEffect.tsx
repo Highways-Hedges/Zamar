@@ -185,7 +185,7 @@ function EffectDialog({ ref_, serviceItemId, answer, onAnswer, onClose }: Props 
           </section>
           <section style={{ flex: '0 0 300px', width: 300, display: 'flex', flexDirection: 'column', gap: 6 }}>
             {theme && playContent ? (
-              <div style={{ borderRadius: 8, overflow: 'hidden', lineHeight: 0, border: '1px solid #333A48', position: 'sticky', top: 0 }}>
+              <div style={{ borderRadius: 8, overflow: 'hidden', lineHeight: 0, border: '1px solid var(--line2)', position: 'sticky', top: 0 }}>
                 <SlideView key={`${shown}/${plays}`} slide={playContent} theme={theme} backgroundUrl={bg} stage={{ width: 1920, height: 1080 }} fit transitions={transitionsFor(usual, playContent)} />
               </div>
             ) : null}

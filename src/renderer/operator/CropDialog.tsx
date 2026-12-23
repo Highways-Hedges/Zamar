@@ -106,7 +106,7 @@ export function CropDialog({ media, stage, onClose, onSaved }: Props) {
         </div>
         <label className="field" style={{ maxWidth: 360 }}>
           {t('crop.zoom')}
-          <input type="range" min={1} max={4} step={0.05} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} style={{ accentColor: '#F2A33A' }} />
+          <input type="range" min={1} max={4} step={0.05} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} style={{ accentColor: 'var(--live)' }} />
         </label>
         {error ? <div className="error">{error}</div> : null}
       </div>

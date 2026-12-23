@@ -2,11 +2,11 @@
 
 .listen-btn { display: inline-flex; align-items: center; gap: 6px; }
 /* Green, not the orange used for what is on the big screen: listening never shows anything by itself. */
-.listen-btn.listening { background: #173326; border-color: var(--ok); color: var(--ok); font-weight: 600; }
+.listen-btn.listening { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 600; }
 .listen-meter { width: 100%; min-width: 60px; height: 5px; border-radius: 3px; background: var(--line2); overflow: hidden; }
 .listen-meter > div { height: 100%; background: var(--ok); transition: width 80ms linear; }
 
-.listen-cards { flex: none; max-height: 48%; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border-top: 2px solid #24513b; background: #121a16; }
+.listen-cards { flex: none; max-height: 48%; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border-top: 2px solid var(--ok-line); background: var(--ok-bg); }
 .listen-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .listen-list { display: flex; flex-direction: column; gap: 8px; }
 .listen-card { padding: 10px; border-radius: 8px; background: var(--raised); border: 1px solid var(--line2); display: flex; flex-direction: column; gap: 6px; }

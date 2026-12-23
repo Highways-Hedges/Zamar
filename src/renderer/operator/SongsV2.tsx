@@ -126,10 +126,10 @@ export function SongReport({ onClose, onEdit }: { onClose(): void; onEdit(songId
           report.rows.length ? (
             <>
               <div className="hint">{t('use.total', { n: report.total, songs: report.rows.length })}</div>
-              {report.missingNumbers ? <div style={{ color: '#F2A33A', fontSize: 13 }}>{t('use.missing', { n: report.missingNumbers })}</div> : null}
+              {report.missingNumbers ? <div style={{ color: 'var(--live-text)', fontSize: 13 }}>{t('use.missing', { n: report.missingNumbers })}</div> : null}
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                 <thead>
-                  <tr style={{ textAlign: 'left', color: '#A9B0BD' }}>
+                  <tr style={{ textAlign: 'left', color: 'var(--muted)' }}>
                     <th style={{ padding: '6px 8px' }}>{t('use.colSong')}</th>
                     <th style={{ padding: '6px 8px' }}>{t('use.colNumber')}</th>
                     <th style={{ padding: '6px 8px', textAlign: 'right' }}>{t('use.colTimes')}</th>
@@ -145,7 +145,7 @@ export function SongReport({ onClose, onEdit }: { onClose(): void; onEdit(songId
                         <div style={{ fontWeight: 600 }}>{r.title}</div>
                         {r.author ? <div className="hint">{r.author}</div> : null}
                       </td>
-                      <td style={{ padding: '6px 8px', color: r.ccli ? undefined : '#F2A33A' }}>{r.ccli || '—'}</td>
+                      <td style={{ padding: '6px 8px', color: r.ccli ? undefined : 'var(--live-text)' }}>{r.ccli || '—'}</td>
                       <td style={{ padding: '6px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontWeight: 700 }}>{r.digital}</td>
                       <td style={{ padding: '6px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{r.translated || ''}</td>
                       <td style={{ padding: '6px 8px' }}>{fmtDate(r.lastUsed)}</td>

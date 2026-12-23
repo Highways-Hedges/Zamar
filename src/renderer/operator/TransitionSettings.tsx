@@ -21,7 +21,7 @@ const SPEEDS: [WordKey, number][] = [
   ['trs.slow', 1200]
 ]
 const seconds = (ms: number) => (ms / 1000).toFixed(1)
-const accent = { accentColor: '#F2A33A' }
+const accent = { accentColor: 'var(--live)' }
 
 interface Props {
   theme: Theme
@@ -53,7 +53,7 @@ export function TransitionSettingsSection({ theme, stage, backgroundUrl }: Props
   }
 
   const preview = (
-    <div style={{ width: 420, maxWidth: '100%', flex: 'none', borderRadius: 8, overflow: 'hidden', lineHeight: 0, border: '1px solid #333A48' }}>
+    <div style={{ width: 420, maxWidth: '100%', flex: 'none', borderRadius: 8, overflow: 'hidden', lineHeight: 0, border: '1px solid var(--line2)' }}>
       <SlideView
         slide={{ kind: 'song', text: side % 2 ? t('trs.sample2') : t('trs.sample1') }}
         theme={dark ? { ...theme, background: '#2A1330', backgroundImage: null, backgroundVideo: null } : theme}
@@ -67,7 +67,7 @@ export function TransitionSettingsSection({ theme, stage, backgroundUrl }: Props
   )
 
   const slowNote = slow ? (
-    <div className="hint" role="status" style={{ color: '#F7C77A' }}>
+    <div className="hint" role="status" style={{ color: 'var(--chorus)' }}>
       {t('trs.slowNote')}{' '}
       <button className="linkbtn" onClick={() => void window.zamar.transitions.retry()}>
         {t('trs.retry')}

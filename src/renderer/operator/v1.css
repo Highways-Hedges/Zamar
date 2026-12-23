@@ -4,7 +4,7 @@
 .note.bad { color: var(--bad); border-color: var(--bad); }
 .remotebox { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 14px; border-radius: 10px; background: var(--raised); border: 1px solid var(--line2); }
 .remoteaddress { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 17px; font-weight: 600; user-select: all; overflow-wrap: anywhere; }
-.remotepin { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 24px; font-weight: 700; letter-spacing: 3px; color: var(--live); user-select: all; }
+.remotepin { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 24px; font-weight: 700; letter-spacing: 3px; color: var(--live-text); user-select: all; }
 
 .helpbtn { background: none; border: 1px solid var(--line2); border-radius: 999px; padding: 5px 12px; color: var(--link); font-size: 13px; font-weight: 600; }
 .helpbtn:hover { border-color: var(--link); }
@@ -43,6 +43,16 @@
   --link: #7fc4ff;
   --ok: #5dff8f;
   --bad: #ff8f80;
+  --live-text: #ffd400;
+  --strong: #fff;
+  --hover: #1a1a1a;
+  --line3: #fff;
+  --notice-ink: #fff;
+  --ok-bg: #000;
+  --ok-line: #5dff8f;
+  --ok-strong: #5dff8f;
+  --sel-well: #000;
+  --warn-bg: #000;
 }
 :root[data-look='contrast'] :focus-visible { outline: 3px solid #ffd400; outline-offset: 2px; }
 :root[data-look='contrast'] .btn,

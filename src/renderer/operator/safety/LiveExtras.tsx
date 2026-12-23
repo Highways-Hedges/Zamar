@@ -124,7 +124,7 @@ export function LiveExtras({ live }: { live: LiveState }) {
         ) : (
           <>
           {isFixedToday ? (
-            <div className="hint" style={{ color: '#F7C77A' }}>
+            <div className="hint" style={{ color: 'var(--chorus)' }}>
               {t('fix.fixedToday')} ·{' '}
               <button className="linkbtn" onClick={() => void window.zamar.v1a.unfixToday()}>
                 {t('fix.undoToday')}

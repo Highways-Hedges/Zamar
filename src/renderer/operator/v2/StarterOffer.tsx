@@ -58,7 +58,7 @@ export function StarterOffer({ empty, version, onAdded }: Props) {
 
   if (empty || status.added === 0) {
     return (
-      <div style={{ border: '1px solid #333A48', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, background: '#171B23' }}>
+      <div style={{ border: '1px solid var(--line2)', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, background: 'var(--raised)' }}>
         <div style={{ fontWeight: 700 }}>{t('starter.offerTitle')}</div>
         <div className="hint" style={{ lineHeight: 1.45 }}>
           {t('starter.offerBody', { n: STARTER_PACK.length })}

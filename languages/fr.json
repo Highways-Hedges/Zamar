@@ -2305,17 +2305,25 @@
       "pro": "Apparence",
       "simple": "Couleurs"
     },
+    "look.system": {
+      "pro": "Comme cet ordinateur",
+      "simple": "Comme cet ordinateur"
+    },
+    "look.light": {
+      "pro": "Clair",
+      "simple": "Clair"
+    },
     "look.dark": {
-      "pro": "Sombre (standard)",
-      "simple": "Sombre (habituel)"
+      "pro": "Sombre",
+      "simple": "Sombre"
     },
     "look.contrast": {
       "pro": "Contraste élevé",
       "simple": "Couleurs fortes"
     },
     "look.hint": {
-      "pro": "Le contraste élevé utilise le noir pur, le blanc et des contours marqués. Il ne change que cette fenêtre, jamais les diapositives.",
-      "simple": "Les couleurs fortes se voient mieux dans une salle lumineuse. Le grand écran ne change pas."
+      "pro": "« Comme cet ordinateur » suit le réglage clair ou sombre de Windows ou de macOS, et change avec lui. Le contraste élevé utilise le noir pur, le blanc et des contours marqués. Cela ne change que la fenêtre de Zamar, jamais les diapositives.",
+      "simple": "Clair se voit mieux dans une salle lumineuse. Sombre est plus doux dans une salle sombre. « Comme cet ordinateur » reprend ce que votre ordinateur utilise. Le grand écran ne change pas."
     },
     "lang.label": {
       "pro": "Langue",
@@ -2622,12 +2630,12 @@
       "simple": "Le bouton en haut change ce que Zamar affiche.\nSimple montre les boutons de tous les jours avec des mots clairs.\nPro montre tout. Vous pouvez changer à tout moment, et rien n'est perdu."
     },
     "help.access.title": {
-      "pro": "Contraste élevé et langues",
+      "pro": "Apparences claire, sombre et à contraste élevé, et langues",
       "simple": "Plus facile à voir, et d'autres langues"
     },
     "help.access.body": {
-      "pro": "Les Réglages proposent une apparence Contraste élevé pour la fenêtre de Zamar : noir et blanc purs avec des contours marqués, pour les salles lumineuses ou la basse vision. Elle ne change pas les diapositives.\nAffichage, Zoom avant agrandit tout dans la fenêtre.\nZamar peut être traduit : dans les Réglages, enregistrez le fichier de langue vierge, traduisez-en les mots et ajoutez-le. Les mots pas encore traduits restent en anglais.",
-      "simple": "Dans Réglages, vous pouvez choisir « Couleurs fortes ». La fenêtre de Zamar utilise alors du noir, du blanc et des traits épais.\nCela ne change que cette fenêtre, pas le grand écran.\nPour tout agrandir, ouvrez le menu Affichage et choisissez Plus grand.\nZamar peut aussi utiliser d'autres langues, si quelqu'un a ajouté un fichier de langue."
+      "pro": "Dans les Réglages, sous Fenêtre de l'opérateur, choisissez Clair, Sombre ou « Comme cet ordinateur », qui suit le réglage clair ou sombre de Windows ou de macOS.\nLes Réglages proposent une apparence Contraste élevé pour la fenêtre de Zamar : noir et blanc purs avec des contours marqués, pour les salles lumineuses ou la basse vision. Elle ne change pas les diapositives.\nAffichage, Zoom avant agrandit tout dans la fenêtre.\nZamar peut être traduit : dans les Réglages, enregistrez le fichier de langue vierge, traduisez-en les mots et ajoutez-le. Les mots pas encore traduits restent en anglais.",
+      "simple": "Dans Réglages, sous « Cette fenêtre », vous pouvez choisir Clair, Sombre ou « Comme cet ordinateur ».\nDans Réglages, vous pouvez choisir « Couleurs fortes ». La fenêtre de Zamar utilise alors du noir, du blanc et des traits épais.\nCela ne change que cette fenêtre, pas le grand écran.\nPour tout agrandir, ouvrez le menu Affichage et choisissez Plus grand.\nZamar peut aussi utiliser d'autres langues, si quelqu'un a ajouté un fichier de langue."
     },
     "help.trouble.title": {
       "pro": "Dépannage",

@@ -63,7 +63,10 @@ jobs:
               dist/*.exe
               dist/*.zip
           - name: macOS
-            os: macos-latest
+            # An Intel Mac runner: GitHub's Apple Silicon runners (macos-latest) are often full, and a job
+            # that gets no runner is cancelled after 15 minutes without running a step. The installer is
+            # universal (Intel and Apple Silicon in one), so it is the same whichever Mac builds it.
+            os: macos-15-intel
             target: --mac
             files: dist/*.dmg
     runs-on: ${{ matrix.os }}

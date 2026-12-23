@@ -78,7 +78,7 @@ function LengthField({ label, metres, unit, onSave }: { label: string; metres: n
         inputMode="decimal"
         value={text}
         aria-invalid={bad}
-        style={bad ? { borderColor: '#FF8A80' } : undefined}
+        style={bad ? { borderColor: 'var(--bad)' } : undefined}
         placeholder={unit === 'm' ? '4' : '13'}
         onChange={(e) => setText(e.target.value)}
         onBlur={() => {

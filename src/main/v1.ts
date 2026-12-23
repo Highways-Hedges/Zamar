@@ -1,13 +1,14 @@
 // Version 1.0 additions to the main process, wired up in one place so index.ts
 // only needs a few lines: the phone remote, the window's look and languages.
 
-import { dialog, ipcMain, net, type BrowserWindow } from 'electron'
+import { dialog, ipcMain, nativeTheme, net, type BrowserWindow } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { LogoSettings, Theme } from '../shared/types'
 import type { RemoteSettings } from '../shared/remote'
 import { setTranslation, type Translate } from '../shared/words'
-import { blankLanguageFile, type LanguageAdded, type LanguageCurrent, type Look } from '../shared/languages'
+import { blankLanguageFile, type LanguageAdded, type LanguageCurrent } from '../shared/languages'
+import { DEFAULT_LOOK, cleanLook, nativeSource, shownLook, type Look } from '../shared/look'
 import { LanguageStore, onlineLanguages } from './languages'
 import { gatedHandle } from './later/gate'
 import type { BibleStore } from './bibles'
@@ -61,12 +62,24 @@ export function setupV1(p: V1Parts): V1 {
   })
 
   // ---- the window's look
-  const look = (): Look => (getSetting<string>(p.lib, 'ui.look', 'dark') === 'contrast' ? 'contrast' : 'dark')
+  const look = (): Look => cleanLook(getSetting<string>(p.lib, 'ui.look', DEFAULT_LOOK))
+  // Told to the computer before any window opens, so menus and the window's frame match.
+  nativeTheme.themeSource = nativeSource(look())
+  const shown = () => shownLook(look(), nativeTheme.shouldUseDarkColors)
   gatedHandle('look:get', () => look())
   gatedHandle('look:set', (_e, l: Look) => {
-    setSetting(p.lib, 'ui.look', l === 'contrast' ? 'contrast' : 'dark')
+    setSetting(p.lib, 'ui.look', cleanLook(l))
+    nativeTheme.themeSource = nativeSource(look())
+    p.broadcast('look:shown', shown())
     return look()
   })
+  // Asked for by a window before it draws anything, so it never flashes the wrong way.
+  ipcMain.on('look:shown', (e) => {
+    e.returnValue = shown()
+  })
+  // The computer went light or dark while Zamar is open: "same as this computer" follows at once.
+  const onComputerLook = () => p.broadcast('look:shown', shown())
+  nativeTheme.on('updated', onComputerLook)
 
   // ---- languages
   const languages = new LanguageStore(path.join(p.lib.root, 'languages'))

@@ -4,43 +4,43 @@
     {
       "code": "es",
       "name": "Español",
-      "done": 3068,
-      "total": 4502,
+      "done": 3072,
+      "total": 4506,
       "status": "machine-assisted, needs review by a native speaker"
     },
     {
       "code": "pt",
       "name": "Português",
-      "done": 3067,
-      "total": 4502,
+      "done": 3071,
+      "total": 4506,
       "status": "machine-assisted, needs review by a native speaker"
     },
     {
       "code": "fr",
       "name": "Français",
-      "done": 3027,
-      "total": 4502,
+      "done": 3031,
+      "total": 4506,
       "status": "machine-assisted, needs review by a native speaker"
     },
     {
       "code": "hi",
       "name": "हिन्दी",
-      "done": 3095,
-      "total": 4502,
+      "done": 3099,
+      "total": 4506,
       "status": "machine-assisted, needs review by a native speaker"
     },
     {
       "code": "sw",
       "name": "Kiswahili",
-      "done": 3089,
-      "total": 4502,
+      "done": 3093,
+      "total": 4506,
       "status": "machine-assisted, needs review by a native speaker"
     },
     {
       "code": "ta",
       "name": "தமிழ்",
-      "done": 3098,
-      "total": 4502,
+      "done": 3102,
+      "total": 4506,
       "status": "machine-assisted, needs review by a native speaker"
     }
   ]

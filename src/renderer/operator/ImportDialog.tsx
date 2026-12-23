@@ -211,7 +211,7 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
               <span style={{ fontWeight: 600 }}>{preview.files.length === 1 ? preview.files[0] : t('import.files', { n: preview.files.length })}</span>
               <span className="st-new">{t('import.newSongs', { n: counts.fresh })}</span>
               {counts.dup ? <span className="st-duplicate">{t('import.dups', { n: counts.dup })}</span> : null}
-              {counts.bad ? <span style={{ color: '#A9B0BD' }}>{t('import.bad', { n: counts.bad })}</span> : null}
+              {counts.bad ? <span style={{ color: 'var(--muted)' }}>{t('import.bad', { n: counts.bad })}</span> : null}
             </div>
             {(preview.services?.length ?? 0) > 1 ? <div className="hint" data-testid="bring-several">{t('more.lists.several', { n: preview.services!.length })}</div> : null}
             {preview.service ? (
@@ -253,8 +253,8 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
                         />
                       </td>
                       <td style={{ fontWeight: 500 }}>{s.title}</td>
-                      {pro ? <td style={{ color: '#A9B0BD' }}>{s.sections}</td> : null}
-                      {pro ? <td style={{ color: '#A9B0BD' }}>{s.copyright}</td> : null}
+                      {pro ? <td style={{ color: 'var(--muted)' }}>{s.sections}</td> : null}
+                      {pro ? <td style={{ color: 'var(--muted)' }}>{s.copyright}</td> : null}
                       <td className={`st-${s.status}`}>
                         {s.status === 'new'
                           ? t('import.stNew')
@@ -342,23 +342,23 @@ export function ImportDialog({ onClose, onChanged, onPasteLyrics, initial, onSho
               {done.kind === 'songs' ? t(done.count === 1 ? 'import.addedSong' : 'import.addedSongs', { n: done.count }) : t('import.added', { label: done.label })}
             </div>
             {serviceNames.length > 1 ? (
-              <div style={{ color: '#C9D3CC' }} data-testid="bring-made-several">{t('more.lists.made', { n: serviceNames.length, names: serviceNames.map((n) => `“${n}”`).join(', ') })}</div>
+              <div style={{ color: 'var(--text)' }} data-testid="bring-made-several">{t('more.lists.made', { n: serviceNames.length, names: serviceNames.map((n) => `“${n}”`).join(', ') })}</div>
             ) : done.serviceId && serviceName ? (
-              <div style={{ color: '#C9D3CC' }}>{t('bring.made', { name: serviceName })}</div>
+              <div style={{ color: 'var(--text)' }}>{t('bring.made', { name: serviceName })}</div>
             ) : null}
             {done.notes?.some((n) => n.startsWith('slidesFailed:')) ? (
-              <div style={{ color: '#F7C77A' }}>{t('more.slides.failed', { names: done.notes.filter((n) => n.startsWith('slidesFailed:')).map((n) => n.slice(13)).join(', ') })}</div>
+              <div style={{ color: 'var(--chorus)' }}>{t('more.slides.failed', { names: done.notes.filter((n) => n.startsWith('slidesFailed:')).map((n) => n.slice(13)).join(', ') })}</div>
             ) : null}
-            {done.mediaAdded ? <div style={{ color: '#C9D3CC' }}>{t('bring.mediaAdded', { n: done.mediaAdded })}</div> : null}
+            {done.mediaAdded ? <div style={{ color: 'var(--text)' }}>{t('bring.mediaAdded', { n: done.mediaAdded })}</div> : null}
             <VideoNotes notes={done.notes ?? []} />
             {done.kind === 'presentation' ? (
-              <div style={{ color: '#C9D3CC' }}>
+              <div style={{ color: 'var(--text)' }}>
                 {done.tool && done.tool !== 'pdf' ? t(done.notes?.some((n) => n.startsWith('fallback:')) ? 'import.fellBack' : 'import.madeWith', { tool: TOOL_NAME[done.tool] }) + ' ' : ''}
                 {done.notes?.includes('song') ? t('import.findSong') + ' ' : ''}
                 {done.tool || !done.notes?.includes('song') ? t('import.findSlides') : ''}
               </div>
             ) : null}
-            <div style={{ color: '#C9D3CC' }}>{t('import.undoHint')}</div>
+            <div style={{ color: 'var(--text)' }}>{t('import.undoHint')}</div>
             <div style={{ display: 'flex', gap: 10 }}>
               <button className="btn" onClick={() => void undo(done.id)}>
                 {t('import.undoThis')}
@@ -429,8 +429,8 @@ function PresentationChoice(props: {
     <>
       <div className="card" style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
         <span style={{ fontWeight: 600 }}>{props.preview.files[0]}</span>
-        {p.slides ? <span style={{ color: '#A9B0BD' }}>{t('import.slideCount', { n: p.slides })}</span> : null}
-        {p.hidden ? <span style={{ color: '#A9B0BD' }}>{t('import.hiddenSkipped', { n: p.hidden })}</span> : null}
+        {p.slides ? <span style={{ color: 'var(--muted)' }}>{t('import.slideCount', { n: p.slides })}</span> : null}
+        {p.hidden ? <span style={{ color: 'var(--muted)' }}>{t('import.hiddenSkipped', { n: p.hidden })}</span> : null}
       </div>
       <h2 className="h2" style={{ margin: 0 }}>
         {t('import.howTitle')}
@@ -467,7 +467,7 @@ function PresentationChoice(props: {
               ) : null}
             </span>
           ) : (
-            <span className="sub" style={{ marginTop: 0, color: '#F7C77A' }}>
+            <span className="sub" style={{ marginTop: 0, color: 'var(--chorus)' }}>
               {t('import.noPictures')}
             </span>
           )
@@ -479,24 +479,24 @@ function PresentationChoice(props: {
           t('import.asWords'),
           t('import.asWordsHint'),
           canWords ? (
-            <span style={{ fontSize: 13, color: '#C9D3CC' }}>
+            <span style={{ fontSize: 13, color: 'var(--text)' }}>
               {p.words.kind === 'song' ? t('import.wordsSong', { title: p.words.title, parts: p.words.parts }) : t('import.wordsSlides', { n: p.words.parts })}
               {p.words.sample.length ? (
-                <span style={{ display: 'block', marginTop: 6, color: '#A9B0BD', whiteSpace: 'pre-line', fontStyle: 'italic' }}>{p.words.sample.join('\n')}</span>
+                <span style={{ display: 'block', marginTop: 6, color: 'var(--muted)', whiteSpace: 'pre-line', fontStyle: 'italic' }}>{p.words.sample.join('\n')}</span>
               ) : null}
             </span>
           ) : (
-            <span className="sub" style={{ marginTop: 0, color: '#F7C77A' }}>
+            <span className="sub" style={{ marginTop: 0, color: 'var(--chorus)' }}>
               {t('import.noWords')}
             </span>
           )
         )}
       </div>
       {p.videos?.count ? <div className="hint">{t('import.videos', { n: p.videos.count })}</div> : null}
-      {p.videos?.missing.length ? <div className="hint" style={{ color: '#F7C77A' }}>{t('import.videosMissing', { names: p.videos.missing.join(', ') })}</div> : null}
-      {p.videos?.odd?.length ? <div className="hint" style={{ color: '#F7C77A' }}>{t('import.videosOdd', { names: p.videos.odd.join(', ') })}</div> : null}
+      {p.videos?.missing.length ? <div className="hint" style={{ color: 'var(--chorus)' }}>{t('import.videosMissing', { names: p.videos.missing.join(', ') })}</div> : null}
+      {p.videos?.odd?.length ? <div className="hint" style={{ color: 'var(--chorus)' }}>{t('import.videosOdd', { names: p.videos.odd.join(', ') })}</div> : null}
       {p.videos?.convert?.length ? (
-        <div className="hint" data-testid="old-videos-hint" style={p.videos.toolReady ? undefined : { color: '#F7C77A' }}>
+        <div className="hint" data-testid="old-videos-hint" style={p.videos.toolReady ? undefined : { color: 'var(--chorus)' }}>
           {t(p.videos.toolReady ? 'more.videos.willConvert' : 'more.videos.needTool', { names: p.videos.convert.join(', ') })}
         </div>
       ) : null}
@@ -515,12 +515,12 @@ function VideoNotes({ notes }: { notes: string[] }) {
   const needTool = notes.filter((n) => n.startsWith('videoNeedsTool:')).map((n) => n.slice(15))
   if (!added && !linked.length && !odd.length && !converted.length && !needTool.length) return null
   return (
-    <div style={{ color: '#C9D3CC' }}>
+    <div style={{ color: 'var(--text)' }}>
       {added ? <div>{t('import.videosAdded', { n: added })}</div> : null}
-      {linked.length ? <div style={{ color: '#F7C77A' }}>{t('import.videosMissing', { names: linked.join(', ') })}</div> : null}
+      {linked.length ? <div style={{ color: 'var(--chorus)' }}>{t('import.videosMissing', { names: linked.join(', ') })}</div> : null}
       {converted.length ? <div data-testid="old-videos-done">{t('more.videos.converted', { names: converted.join(', ') })}</div> : null}
-      {needTool.length ? <div style={{ color: '#F7C77A' }}>{t('more.videos.leftOut', { names: needTool.join(', ') })}</div> : null}
-      {odd.length ? <div style={{ color: '#F7C77A' }}>{t('import.videosOdd', { names: odd.join(', ') })}</div> : null}
+      {needTool.length ? <div style={{ color: 'var(--chorus)' }}>{t('more.videos.leftOut', { names: needTool.join(', ') })}</div> : null}
+      {odd.length ? <div style={{ color: 'var(--chorus)' }}>{t('import.videosOdd', { names: odd.join(', ') })}</div> : null}
     </div>
   )
 }

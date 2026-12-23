@@ -3,6 +3,7 @@ import '@fontsource-variable/inter'
 import '../common/scriptFonts.css'
 import './styles.css'
 import './v1.css'
+import './look.css'
 import { App } from './App'
 import { setTranslation } from '../../shared/words'
 import { isRightToLeft } from '../../shared/languages'
@@ -16,7 +17,8 @@ if (language) {
   document.documentElement.lang = language.code
   document.documentElement.dir = isRightToLeft(language.code) ? 'rtl' : 'ltr'
 }
-void window.zamar.look.get().then(applyLook)
+applyLook(window.zamar.look.shown())
+window.zamar.look.onShown(applyLook)
 // MIDI pads and pedals (version 2): listens only when turned on in Settings.
 startMidiControl()
 

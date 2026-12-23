@@ -12,7 +12,7 @@ export function BackrowCheck({ theme, stage }: { theme: Theme; stage: StageSize 
   if (!room) return null
   const r = checkReadability(theme.maxFontSize, room, stage)
   if (r.state === 'unknown') return <div className="hint">{t('backrow.needRoom')}</div>
-  const colour = r.state === 'ok' ? '#7BD88F' : r.state === 'tight' ? '#F7C77A' : '#FF8A80'
+  const colour = r.state === 'ok' ? 'var(--ok)' : r.state === 'tight' ? 'var(--chorus)' : 'var(--bad)'
   const text =
     r.state === 'ok' ? t('backrow.ok', { cm: r.letterCm }) : r.state === 'tight' ? t('backrow.tight', { good: r.goodPx }) : t('backrow.small', { min: r.minPx, good: r.goodPx })
   return (

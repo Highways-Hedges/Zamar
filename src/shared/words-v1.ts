@@ -100,11 +100,13 @@ export const V1_WORDS = {
   // ---- how the Zamar window looks
   'look.title': { pro: 'Operator window', simple: 'This window' },
   'look.label': { pro: 'Look', simple: 'Colours' },
-  'look.dark': { pro: 'Dark (standard)', simple: 'Dark (usual)' },
+  'look.system': { pro: 'Same as this computer', simple: 'Same as this computer' },
+  'look.light': same('Light'),
+  'look.dark': same('Dark'),
   'look.contrast': { pro: 'High contrast', simple: 'Strong colours' },
   'look.hint': {
-    pro: 'High contrast uses pure black, white and strong outlines. It changes only this window, never the slides.',
-    simple: 'Strong colours are easier to see in a bright room. The big screen does not change.'
+    pro: '“Same as this computer” follows the light or dark setting of Windows or macOS, and changes with it. High contrast uses pure black, white and strong outlines. This changes only the Zamar window, never the slides.',
+    simple: 'Light is easier to see in a bright room. Dark is gentler in a dark room. “Same as this computer” copies what your computer uses. The big screen does not change.'
   },
   // ---- languages
   'lang.label': same('Language'),

@@ -5,7 +5,7 @@ import type { WordKey } from '../../shared/words'
 import { useUi } from './ui'
 import { useContrast } from './useExtras'
 
-const accent = { accentColor: '#F2A33A' }
+const accent = { accentColor: 'var(--live)' }
 const check = { display: 'flex', alignItems: 'center', gap: 10 } as const
 
 /** Keeping words readable: the safe bottom margin and the contrast guard. */
@@ -19,7 +19,7 @@ export function ReadabilitySection({ theme, set }: { theme: Theme; set(patch: Pa
   return (
     <>
       <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('read.title')}</h2>
-      <div className="hint" role="status" style={{ color: c.state === 'poor' ? '#FF9C8F' : c.state === 'fixed' ? '#F7C77A' : c.state === 'ok' ? '#7FD49B' : undefined }}>
+      <div className="hint" role="status" style={{ color: c.state === 'poor' ? 'var(--bad)' : c.state === 'fixed' ? 'var(--chorus)' : c.state === 'ok' ? 'var(--ok)' : undefined }}>
         {note}
       </div>
       {pro ? (
@@ -110,7 +110,7 @@ export function OutputsSettingsSection({ display }: { display: DisplayStatus | n
             </label>
           </div>
           {!free.length ? (
-            <div className="hint" style={{ color: '#F7C77A' }}>
+            <div className="hint" style={{ color: 'var(--chorus)' }}>
               {t('stageout.needThird')}
             </div>
           ) : null}
@@ -162,7 +162,7 @@ export function OutputsSettingsSection({ display }: { display: DisplayStatus | n
                   </button>
                 </div>
               ) : (
-                <div className="hint" role="alert" style={{ color: '#FF9C8F' }}>
+                <div className="hint" role="alert" style={{ color: 'var(--bad)' }}>
                   {status.error === 'in-use' ? t('stream.portInUse', { port: st.port }) : t('stream.failed')}
                 </div>
               )}

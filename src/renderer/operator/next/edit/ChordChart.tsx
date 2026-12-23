@@ -114,7 +114,7 @@ export function ChordChart({ song, onClose }: { song: SongInput; onClose(): void
             <span style={{ fontVariantNumeric: 'tabular-nums', width: 44 }}>{options.size}%</span>
           </label>
         </div>
-        {options.style === 'numbers' && !bandKey ? <div style={{ color: '#F2A33A', fontSize: 13 }}>{t('more.chart.noKey')}</div> : null}
+        {options.style === 'numbers' && !bandKey ? <div style={{ color: 'var(--live-text)', fontSize: 13 }}>{t('more.chart.noKey')}</div> : null}
         {note ? <div className="saved" data-testid="chart-note">{note}</div> : null}
         <div style={{ flex: 1, minHeight: 0, background: '#5b606b', borderRadius: 10, padding: 16, overflow: 'auto', display: 'flex', justifyContent: 'center' }}>
           <iframe

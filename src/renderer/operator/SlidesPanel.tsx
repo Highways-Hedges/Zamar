@@ -57,7 +57,7 @@ export function SlidesPanel({ inputRef, version, selectedId, onPick, onImport }:
             {p.thumb ? (
               <img src={window.zamar.settings.mediaUrl(p.thumb)} alt="" style={{ width: 64, height: 36, objectFit: 'contain', background: '#000', borderRadius: 3, flex: 'none' }} />
             ) : (
-              <span style={{ width: 64, height: 36, background: '#1d2230', borderRadius: 3, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, color: '#5b6474' }} aria-hidden="true">
+              <span style={{ width: 64, height: 36, background: 'var(--field)', borderRadius: 3, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, color: '#5b6474' }} aria-hidden="true">
                 T
               </span>
             )}

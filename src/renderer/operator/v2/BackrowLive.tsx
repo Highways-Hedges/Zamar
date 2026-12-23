@@ -18,7 +18,7 @@ export function BackrowLive({ live, theme, stage }: { live: LiveState; theme: Th
   return (
     <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
       {r.state === 'small' ? (
-        <div className="hint" role="status" data-testid="backrow-warning" style={{ color: '#FF8A80' }}>
+        <div className="hint" role="status" data-testid="backrow-warning" style={{ color: 'var(--bad)' }}>
           ⚠ {t('backrow.warn')}. {t('backrow.fix', { min: r.minPx })}
         </div>
       ) : null}

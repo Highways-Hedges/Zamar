@@ -2305,17 +2305,25 @@
       "pro": "Mwonekano",
       "simple": "Rangi"
     },
+    "look.system": {
+      "pro": "Sawa na kompyuta hii",
+      "simple": "Sawa na kompyuta hii"
+    },
+    "look.light": {
+      "pro": "Angavu",
+      "simple": "Angavu"
+    },
     "look.dark": {
-      "pro": "Giza (kawaida)",
-      "simple": "Giza (kawaida)"
+      "pro": "Giza",
+      "simple": "Giza"
     },
     "look.contrast": {
       "pro": "Utofautishaji wa juu",
       "simple": "Rangi kali"
     },
     "look.hint": {
-      "pro": "Utofautishaji wa juu hutumia nyeusi tupu, nyeupe na mistari ya nje iliyo mikali. Hubadilisha dirisha hili tu, kamwe si slaidi.",
-      "simple": "Rangi kali ni rahisi kuona katika chumba chenye mwanga mwingi. Skrini kubwa haibadiliki."
+      "pro": "“Sawa na kompyuta hii” hufuata mpangilio wa angavu au giza wa Windows au macOS, na hubadilika pamoja nao. Utofautishaji wa juu hutumia nyeusi tupu, nyeupe na mistari ya nje iliyo mikali. Hii hubadilisha dirisha la Zamar tu, kamwe si slaidi.",
+      "simple": "Angavu ni rahisi kuona katika chumba chenye mwanga mwingi. Giza ni tulivu zaidi katika chumba chenye giza. “Sawa na kompyuta hii” hunakili kile kompyuta yako inatumia. Skrini kubwa haibadiliki."
     },
     "lang.label": {
       "pro": "Lugha",
@@ -2622,12 +2630,12 @@
       "simple": "Swichi iliyo juu hubadilisha kiasi ambacho Zamar inaonyesha.\nRahisi huonyesha vitufe vya kila siku kwa maneno rahisi.\nPro huonyesha kila kitu. Unaweza kubadili wakati wowote, na hakuna kinachopotea."
     },
     "help.access.title": {
-      "pro": "Mwonekano wa utofautishaji wa juu na lugha",
+      "pro": "Mwonekano angavu, wa giza na wa utofautishaji wa juu, na lugha",
       "simple": "Rahisi kuona, na lugha nyingine"
     },
     "help.access.body": {
-      "pro": "Mipangilio ina mwonekano wa Utofautishaji wa juu kwa dirisha la Zamar: nyeusi na nyeupe tupu pamoja na mistari mikali, kwa vyumba vyenye mwanga mwingi au uoni hafifu. Haibadilishi slaidi.\nTazama, Kuza huongeza ukubwa wa kila kitu kwenye dirisha.\nZamar inaweza kutafsiriwa: katika Mipangilio, hifadhi faili tupu ya lugha, tafsiri maneno yaliyomo, na uiongeze tena. Maneno ambayo bado hayajatafsiriwa yanabaki kwa Kiingereza.",
-      "simple": "Katika Mipangilio unaweza kuchagua “Rangi kali”. Dirisha la Zamar litatumia nyeusi, nyeupe na mistari minene.\nInabadilisha dirisha hili tu, si skrini kubwa.\nKufanya kila kitu kiwe kikubwa zaidi, fungua menyu ya Tazama na uchague Kubwa zaidi.\nZamar inaweza pia kutumia lugha nyingine, ikiwa mtu ameongeza faili ya lugha."
+      "pro": "Katika Mipangilio, chini ya Dirisha la mwendeshaji, chagua Angavu, Giza au “Sawa na kompyuta hii”, ambayo hufuata mpangilio wa angavu au giza wa Windows au macOS.\nMipangilio ina mwonekano wa Utofautishaji wa juu kwa dirisha la Zamar: nyeusi na nyeupe tupu pamoja na mistari mikali, kwa vyumba vyenye mwanga mwingi au uoni hafifu. Haibadilishi slaidi.\nTazama, Kuza huongeza ukubwa wa kila kitu kwenye dirisha.\nZamar inaweza kutafsiriwa: katika Mipangilio, hifadhi faili tupu ya lugha, tafsiri maneno yaliyomo, na uiongeze tena. Maneno ambayo bado hayajatafsiriwa yanabaki kwa Kiingereza.",
+      "simple": "Katika Mipangilio, chini ya “Dirisha hili”, unaweza kuchagua Angavu, Giza au “Sawa na kompyuta hii”.\nKatika Mipangilio unaweza kuchagua “Rangi kali”. Dirisha la Zamar litatumia nyeusi, nyeupe na mistari minene.\nInabadilisha dirisha hili tu, si skrini kubwa.\nKufanya kila kitu kiwe kikubwa zaidi, fungua menyu ya Tazama na uchague Kubwa zaidi.\nZamar inaweza pia kutumia lugha nyingine, ikiwa mtu ameongeza faili ya lugha."
     },
     "help.trouble.title": {
       "pro": "Kutatua matatizo",

@@ -4,12 +4,12 @@
 .recdot { width: 10px; height: 10px; border-radius: 50%; background: #e5484d; flex: none; }
 .recbtn.going { background: #d92d34; border-color: #ff6b6b; color: #fff; font-weight: 700; }
 .recbtn.going .recdot { background: #fff; animation: recpulse 1.2s ease-in-out infinite; }
-.recbtn.trying { background: #5a2a14; border-color: #f2a33a; color: #ffd9a0; }
+.recbtn.trying { background: var(--warn-bg); border-color: var(--live); color: var(--notice-ink); }
 .recbtn.trying .recdot { background: #f2a33a; animation: recpulse 0.6s ease-in-out infinite; }
 @keyframes recpulse { 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .recbtn .recdot { animation: none !important; } }
 .recsize { font-variant-numeric: tabular-nums; }
-.recpop { position: absolute; top: calc(100% + 6px); left: 0; max-width: calc(100vw - 24px); z-index: 50; width: 280px; display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--raised); border: 1px solid var(--line2); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); font-size: 13px; text-align: left; }
+.recpop { position: absolute; top: calc(100% + 6px); left: 0; max-width: calc(100vw - 24px); z-index: 50; width: 280px; display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--raised); border: 1px solid var(--line2); border-radius: 8px; box-shadow: 0 8px 24px var(--shadow); font-size: 13px; text-align: left; }
 .recwrap.atright .recpop { left: auto; right: 0; }
 .recpop.warn { border-color: #b0583a; }
 .recpopbtns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }

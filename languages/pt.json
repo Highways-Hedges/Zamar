@@ -2305,17 +2305,25 @@
       "pro": "Visual",
       "simple": "Cores"
     },
+    "look.system": {
+      "pro": "Igual a este computador",
+      "simple": "Igual a este computador"
+    },
+    "look.light": {
+      "pro": "Claro",
+      "simple": "Claro"
+    },
     "look.dark": {
-      "pro": "Escuro (padrão)",
-      "simple": "Escuro (o de sempre)"
+      "pro": "Escuro",
+      "simple": "Escuro"
     },
     "look.contrast": {
       "pro": "Alto contraste",
       "simple": "Cores fortes"
     },
     "look.hint": {
-      "pro": "O alto contraste usa preto puro, branco e contornos fortes. Muda só esta janela, nunca os slides.",
-      "simple": "Cores fortes são mais fáceis de ver numa sala clara. O telão não muda."
+      "pro": "“Igual a este computador” segue o ajuste claro ou escuro do Windows ou do macOS, e muda junto com ele. O alto contraste usa preto puro, branco e contornos fortes. Isso muda só a janela do Zamar, nunca os slides.",
+      "simple": "Claro é mais fácil de ver numa sala clara. Escuro é mais suave numa sala escura. “Igual a este computador” copia o que o seu computador usa. O telão não muda."
     },
     "lang.label": {
       "pro": "Idioma",
@@ -2622,12 +2630,12 @@
       "simple": "A chave no alto muda quanto o Zamar mostra.\nSimples mostra os botões do dia a dia em palavras claras.\nPro mostra tudo. Você pode trocar quando quiser, e nada se perde."
     },
     "help.access.title": {
-      "pro": "Alto contraste e idiomas",
+      "pro": "Visuais claro, escuro e de alto contraste, e idiomas",
       "simple": "Mais fácil de ver, e outros idiomas"
     },
     "help.access.body": {
-      "pro": "Configurações tem um visual de Alto contraste para a janela do Zamar: preto e branco puros com contornos fortes, para salas claras ou baixa visão. Ele não muda os slides.\nExibir, Ampliar deixa tudo na janela maior.\nO Zamar pode ser traduzido: em Configurações, salve o arquivo de idioma em branco, traduza as palavras dele e adicione de volta. Palavras ainda não traduzidas ficam em inglês.",
-      "simple": "Em Configurações você pode escolher “Cores fortes”. A janela do Zamar passa a usar preto, branco e linhas grossas.\nIsso muda só esta janela, não o telão.\nPara aumentar tudo, abra o menu Exibir e escolha Maior.\nO Zamar também pode usar outros idiomas, se alguém tiver adicionado um arquivo de idioma."
+      "pro": "Em Configurações, em Janela do operador, escolha Claro, Escuro ou “Igual a este computador”, que segue o ajuste claro ou escuro do Windows ou do macOS.\nConfigurações tem um visual de Alto contraste para a janela do Zamar: preto e branco puros com contornos fortes, para salas claras ou baixa visão. Ele não muda os slides.\nExibir, Ampliar deixa tudo na janela maior.\nO Zamar pode ser traduzido: em Configurações, salve o arquivo de idioma em branco, traduza as palavras dele e adicione de volta. Palavras ainda não traduzidas ficam em inglês.",
+      "simple": "Em Configurações, em “Esta janela”, você pode escolher Claro, Escuro ou “Igual a este computador”.\nEm Configurações você pode escolher “Cores fortes”. A janela do Zamar passa a usar preto, branco e linhas grossas.\nIsso muda só esta janela, não o telão.\nPara aumentar tudo, abra o menu Exibir e escolha Maior.\nO Zamar também pode usar outros idiomas, se alguém tiver adicionado um arquivo de idioma."
     },
     "help.trouble.title": {
       "pro": "Solução de problemas",

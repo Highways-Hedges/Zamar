@@ -45,7 +45,7 @@ export function ItemView({ selected, theme: usual, stage, live, onGoLive, onEdit
   if (!selected) {
     return (
       <div className="empty">
-        <div style={{ fontSize: 18, color: '#E7E9EE', fontWeight: 600 }}>{t('item.pickTitle')}</div>
+        <div style={{ fontSize: 18, color: 'var(--text)', fontWeight: 600 }}>{t('item.pickTitle')}</div>
         <div>{t('item.pickHint')}</div>
       </div>
     )
@@ -70,7 +70,7 @@ export function ItemView({ selected, theme: usual, stage, live, onGoLive, onEdit
         </div>
         {item.ref.kind === 'song' ? (
           <>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', fontSize: 12, color: '#A9B0BD' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', fontSize: 12, color: 'var(--muted)' }}>
               {t('item.order')}
               {order.map((c, i) => (
                 <span key={i} className={`chip ${c.startsWith('C') ? 'c' : ''}`}>
@@ -132,7 +132,7 @@ export function ItemView({ selected, theme: usual, stage, live, onGoLive, onEdit
             {confirmDelete ? (
               <button
                 className="btn"
-                style={{ borderColor: '#b5534a', color: '#ffb4a8' }}
+                style={{ borderColor: 'var(--bad)', color: 'var(--bad)' }}
                 onClick={async () => {
                   if (item.ref.kind !== 'presentation') return
                   await window.zamar.presentations.remove(item.ref.presentationId)
@@ -174,7 +174,7 @@ export function ItemView({ selected, theme: usual, stage, live, onGoLive, onEdit
                   step={5}
                   value={media.dim}
                   onChange={(e) => onMediaChange?.({ dim: Number(e.target.value) })}
-                  style={{ accentColor: '#F2A33A', width: 140 }}
+                  style={{ accentColor: 'var(--live)', width: 140 }}
                 />
               </label>
             ) : null}

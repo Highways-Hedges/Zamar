@@ -147,7 +147,9 @@ const api: ZamarApi = {
   },
   look: {
     get: () => call('look:get'),
-    set: (l) => call('look:set', l)
+    set: (l) => call('look:set', l),
+    shown: () => ipcRenderer.sendSync('look:shown'),
+    onShown: (cb) => listen('look:shown', cb)
   },
   language: {
     current: ipcRenderer.sendSync('language:current') ?? null,

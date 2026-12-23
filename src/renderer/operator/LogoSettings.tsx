@@ -80,7 +80,7 @@ export function LogoSettingsSection() {
               </div>
               <label className="field" style={{ marginTop: 4 }}>
                 {t('logo.opacity', { n: logo.opacity })}
-                <input type="range" min={20} max={100} step={10} value={logo.opacity} onChange={(e) => set({ opacity: Number(e.target.value) })} style={{ accentColor: '#F2A33A' }} />
+                <input type="range" min={20} max={100} step={10} value={logo.opacity} onChange={(e) => set({ opacity: Number(e.target.value) })} style={{ accentColor: 'var(--live)' }} />
               </label>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

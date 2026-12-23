@@ -70,12 +70,12 @@ export function LivePanel({ live, theme: usual, stage: slideStage, span }: Props
         </div>
       ) : null}
       {waiting ? (
-        <div className="hint" style={{ marginTop: 8, color: '#F7C77A' }}>
+        <div className="hint" style={{ marginTop: 8, color: 'var(--chorus)' }}>
           {t('trs.buildHint', { n: live.build ?? 1, total: lines })}
         </div>
       ) : null}
       {slow && chosen.fallback ? (
-        <div className="hint" role="status" style={{ marginTop: 8, color: '#F7C77A' }}>
+        <div className="hint" role="status" style={{ marginTop: 8, color: 'var(--chorus)' }}>
           {t('trs.slowNote')}{' '}
           <button className="linkbtn" onClick={() => void window.zamar.transitions.retry()}>
             {t('trs.retry')}

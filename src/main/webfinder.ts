@@ -3,9 +3,10 @@
 // person searches Google as normal, and Zamar adds a "Use this picture" button
 // and a right-click choice that save the picture into the church's collection.
 
-import { BaseWindow, Menu, WebContentsView, session as electronSession, type Session } from 'electron'
+import { BaseWindow, Menu, WebContentsView, nativeTheme, session as electronSession, type Session } from 'electron'
 import path from 'node:path'
 import type { BrowserState } from '../shared/types'
+import { windowBackground } from '../shared/look'
 import type { UiMode, WordKey } from '../shared/words'
 import { word } from '../shared/words'
 
@@ -87,7 +88,7 @@ export class WebFinder {
     ses.setPermissionCheckHandler(() => false)
     ses.on('will-download', (e) => e.preventDefault())
 
-    const win = new BaseWindow({ width: 1200, height: 860, minWidth: 720, minHeight: 480, title: this.t('web.windowTitle'), backgroundColor: '#101217' })
+    const win = new BaseWindow({ width: 1200, height: 860, minWidth: 720, minHeight: 480, title: this.t('web.windowTitle'), backgroundColor: windowBackground(nativeTheme.shouldUseDarkColors) })
     const toolbar = new WebContentsView({
       webPreferences: { preload: path.join(__dirname, '../preload/browser.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
     })

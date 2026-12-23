@@ -25,7 +25,7 @@ export function CameraButton() {
         {t('ndi.camButton')}: {cam.on ? t('ndi.camOn') : t('ndi.camOff')}
       </button>
       {note ? (
-        <div className="hint" role="status" style={{ marginTop: 4, color: status.cameraState === 'failed' || !projectorOn ? '#F7C77A' : undefined }}>
+        <div className="hint" role="status" style={{ marginTop: 4, color: status.cameraState === 'failed' || !projectorOn ? 'var(--chorus)' : undefined }}>
           {note}
         </div>
       ) : null}

@@ -13,7 +13,7 @@
 .pvx { background: none; border: none; color: var(--faint); font-size: 16px; padding: 4px 6px; }
 .pvx:hover { color: var(--bad); }
 .pvbtn { padding: 5px 9px; font-size: 12px; }
-.pvtoast { position: fixed; right: 18px; bottom: 48px; z-index: 31; display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--raised); border: 1px solid var(--live); box-shadow: 0 8px 30px rgba(0,0,0,.5); font-weight: 600; max-width: min(520px, calc(100% - 36px)); }
+.pvtoast { position: fixed; right: 18px; bottom: 48px; z-index: 31; display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--raised); border: 1px solid var(--live); box-shadow: 0 8px 30px var(--shadow); font-weight: 600; max-width: min(520px, calc(100% - 36px)); }
 .pvtoast .msg { flex: 1; }
 .pvfoot { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
 .pvclear { color: var(--bad); margin-left: auto; }

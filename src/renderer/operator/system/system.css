@@ -14,8 +14,8 @@ button.sys-chip:hover:not(:disabled) { border-color: var(--link); }
 .sys-progress > div { height: 100%; background: var(--live); transition: width .2s; }
 
 .sys-tour { position: fixed; inset: 0; z-index: 50; }
-.sys-tour .hole { position: fixed; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(5, 6, 9, .72); border: 2px solid var(--live); transition: all .25s ease; pointer-events: none; }
-.sys-tour .tip { position: fixed; width: min(360px, calc(100vw - 32px)); background: var(--raised); border: 1px solid var(--live-line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+.sys-tour .hole { position: fixed; border-radius: 10px; box-shadow: 0 0 0 9999px var(--scrim); border: 2px solid var(--live); transition: all .25s ease; pointer-events: none; }
+.sys-tour .tip { position: fixed; width: min(360px, calc(100vw - 32px)); background: var(--raised); border: 1px solid var(--live-line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 30px var(--shadow); }
 .sys-tour .tip h2 { margin: 0; font-size: 17px; }
 .sys-tour .tip p { margin: 0; color: var(--muted); line-height: 1.5; }
 .sys-tour .tip .buttons { display: flex; gap: 8px; align-items: center; }

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, net, protocol, shell, type Session, type WebContentsView } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, nativeTheme, net, protocol, shell, type Session, type WebContentsView } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
@@ -45,6 +45,7 @@ import { closeConverter, pictureTools, setConvertPageLoader, slidePictures, toPp
 import { deletePresentation, renamePresentation, searchPresentations } from './presentations'
 import * as services from './services'
 import { onTranslationChange, word, type UiMode, type WordKey } from '../shared/words'
+import { windowBackground } from '../shared/look'
 import { setupV1, type V1 } from './v1'
 import { setupV1b } from './v1b'
 import { setupLater } from './later'
@@ -228,7 +229,8 @@ function createOperator(): void {
     minWidth: 1000,
     minHeight: 640,
     show: false,
-    backgroundColor: '#101217',
+    // The look was told to the computer in setupV1, so this already answers for light, dark or "same as the computer".
+    backgroundColor: windowBackground(nativeTheme.shouldUseDarkColors),
     title: 'Zamar',
     webPreferences: {
       preload: path.join(__dirname, '../preload/operator.js'),

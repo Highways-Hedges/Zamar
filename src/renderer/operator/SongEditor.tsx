@@ -428,9 +428,9 @@ export function SongEditor({ target, theme, stage, onClose, onDeleted }: Props) 
             ) : (
               <>
                 <div className="hint">{t('editor2.secondHint')}</div>
-                {!secondShown && song.lyrics2?.trim() ? <div style={{ color: '#F2A33A', fontSize: 12 }}>{t('editor2.secondOff')}</div> : null}
+                {!secondShown && song.lyrics2?.trim() ? <div style={{ color: 'var(--live-text)', fontSize: 12 }}>{t('editor2.secondOff')}</div> : null}
                 {secondNotes.map((n) => (
-                  <div key={n} style={{ color: '#F2A33A', fontSize: 12 }}>
+                  <div key={n} style={{ color: 'var(--live-text)', fontSize: 12 }}>
                     {n}
                   </div>
                 ))}

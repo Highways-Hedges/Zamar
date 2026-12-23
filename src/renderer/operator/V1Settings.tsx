@@ -1,30 +1,31 @@
 import { useEffect, useState } from 'react'
-import type { LanguageInfo, Look, OnlineLanguage } from '../../shared/languages'
+import type { LanguageInfo, OnlineLanguage } from '../../shared/languages'
+import { DEFAULT_LOOK, LOOKS, type Look, type ShownLook } from '../../shared/look'
 import { RemoteSettingsSection } from './RemoteSettings'
 import { useUi } from './ui'
 import { Need } from './later/roles'
 
-/** Put the chosen look on the page. styles in v1.css key off this. */
-export function applyLook(look: Look): void {
+/** Put the look on the page. High contrast in v1.css and light in look.css key off this. */
+export function applyLook(look: ShownLook): void {
   document.documentElement.dataset.look = look
 }
 
-/** The colours of the Zamar window: the usual dark look or high contrast. */
+/** The colours of the Zamar window: light, dark, the same as the computer, or high contrast. */
 function LookSection() {
   const { t } = useUi()
-  const [look, setLook] = useState<Look>((document.documentElement.dataset.look as Look) || 'dark')
-  const choose = async (l: Look) => {
-    const saved = await window.zamar.look.set(l)
-    setLook(saved)
-    applyLook(saved)
-  }
+  const [look, setLook] = useState<Look>(DEFAULT_LOOK)
+  useEffect(() => {
+    void window.zamar.look.get().then(setLook)
+  }, [])
+  // The page itself is recoloured by the message main sends back (see main.tsx).
+  const choose = async (l: Look) => setLook(await window.zamar.look.set(l))
   return (
     <>
       <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('look.title')}</h2>
       <div role="radiogroup" aria-label={t('look.label')} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {(['dark', 'contrast'] as const).map((l) => (
-          <button key={l} role="radio" aria-checked={look === l} className={`btn ${look === l ? 'blue' : ''}`} onClick={() => void choose(l)}>
-            {t(l === 'dark' ? 'look.dark' : 'look.contrast')}
+        {LOOKS.map((l) => (
+          <button key={l} role="radio" aria-checked={look === l} className={`btn ${look === l ? 'blue' : ''}`} data-look-choice={l} onClick={() => void choose(l)}>
+            {t(`look.${l}`)}
           </button>
         ))}
       </div>

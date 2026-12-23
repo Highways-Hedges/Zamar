@@ -100,7 +100,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
                     <div className="hint">
                       {d.label} · {d.width} × {d.height}
                     </div>
-                    <div style={{ fontSize: 12, marginTop: 6, color: isProjector ? '#F2A33A' : '#A9B0BD', fontWeight: isProjector ? 700 : 400 }}>
+                    <div style={{ fontSize: 12, marginTop: 6, color: isProjector ? 'var(--live-text)' : 'var(--muted)', fontWeight: isProjector ? 700 : 400 }}>
                       {isProjector ? t('settings.isProjector') : d.primary ? t('settings.isOperator') : t('settings.notUsed')}
                     </div>
                   </button>
@@ -144,7 +144,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
                   max={140}
                   value={theme.maxFontSize}
                   onChange={(e) => void set({ maxFontSize: Number(e.target.value) })}
-                  style={{ accentColor: '#F2A33A' }}
+                  style={{ accentColor: 'var(--live)' }}
                 />
               </label>
             </div>
@@ -230,7 +230,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
                   step={5}
                   value={theme.backgroundDim ?? 0}
                   onChange={(e) => void set({ backgroundDim: Number(e.target.value) })}
-                  style={{ accentColor: '#F2A33A' }}
+                  style={{ accentColor: 'var(--live)' }}
                 />
               </label>
             ) : null}
@@ -280,13 +280,13 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
                     step={20}
                     value={theme.bibleMaxChars}
                     onChange={(e) => void set({ bibleMaxChars: Number(e.target.value) })}
-                    style={{ accentColor: '#F2A33A' }}
+                    style={{ accentColor: 'var(--live)' }}
                   />
                 </label>
                 </Need>
                 <h2 style={{ margin: '12px 0 0', fontSize: 15 }}>{t('settings.library')}</h2>
                 <div className="hint">
-                  {t('settings.libraryHint')} <span style={{ color: '#E7E9EE' }}>{library}</span>
+                  {t('settings.libraryHint')} <span style={{ color: 'var(--text)' }}>{library}</span>
                 </div>
                 <div>
                   <Need action="app:openLibrary">
@@ -312,7 +312,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
           </section>
           <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h2 style={{ margin: 0, fontSize: 15 }}>{t('settings.preview')}</h2>
-            <div style={{ borderRadius: 8, overflow: 'hidden', lineHeight: 0, border: '1px solid #333A48' }}>
+            <div style={{ borderRadius: 8, overflow: 'hidden', lineHeight: 0, border: '1px solid var(--line2)' }}>
               <SlideView
                 slide={{
                   kind: 'song',
@@ -326,7 +326,7 @@ export function SettingsDialog({ theme, display, onTheme, onClose }: Props) {
                 fit
               />
             </div>
-            <div style={{ borderRadius: 8, overflow: 'hidden', lineHeight: 0, border: '1px solid #333A48' }}>
+            <div style={{ borderRadius: 8, overflow: 'hidden', lineHeight: 0, border: '1px solid var(--line2)' }}>
               <SlideView
                 slide={{
                   kind: 'bible',

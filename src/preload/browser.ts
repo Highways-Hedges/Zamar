@@ -15,5 +15,7 @@ const api: BrowserToolbarApi = {
 }
 
 contextBridge.exposeInMainWorld('zamarBrowser', api)
+// Light, dark or high contrast, like the main window.
+contextBridge.exposeInMainWorld('zamarBrowserLook', ipcRenderer.sendSync('look:shown') as string)
 // The chosen language's words, so the toolbar is translated like the main window.
 contextBridge.exposeInMainWorld('zamarBrowserWords', (ipcRenderer.sendSync('language:current') as { words?: unknown } | null)?.words ?? null)

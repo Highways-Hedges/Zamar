@@ -43,7 +43,7 @@ export function TagChips({ query, version, onQuery }: Props) {
             key={x.tag}
             className="chip"
             aria-pressed={on}
-            style={{ border: 'none', cursor: 'pointer', ...(on ? { background: 'var(--live)', color: '#101217', fontWeight: 700 } : null) }}
+            style={{ border: 'none', cursor: 'pointer', ...(on ? { background: 'var(--live)', color: 'var(--live-ink)', fontWeight: 700 } : null) }}
             onClick={() => toggle(x.tag)}
           >
             #{x.tag}

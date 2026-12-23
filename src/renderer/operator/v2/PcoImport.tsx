@@ -102,9 +102,9 @@ export function PcoImport({ onDone, onShowList }: Props) {
     return (
       <div className="success">
         <div className="big">{t(done.replaced ? 'pco.doneUpdated' : 'pco.doneNew', { name: done.name, n: done.added })}</div>
-        {done.newSongs ? <div style={{ color: '#C9D3CC' }}>{t('pco.doneSongs', { n: done.newSongs })}</div> : null}
+        {done.newSongs ? <div style={{ color: 'var(--text)' }}>{t('pco.doneSongs', { n: done.newSongs })}</div> : null}
         {done.needWords.length ? (
-          <div style={{ color: '#F7C77A' }}>{t('pco.needWords', { titles: done.needWords.join(', ') })}</div>
+          <div style={{ color: 'var(--chorus)' }}>{t('pco.needWords', { titles: done.needWords.join(', ') })}</div>
         ) : null}
         <div style={{ display: 'flex', gap: 10 }}>
           <button
@@ -135,13 +135,13 @@ export function PcoImport({ onDone, onShowList }: Props) {
       case 'song-new':
         return { text: t('pco.actNew', { sections: i.sections ?? '' }), color: 'var(--ok)' }
       case 'song-nowords':
-        return { text: t('pco.actNoWords'), color: '#F7C77A' }
+        return { text: t('pco.actNoWords'), color: 'var(--chorus)' }
       case 'text':
         return { text: t('pco.actText'), color: 'var(--ok)' }
       case 'bible':
         return { text: t('pco.actBible', { refs: (i.verses ?? []).map((v) => v.label).join('; ') }), color: 'var(--ok)' }
       default:
-        return { text: t(SKIP_WORD[i.skip ?? 'item']), color: '#A9B0BD' }
+        return { text: t(SKIP_WORD[i.skip ?? 'item']), color: 'var(--muted)' }
     }
   }
 
@@ -231,7 +231,7 @@ export function PcoImport({ onDone, onShowList }: Props) {
                       </td>
                       <td style={{ fontWeight: i.itemType === 'header' ? 700 : 500 }}>
                         {i.title}
-                        {pro && i.ccli ? <span style={{ color: '#A9B0BD', fontWeight: 400 }}> · CCLI {i.ccli}</span> : null}
+                        {pro && i.ccli ? <span style={{ color: 'var(--muted)', fontWeight: 400 }}> · CCLI {i.ccli}</span> : null}
                       </td>
                       <td style={{ color: d.color }}>{d.text}</td>
                     </tr>

@@ -2305,17 +2305,25 @@
       "pro": "Aspecto",
       "simple": "Colores"
     },
+    "look.system": {
+      "pro": "Igual que esta computadora",
+      "simple": "Igual que esta computadora"
+    },
+    "look.light": {
+      "pro": "Claro",
+      "simple": "Claro"
+    },
     "look.dark": {
-      "pro": "Oscuro (estándar)",
-      "simple": "Oscuro (el de siempre)"
+      "pro": "Oscuro",
+      "simple": "Oscuro"
     },
     "look.contrast": {
       "pro": "Alto contraste",
       "simple": "Colores fuertes"
     },
     "look.hint": {
-      "pro": "El alto contraste usa negro puro, blanco y contornos marcados. Solo cambia esta ventana, nunca las diapositivas.",
-      "simple": "Los colores fuertes se ven mejor en una sala con mucha luz. La pantalla grande no cambia."
+      "pro": "“Igual que esta computadora” sigue el ajuste claro u oscuro de Windows o macOS, y cambia con él. El alto contraste usa negro puro, blanco y contornos marcados. Esto solo cambia la ventana de Zamar, nunca las diapositivas.",
+      "simple": "Claro se ve mejor en una sala con mucha luz. Oscuro es más suave en una sala oscura. “Igual que esta computadora” copia lo que usa su computadora. La pantalla grande no cambia."
     },
     "lang.label": {
       "pro": "Idioma",
@@ -2622,12 +2630,12 @@
       "simple": "El selector de arriba cambia cuánto muestra Zamar.\nSencillo muestra los botones de todos los días con palabras claras.\nPro lo muestra todo. Puede cambiar cuando quiera, y no se pierde nada."
     },
     "help.access.title": {
-      "pro": "Alto contraste e idiomas",
+      "pro": "Aspectos claro, oscuro y de alto contraste, e idiomas",
       "simple": "Más fácil de ver, y otros idiomas"
     },
     "help.access.body": {
-      "pro": "Configuración tiene un aspecto de Alto contraste para la ventana de Zamar: negro y blanco puros con contornos marcados, para salas con mucha luz o baja visión. No cambia las diapositivas.\nVer, Acercar agranda todo en la ventana.\nZamar se puede traducir: en Configuración, guarde el archivo de idioma en blanco, traduzca sus palabras y agréguelo. Las palabras que aún no están traducidas siguen en inglés.",
-      "simple": "En Configuración puede elegir “Colores fuertes”. La ventana de Zamar usa entonces negro, blanco y líneas gruesas.\nSolo cambia esta ventana, no la pantalla grande.\nPara agrandar todo, abra el menú Ver y elija Más grande.\nZamar también puede usar otros idiomas, si alguien agregó un archivo de idioma."
+      "pro": "En Configuración, en Ventana del operador, elija Claro, Oscuro o “Igual que esta computadora”, que sigue el ajuste claro u oscuro de Windows o macOS.\nConfiguración tiene un aspecto de Alto contraste para la ventana de Zamar: negro y blanco puros con contornos marcados, para salas con mucha luz o baja visión. No cambia las diapositivas.\nVer, Acercar agranda todo en la ventana.\nZamar se puede traducir: en Configuración, guarde el archivo de idioma en blanco, traduzca sus palabras y agréguelo. Las palabras que aún no están traducidas siguen en inglés.",
+      "simple": "En Configuración, en “Esta ventana”, puede elegir Claro, Oscuro o “Igual que esta computadora”.\nEn Configuración puede elegir “Colores fuertes”. La ventana de Zamar usa entonces negro, blanco y líneas gruesas.\nSolo cambia esta ventana, no la pantalla grande.\nPara agrandar todo, abra el menú Ver y elija Más grande.\nZamar también puede usar otros idiomas, si alguien agregó un archivo de idioma."
     },
     "help.trouble.title": {
       "pro": "Solución de problemas",

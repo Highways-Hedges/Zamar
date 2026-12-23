@@ -58,7 +58,7 @@ export function ServicePreview({ service, backgrounds, songs, chosen, compact }:
       ) : null}
       {service.skipped.length ? (
         <div className="hint">
-          <div style={{ color: '#E8B95A' }}>{t('bring.skipped', { names: service.skipped.join(', ') })}</div>
+          <div style={{ color: 'var(--chorus)' }}>{t('bring.skipped', { names: service.skipped.join(', ') })}</div>
           <div>{t('bring.skippedWhy')}</div>
         </div>
       ) : null}
